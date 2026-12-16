@@ -157,19 +157,19 @@ The plan lives in two places: this README (the baseline text) and the issues (th
 | Web application and visual identity | [Web application](#web-application) | `docs/product/web.md` | #12 |
 | Tests, Definition of Done and release criteria | [Quality and testing](#quality-and-testing) | `docs/development/testing.md` | #13 |
 | Architecture decisions | [Architecture decisions](#architecture-decisions) | `docs/architecture/decisions/` | #14 and #15–#44 |
-| Contribution rules, session workflow and pull request template | [Contributing](#contributing) | `AGENTS.md`, `CONTRIBUTING.md` | #47 |
+| Contribution rules, branches, pull requests and the issue standard | [CONTRIBUTING.md](CONTRIBUTING.md) (already the final file) | `CONTRIBUTING.md`; agent session rules in `AGENTS.md` | — (agent rules and templates: #47) |
 | Documentation index and link check | — | `docs/README.md` | #343, #2 |
 
 Documents created later (for example by #71, #89, #163, #187, #200, #308 and #337) add their own row to `docs/README.md` in the same pull request.
 
 ## Contributing
 
-ARGUS follows the working standard of [Rukko-Studios/Iron-Veins](https://github.com/Rukko-Studios/Iron-Veins), without an integration branch for now (owner's decision of 16 Dec 2026, ADR-025 #39). The session workflow, the pull request template and the issue standard are written once in `AGENTS.md` and `CONTRIBUTING.md` (#47); until they exist, the map #1 holds them.
+The full guide — branches, the workflow for one issue, commits, how to open a pull request and its template, review and closing, the issue standard and labels — is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short:
 
-- **Branches:** `main` is the only long-lived branch and the integration target. Every issue uses its own branch from an updated `origin/main` (`<prefix>/<subject>-issue-<n>`) and one pull request to `main` with the issue's title and `Refs #n`. Nobody pushes directly to `main`; no force push. The owner reviews and merges; the issue is closed manually once its integration SHA in `main` is recorded.
-- **Dependencies** are native blocked-by links and are mandatory. The order in #1 is one valid sequence; the gates #286 and #338 list what each release requires.
-- **Priority labels** (`priority:P0–P2`) are **development** priority. They are unrelated to the **risk** priority P0–P4 that ARGUS computes for a finding.
-- **Always:** the repository is public — no secret, real data, corporate report or sensitive capture, ever; nothing invented — demo data is always marked; scanners only on authorized roots and targets.
+- ARGUS follows [Rukko-Studios/Iron-Veins](https://github.com/Rukko-Studios/Iron-Veins) with `main` as the only long-lived branch (no `dev` for now; owner's decision of 16 Dec 2026, ADR-025 #39).
+- One branch per issue from `origin/main` (`<prefix>/<subject>-issue-<n>`) and one pull request to `main`, titled like the issue and starting with `Refs #n`. The owner reviews and merges; the issue is closed by hand once its SHA is in `main`.
+- Dependencies are native blocked-by links; the map #1 gives one valid order and the release gates.
+- The repository is public: no secret, real data or corporate report, ever; nothing invented; scanners only on authorized targets.
 
 ## License and responsible use
 
