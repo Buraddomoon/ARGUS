@@ -6,29 +6,40 @@ ARGUS is a self-hosted, open source (AGPL-3.0) platform for **Application Securi
 
 ## Status
 
-- **What exists today:** the plan only — this README (the baseline specification), the issues grouped in nine milestones and the map, [issue #1](https://github.com/Buraddomoon/ARGUS/issues/1). **Nothing runs yet.**
-- **Next demonstration:** the one-command local stack with visible component health (#49). Two internal demonstrations follow on the way: finding search (#128) and report import (#160). The first functional release is the gate #286; v1.0 is approved by #338 and published by #351 with the owner's authorization.
-- **Where to start:** the map #1 — release gates, exceptions that need the owner, and the suggested order. The plan was revised on 16 Dec 2026 after two architecture and delivery audits; each decision is recorded in the section it affects.
+> **Planning complete, implementation not started — nothing runs yet.** This page describes the product being built: what it does, how it is designed and why. Commands show the target interface.
+
+The work is planned in the [issues](https://github.com/Buraddomoon/ARGUS/issues), grouped in nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones):
+
+| Step | Milestone | Result |
+|---|---|---|
+| 1 | Platform foundation | one-command local stack, API contract, authentication, roles and audit trail |
+| 2 | Inventory and first real scan | assets, projects and a first isolated Semgrep scan |
+| 3 | Unified scanning and report import | OSV-Scanner, Gitleaks, correlation, report import and local CLI scanning |
+| 4 | Threat intelligence and risk prioritization | KEV, EPSS, NVD/CVE, OSV, CWE and the explainable risk engine |
+| 5 | Vulnerability lifecycle | triage, remediation, fix verification, SLA and exceptions |
+| 6 | **First functional release** | automation, notifications, dashboards, reports, terminal dashboard and demo mode |
+| 7 | Containers, SBOM, GitHub and CI gate | Trivy, Syft, GitHub, CI/CD gate and Greenbone read access |
+| 8 | Controlled DAST lab | passive ZAP baseline against an isolated lab application |
+| 9 | **v1.0** | PDF, MFA, security review, accessibility, English, backup and restore |
 
 ## Contents
 
-- [Why ARGUS](#why-argus)
-- [Scope](#scope)
-- [End-to-end flows](#end-to-end-flows)
-- [Architecture at a glance](#architecture-at-a-glance)
-- [Documentation map](#documentation-map)
-- [Contributing](#contributing)
-- [License and responsible use](#license-and-responsible-use)
-- [Reference specification](#reference-specification): [Interfaces](#interfaces) · [Planned quick start](#planned-quick-start) · [Features](#features) · [Roles](#roles) · [Requirements](#requirements) · [Architecture](#architecture) · [Data model](#data-model) · [Risk prioritization](#risk-prioritization) · [Technology stack](#technology-stack) · [Security model](#security-model) · [REST API](#rest-api) · [CLI](#cli) · [Web application](#web-application) · [Quality and testing](#quality-and-testing) · [Architecture decisions](#architecture-decisions) · [Glossary](#glossary)
+- [Why ARGUS](#why-argus) · [Scope](#scope) · [End-to-end flows](#end-to-end-flows)
+- [Architecture at a glance](#architecture-at-a-glance) · [Interfaces](#interfaces) · [Planned quick start](#planned-quick-start)
+- [Features](#features) · [Roles](#roles)
+- [Architecture](#architecture) · [Data model](#data-model) · [Risk prioritization](#risk-prioritization) · [Security model](#security-model) · [Technology stack](#technology-stack)
+- [REST API](#rest-api) · [CLI](#cli) · [Web application](#web-application)
+- [Quality and testing](#quality-and-testing) · [Requirements](#requirements) · [Architecture decisions](#architecture-decisions) · [Glossary](#glossary)
+- [Documentation](#documentation) · [Contributing](#contributing) · [License and responsible use](#license-and-responsible-use)
 
 ## Why ARGUS
 
-ARGUS joins two product specifications into one system:
+The name describes its two halves:
 
-| Origin | Part of ARGUS | Responsibility |
-|---|---|---|
-| VulnGuard | **Unified Scanner** | Run real scanners (SAST with Semgrep CE, SCA with OSV-Scanner, secrets with Gitleaks, containers and configuration with Trivy, SBOM with Syft, baseline DAST with OWASP ZAP) over authorized code, images and applications, in isolation. |
-| VulnPulse | **Automated Risk Grading** | Ingest its own and imported results (Greenbone/OpenVAS, Trivy, SARIF, CycloneDX, CSV/JSON), normalize, correlate, enrich (NVD/CVE, EPSS, CISA KEV, OSV), prioritize with an explainable deterministic engine and follow remediation, SLA, exceptions and fix verification. |
+| Part | Responsibility |
+|---|---|
+| **Unified Scanner** | Run real scanners (SAST with Semgrep CE, SCA with OSV-Scanner, secrets with Gitleaks, containers and configuration with Trivy, SBOM with Syft, baseline DAST with OWASP ZAP) over authorized code, images and applications, in isolation. |
+| **Automated Risk Grading** | Ingest its own and imported results (Greenbone/OpenVAS, Trivy, SARIF, CycloneDX, CSV/JSON), normalize, correlate, enrich (NVD/CVE, EPSS, CISA KEV, OSV), prioritize with an explainable deterministic engine and follow remediation, SLA, exceptions and fix verification. |
 
 **ARGUS is not just another scanner.** It turns technical detections into traceable decisions:
 
@@ -58,12 +69,12 @@ Principles that apply everywhere:
 
 **By version**
 
-| Version | Gate | Contents |
-|---|---|---|
-| First functional release | #286 | Milestones 1–6: everything the two [end-to-end flows](#end-to-end-flows) need on web and CLI, plus the audit trail, economical CI, correlation, every report import format, policy editing, aggregated risk, notifications and the TUI. |
-| v1.0 | #338 approves a release candidate; #351 publishes it with the owner's authorization | Milestones 7–9: Trivy and Syft run by ARGUS, SBOM, GitHub, CI gate, GMP read access, the ZAP baseline in the lab, PDF, MFA, hardening, accessibility, English and backup/restore. |
+| Version | Contents |
+|---|---|
+| First functional release | Milestones 1–6: everything the two [end-to-end flows](#end-to-end-flows) need on web and CLI, plus the audit trail, economical CI, correlation, every report import format, policy editing, aggregated risk, notifications and the TUI. |
+| v1.0 | Milestones 7–9: Trivy and Syft run by ARGUS, SBOM, GitHub, CI gate, GMP read access, the ZAP baseline in the lab, PDF, MFA, hardening, accessibility, English and backup/restore. |
 
-The DAST lab is part of v1.0 (owner's decision of 16 Dec 2026); each lab target still needs its own recorded authorization before any run. The checklists of both gates are in [Quality and testing](#quality-and-testing).
+The DAST lab is part of v1.0; each lab target needs its own recorded authorization before any run. The criteria of both versions are in [Quality and testing](#quality-and-testing).
 
 **Known limitations of v1.0**
 - One organization per instance; no multi-tenancy and no high availability.
@@ -87,7 +98,7 @@ The DAST lab is part of v1.0 (owner's decision of 16 Dec 2026); each lab target 
 
 ## End-to-end flows
 
-These two flows define what the first functional release demonstrates (#286). Each step has a stable ID used by the test strategy (#13), the end-to-end suites (#287, #288) and the release checklist (#289). **Starts in** says from which interface the step is executed; **Visible in** says where its result must be checked. Parity in #286 means exactly this table — not that every step runs from both interfaces. Demo data is fictitious and marked; intelligence comes from a dated public snapshot.
+These two journeys define what the first functional release must demonstrate. **Starts in** is the interface where a step is executed; **Visible in** is where its result can be checked. Demo data is fictitious and marked; intelligence comes from a dated public snapshot.
 
 **Risk-management flow**
 
@@ -120,12 +131,10 @@ These two flows define what the first functional release demonstrates (#286). Ea
 | AS-04 | See SAST, dependency and secret findings; the secret is masked and its value was never stored. | web, CLI | web, CLI |
 | AS-05 | Triage: confirm one finding and mark another as a false positive with evidence and scope. | web, CLI | web, CLI |
 | AS-06 | See an upgrade suggestion that cites the fixed version reported by the source. | web, CLI | web, CLI |
-| AS-07 | Apply the lab fix script and commit. | outside the product (lab script, #285) | — |
+| AS-07 | Apply the lab fix script and commit. | outside the product (lab script) | — |
 | AS-08 | Scan the new commit: fix verification reports VERIFIED_FIXED for the fixed findings and keeps the others open. | web, CLI | web, CLI |
 | AS-09 | Compare the two commits: new, resolved, persistent and inconclusive. | web, CLI | web, CLI |
 | AS-10 | Run `argus scan` locally with a severity gate, upload the results bundle and see the server renormalize it into the same project. | CLI (local mode) | CLI, then web |
-
-The web suite (#287) starts from a clean database and records a database dump and its time before its first action; the CLI suite (#288) restores that dump and compares business identifiers, states and totals with the web run.
 
 ## Architecture at a glance
 
@@ -136,68 +145,23 @@ The web suite (#287) starts from a clean database and records a database dump an
 
 Figures and details: [Architecture](#architecture), [Data model](#data-model) and [Risk prioritization](#risk-prioritization).
 
-## Documentation map
-
-**Shortcuts** — *users:* [Scope](#scope), [End-to-end flows](#end-to-end-flows), [Interfaces](#interfaces), [Roles](#roles) · *integrators:* [REST API](#rest-api), [Web and CLI parity](#web-and-cli-parity), [CLI](#cli) · *contributors:* the map [#1](https://github.com/Buraddomoon/ARGUS/issues/1), [Contributing](#contributing), [Architecture decisions](#architecture-decisions).
-
-The plan lives in two places: this README (the baseline text) and the issues (the work). Each baseline section moves to its own file through the issue below. #343 creates the indexes first, in reading order (terms and roles → journeys and acceptance examples → requirements → architecture with boundaries and data ownership → identity, data, risk and states → contracts and parity → interface guides → integrations → tests, operations and recovery). Each documentation issue edits only its own README sections and keeps their anchors; #2 makes the final editorial pass.
-
-| Topic | Baseline section | Future file | Issue |
-|---|---|---|---|
-| Scope, roles, journeys and glossary | [Why ARGUS](#why-argus), [Scope](#scope), [End-to-end flows](#end-to-end-flows), [Interfaces](#interfaces), [Features](#features), [Roles](#roles), [Glossary](#glossary) | `docs/product/scope.md` | #3 |
-| Functional requirements | [Functional requirements](#functional-requirements) | `docs/product/requirements.md` | #4 |
-| Non-functional and security requirements | [Non-functional requirements](#non-functional-requirements) | `docs/product/non-functional-requirements.md` | #5 |
-| Architecture | [Architecture](#architecture) | `docs/architecture/overview.md` | #6 |
-| Identity, data and states | [Data model](#data-model) | `docs/architecture/data-model.md` | #7 |
-| Risk engine (single home from the start; #200 adds the default policy v1) | [Risk prioritization](#risk-prioritization) | `docs/architecture/risk-engine.md` | #7 |
-| Technology choices | [Technology stack](#technology-stack) | `docs/architecture/technology.md` | #8 |
-| Threat model | [Security model](#security-model) | `docs/security/threat-model.md` | #9 |
-| REST API and parity | [REST API](#rest-api) | `docs/api/rest-v1.md` | #10 |
-| CLI | [CLI](#cli) | `docs/development/cli.md` | #11 |
-| Web application and visual identity | [Web application](#web-application) | `docs/product/web.md` | #12 |
-| Tests, Definition of Done and release criteria | [Quality and testing](#quality-and-testing) | `docs/development/testing.md` | #13 |
-| Architecture decisions | [Architecture decisions](#architecture-decisions) | `docs/architecture/decisions/` | #14 and #15–#44 |
-| Contribution rules, branches, pull requests and the issue standard | [CONTRIBUTING.md](CONTRIBUTING.md) (already the final file) | `CONTRIBUTING.md`; agent session rules in `AGENTS.md` | — (agent rules and templates: #47) |
-| Documentation index and link check | — | `docs/README.md` | #343, #2 |
-
-Documents created later (for example by #71, #89, #163, #187, #200, #308 and #337) add their own row to `docs/README.md` in the same pull request.
-
-## Contributing
-
-The full guide — branches, the workflow for one issue, commits, how to open a pull request and its template, review and closing, the issue standard and labels — is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short:
-
-- `main` is the only long-lived branch (no `dev` for now; ADR-025 #39).
-- One branch per issue from `origin/main` (`<prefix>/<subject>-issue-<n>`) and one pull request to `main`, titled like the issue and starting with `Refs #n`. The owner reviews and merges; the issue is closed by hand once its SHA is in `main`.
-- Dependencies are native blocked-by links; the map #1 gives one valid order and the release gates.
-- The repository is public: no secret, real data or corporate report, ever; nothing invented; scanners only on authorized targets.
-
-## License and responsible use
-
-ARGUS is licensed under the [GNU Affero General Public License v3.0](LICENSE).
-
-ARGUS is a defensive tool. Use it only on code, systems and applications you own or are explicitly authorized to analyze. It is designed never to scan networks, never to run active DAST and never to change the systems it analyzes. Security issues in ARGUS itself should be reported privately to the repository owner, never in public issues.
-
-## Reference specification
-
-The sections below are the approved baseline of the plan. Each one moves to its own file under `docs/` through the issue named in the [Documentation map](#documentation-map); until then, this is the text the implementation issues cite.
-
 ## Interfaces
 
 | Interface | Needs a server | What it is for |
 |---|---|---|
 | **Web** | yes | React single-page application for daily operation, dashboards, configuration and reports. |
 | **CLI — connected mode** | yes | Client of the same API with parity on operational flows (see the [parity table](#web-and-cli-parity)): assets, findings, triage, remediation, reports, administration of users and tokens. |
-| **CLI — local mode** (`argus scan`) | no | Runs the same scanner adapters on a developer machine or in CI, prints `table`/`json`, writes a `sarif` document (`cyclonedx` once Syft arrives, #300), applies a **severity or KEV gate evaluated locally** (`--fail-on`) and can upload the results bundle to a server. The result is provisional; the official findings are the server's. |
-| **CLI — CI gate** (`argus ci`) | yes | Scans like `argus scan`, uploads with a service token and applies the **server risk policy** (P0–P4, new findings only). Without a reachable server it fails with exit code 5 and never passes silently (#305). |
+| **CLI — local mode** (`argus scan`) | no | Runs the same scanner adapters on a developer machine or in CI, prints `table`/`json`, writes a `sarif` document (`cyclonedx` once Syft arrives), applies a **severity or KEV gate evaluated locally** (`--fail-on`) and can upload the results bundle to a server. The result is provisional; the official findings are the server's. |
+| **CLI — CI gate** (`argus ci`) | yes | Scans like `argus scan`, uploads with a service token and applies the **server risk policy** (P0–P4, new findings only). Without a reachable server it fails with exit code 5 and never passes silently. |
 | **CLI — terminal dashboard** (`argus tui`) | yes | Interactive Textual dashboard to browse the overview and triage findings with the keyboard. |
 
 **Operating modes**
-- **Demo:** fictitious organization, assets and owners; synthetic reports and own vulnerable lab projects. Demo data enters **through the same services** (real imports and scans) and is marked as demonstration data. It runs on its **own disposable instance** (separate compose project, database and volumes): a reset recreates that instance and never touches operational data or permanent history. The light demo (imports plus a dated snapshot of public intelligence) works offline; real lab scans need the pinned scanner images already present (#278, #283).
+- **Demo:** fictitious organization, assets and owners; synthetic reports and own vulnerable lab projects. Demo data enters **through the same services** (real imports and scans) and is marked as demonstration data. It runs on its **own disposable instance** (separate compose project, database and volumes): a reset recreates that instance and never touches operational data or permanent history. The light demo (imports plus a dated snapshot of public intelligence) works offline; real lab scans need the pinned scanner images already present.
 - **Operational:** real assets and results from authorized environments. The first functional release works with report import and local code scanning only — **no network scanning**.
 
 ## Planned quick start
 
-> **Not runnable yet.** This is the target experience delivered by #49 (local stack), #274 (CLI artifacts) and #278 (demo instance). When a version runs, the real quick start moves next to [Status](#status).
+> **Not runnable yet.** This is the target experience; it becomes the real quick start when the first version runs.
 
 **Requirements**
 
@@ -290,322 +254,10 @@ make demo-reset                     # drops and recreates only the demo instance
 |---|---|
 | **Administrator** | Users, roles, tokens, integrations, scanners, policies (risk, SLA, retention), audit, and everything an Analyst can do. |
 | **Security Analyst** | Authorized scans and imports, triage, priority adjustment with justification, remediation, exception requests, reports. |
-| **Owner** (developer / asset owner) | See projects and assets assigned to them individually and, when registered as an owner of a business unit, everything in that unit (owner's decision of 16 Dec 2026, ADR-018); receive tasks, update remediation, add evidence, request scans and exceptions. A remediation that spans assets of several owners shows each owner only the assets in their scope. |
+| **Owner** (developer / asset owner) | See projects and assets assigned to them individually and, when registered as an owner of a business unit, everything in that unit; receive tasks, update remediation, add evidence, request scans and exceptions. A remediation that spans assets of several owners shows each owner only the assets in their scope. |
 | **Viewer** | Read what they are allowed to see. |
 | **Risk approver** permission | Granted explicitly (not a role): approve or reject risk acceptance. |
 | **Service account** (CI) | Token with minimal scopes: upload results, query the gate. |
-
-## Requirements
-
-Requirement IDs are stable. The **Delivered by** column points to the acceptance issue of the delivery that implements the requirement. Every acceptance issue of milestones 1–6 is a mandatory blocker of the first functional release gate (#286); every acceptance of milestones 7–9, and #286 itself, are mandatory for v1.0 (#338). The map #1 lists both gates.
-
-### Functional requirements
-
-**Identity and access (`IAM`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-IAM-01` | Login with user and password; web session through a secure cookie; logout; idle and absolute expiry. | #65 |
-| `RF-IAM-02` | Roles Administrator, Analyst, Owner and Viewer; permissions checked in the backend by resource, action and scope (assigned assets/projects). | #70 |
-| `RF-IAM-03` | User management: create, deactivate, change role, reset password, revoke sessions; last-administrator protection. | #70 |
-| `RF-IAM-04` | Personal and service tokens with scopes, expiry and revocation, used by the CLI and CI. | #65, #70 |
-| `RF-IAM-05` | Specific permission to approve risk acceptance. | #70, #240 |
-| `RF-IAM-06` | Optional TOTP MFA, mandatory for administrators when enabled. | #325 |
-
-**Audit (`AUD`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-AUD-01` | Audit sensitive actions (login, roles, tokens, triage, overrides, exceptions, false positives, integrations, exports, scans, imports) with actor, target, redacted before/after, origin (web/cli/ci) and request id. | #77 |
-| `RF-AUD-02` | Query, filter and export the audit trail (administrator); insert-only trail. | #77 |
-
-**Organization (`ORG`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-ORG-01` | Configure the organization: name, criticality, exposure and environment scales. | #82 |
-| `RF-ORG-02` | Business units and their owners. | #82 |
-
-**Assets (`AST`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-AST-01` | Create, edit and deactivate assets of type server, VM, workstation, application, database, container, image, service, network device, repository and component. | #86 |
-| `RF-AST-02` | Asset attributes: name, type, description, addresses, hostname, OS/version, environment, unit, owner, justified criticality, exposure, tags, state, source, creation and last observation. | #86 |
-| `RF-AST-03` | Multiple identifiers (IP, hostname, FQDN, MAC, external scanner ID, image digest, repository URL, PURL) with an observation period. | #86 |
-| `RF-AST-04` | Identity reconciliation (DHCP, NAT, duplicate hostnames, ephemeral instances, multiple IPs) with a human review queue for ambiguous cases; audited merge/split. | #86 |
-| `RF-AST-05` | Relations between assets (part of, runs on, instance of image). | #86 |
-| `RF-AST-06` | Asset observation history per source and date. | #86 |
-| `RF-AST-07` | Asset risk view: open, critical, KEV, highest priority, pending, overdue, last scan, coverage and an explainable aggregated indicator. | #209, #234 |
-
-**Projects and repositories (`PRJ`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-PRJ-01` | Register projects: name, description, main language, framework, owner, tags, criticality, environment, state. | #93 |
-| `RF-PRJ-02` | Attach local repositories inside authorized roots, check access and define the analyzed branch. | #93 |
-| `RF-PRJ-03` | Detect languages, manifests and lockfiles without executing anything from the repository. | #93 |
-| `RF-PRJ-04` | Record revisions (commit, branch, author, date) and the history of analyses and vulnerabilities per commit. | #93, #229 |
-| `RF-PRJ-05` | Per-project analysis configuration: scanners, rules, included/excluded paths and limits. | #100 |
-| `RF-PRJ-06` | Import, validate and version custom Semgrep rules, recording origin and hash, without running embedded code. | #100 |
-| `RF-PRJ-07` | Authorized GitHub repositories: metadata, selection, commits and per-commit scans. | #301 |
-
-**Scans and scanners (`SCN`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-SCN-01` | Create a scan from the web, CLI, CI or a schedule for a project/revision with selected tools. | #105 |
-| `RF-SCN-02` | States CREATED, QUEUED, PREPARING, RUNNING, PARSING, NORMALIZING, CORRELATING, COMPLETED and terminal FAILED, CANCELLED, TIMED_OUT, PARTIAL_SUCCESS. | #105 |
-| `RF-SCN-03` | Execution in workers with bounded concurrency, timeouts, cancellation, controlled retries and temporary file cleanup. | #105, #112 |
-| `RF-SCN-04` | Record per tool: version, rules/database, duration, status, logs, coverage and error. | #105 |
-| `RF-SCN-05` | One failing tool does not invalidate the valid results of the others; explicit consolidated status. | #105 |
-| `RF-SCN-06` | Progress and logs visible on the web and in the CLI (`--follow`). | #105 |
-| `RF-SCN-07` | SAST with Semgrep Community Edition. | #118 |
-| `RF-SCN-08` | SCA with OSV-Scanner: direct and transitive dependencies, affected and fixed versions when available. | #133 |
-| `RF-SCN-09` | Secrets with Gitleaks over the directory and Git history, according to the configured scope. | #139 |
-| `RF-SCN-10` | Trivy over authorized local images, filesystems and supported configuration. | #290 |
-| `RF-SCN-11` | SBOM with Syft in CycloneDX JSON. | #295 |
-| `RF-SCN-12` | Baseline/passive DAST with OWASP ZAP on an authorized target. | #316 |
-| `RF-SCN-13` | Scanner status: version, image, database and health. | #105 |
-
-**Import (`IMP`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-IMP-01` | Upload with size limit, hash, format and version detection. | #149 |
-| `RF-IMP-02` | Formats: Trivy JSON, Greenbone/OpenVAS report XML, SARIF 2.1.0, CycloneDX, generic CSV and JSON and the CLI results bundle. | #156, #160, #165, #170 |
-| `RF-IMP-03` | Preview and field mapping for CSV/JSON with reusable templates. | #165 |
-| `RF-IMP-04` | Idempotency: re-importing the same report does not duplicate findings. | #149 |
-| `RF-IMP-05` | Per-record errors without invalidating the batch, with a view of the problems. | #149 |
-| `RF-IMP-06` | Import record: source, file, hash, format version, date, owner, total, valid, rejected, errors, result. | #149 |
-| `RF-IMP-07` | Attach imported records to assets through the identity resolver. | #149 |
-| `RF-IMP-08` | Authenticated read access to Greenbone reports over GMP, without starting scans. | #309 |
-
-**Findings (`FND`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-FND-01` | Normalized finding model (project/asset, scan, tool, type, title, description, severities, confidence, CWE/CVE/GHSA/OSV, file, line, component, evidence, references, status, priority, dates, commit, history) preserving the original. | #123 |
-| `RF-FND-02` | Normalized and original severity, and confidence. | #123 |
-| `RF-FND-03` | Deterministic fingerprint per finding type, resistant to line changes. | #123 |
-| `RF-FND-04` | Correlation of equivalent/related detections across sources, with human review of ambiguous cases and without deleting evidence. | #144 |
-| `RF-FND-05` | Listing with filters (severity, priority, type, tool, status, owner, asset, project, KEV, EPSS, CWE, dates), search, sorting and pagination. | #128 |
-| `RF-FND-06` | Detail with evidence, location, numbered snippet, rule, description, impact, recommendation, references, history and origin. | #128 |
-| `RF-FND-07` | Dependency views (package, version, ecosystem, advisory, fixed versions, direct/transitive) and masked secret views. | #133, #139 |
-| `RF-FND-08` | First and last observation and identifying commit. | #123 |
-
-**Vulnerability management (`VM`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-VM-01` | States NEW, CONFIRMED, IN_PROGRESS, FIXED_PENDING_VERIFICATION, VERIFIED_FIXED, FALSE_POSITIVE, ACCEPTED_RISK, REOPENED with validated transitions. | #212 |
-| `RF-VM-02` | Owner, comments, justifications, due date, commit links, references and state history. | #212, #234 |
-| `RF-VM-03` | Audited bulk actions. | #212 |
-| `RF-VM-04` | Disappearing from a partial or failed scan never closes a finding. | #212 |
-| `RF-VM-05` | Regression: a fixed finding that reappears returns as REOPENED and notifies. | #212, #255 |
-
-**Intelligence (`INT`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-INT-01` | CISA KEV: sync the official feed, date added, published data and history. | #175 |
-| `RF-INT-02` | EPSS: score, percentile, date, model version and history; batch load from the daily CSV and point lookups through the API. | #179 |
-| `RF-INT-03` | CVE/NVD: description, dates, references, CWEs, affected products/versions, CVSS 3.1/4.0 metrics per source, state (rejected/updated), with CVE Program fallback. | #183 |
-| `RF-INT-04` | OSV: package advisories, aliases, affected ranges and fixed versions. | #189 |
-| `RF-INT-05` | CWE catalog and mapping to the OWASP Top 10. | #189 |
-| `RF-INT-06` | Per-value provenance (source, retrieval, publication, state), cache and offline operation with a visible date. | #192 |
-| `RF-INT-07` | Rate limiting, backoff, integrity and history of relevant changes (e.g. added to KEV, CVSS changed). | #192 |
-| `RF-INT-08` | Divergence between sources preserved and shown, never silently resolved. | #183 |
-
-**Risk (`RSK`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-RSK-01` | Deterministic, versioned risk engine considering CVSS, EPSS, KEV, criticality, exposure, environment, impact, fix availability, exploitation, compensating controls, confidence and service context. | #197 |
-| `RF-RSK-02` | Output in configurable levels (P0 Emergency to P4 Low) with a text explanation, factors and data gaps. | #197 |
-| `RF-RSK-03` | Distinguish zero, unknown, unavailable and not applicable. | #197 |
-| `RF-RSK-04` | Configurable, versioned policies, validated and simulated before activation. | #204 |
-| `RF-RSK-05` | Manual override with previous and new priority, author, justification, date and history. | #204 |
-| `RF-RSK-06` | Compare CVSS-only priority with contextual priority, showing the reason for the difference. | #204 |
-| `RF-RSK-07` | Recalculate when data changes (KEV, EPSS, asset, policy, status), recording a new assessment. | #197 |
-| `RF-RSK-08` | Explainable aggregated indicator per asset/project, labeled as an internal indicator. | #209 |
-| `RF-RSK-09` | No fictitious CVSS for SAST; the presence of a CVE does not imply exploitability. | #197 |
-
-**Remediation (`REM`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-REM-01` | Remediation with title, description, findings and assets, owner, priority, due date, status, instructions, evidence, history, comments, completion and validation. | #217 |
-| `RF-REM-02` | States OPEN, TRIAGED, ASSIGNED, IN_PROGRESS, MITIGATION_APPLIED, PENDING_VERIFICATION, VERIFIED_FIXED, ACCEPTED_RISK, FALSE_POSITIVE, REOPENED. | #217 |
-| `RF-REM-03` | Evidence: new result, version upgrade, configuration change, commit, mitigation, technical comment. | #217 |
-| `RF-REM-04` | Upgrade suggestion based on the fixed version reported by the source, citing it. | #133, #217 |
-| `RF-REM-05` | Grouping suggestion (e.g. one upgrade fixing several CVEs). | #217 |
-
-**Verification (`VER`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-VER-01` | Verify a fix by comparing before/after observations with equivalent coverage. | #224 |
-| `RF-VER-02` | Outcomes VERIFIED_FIXED, STILL_PRESENT, INCONCLUSIVE, SCAN_FAILED, NOT_REASSESSED, COVERAGE_CHANGED, NEW_RELATED, NEEDS_MANUAL_REVIEW. | #224 |
-| `RF-VER-03` | Authorized manual validation with justification. | #224 |
-| `RF-VER-04` | Compare scans, imports and commits: new, resolved, persistent and inconclusive. | #229 |
-
-**SLA (`SLA`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-SLA-01` | SLA policies by priority, environment, criticality, asset type and unit; calendar or business days. | #234 |
-| `RF-SLA-02` | Due-date calculation recording the applied policy; due-date changes audited, no silent retroactivity. | #234 |
-| `RF-SLA-03` | Alerts before the due date, overdue items, escalation and statistics. | #234, #255 |
-| `RF-SLA-04` | The KEV due date shown as a reference, not as an obligation. | #175 |
-
-**Exceptions (`EXC`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-EXC-01` | Risk acceptance: request, approve/reject with the specific permission, justification, compensating controls and expiry. | #240 |
-| `RF-EXC-02` | Expiry returns the finding to the flow, notifies and requires reassessment. | #240, #255 |
-| `RF-EXC-03` | False positive with reason, analyst, evidence, scope and optional expiry. | #245 |
-| `RF-EXC-04` | Explicit distinction between false positive, inconclusive, accepted risk and fixed. | #245 |
-
-**Automation (`AUT`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-AUT-01` | Routine schedule: KEV, EPSS, NVD, offline scanner databases, risk recalculation, SLA, expirations, retention, reports and recurring scans. | #249 |
-| `RF-AUT-02` | Jobs with queue, timeout, retry, idempotency, logs, history and audit. | #249 |
-| `RF-AUT-03` | No automation changes external systems or production. | #249 |
-
-**Notifications (`NTF`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-NTF-01` | In-app, webhook (allowlist and signature) and optional SMTP channels. | #255 |
-| `RF-NTF-02` | Types: new critical, KEV on a known asset, upcoming due date, overdue SLA, priority change, verified fix, reopened, integration failure; preferences per type/severity; deduplication and aggregation. | #255 |
-
-**Reports (`RPT`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-RPT-01` | Technical report: scope, period, project/assets, repository/commit, tools, results, classification, CVSS/EPSS/KEV, evidence, references, fixes, owners, due dates, history, limitations. | #265 |
-| `RF-RPT-02` | Executive report: summary, counts, distribution by priority, risks and critical systems, fixes and SLA, evolution, recommendations, limitations. | #265 |
-| `RF-RPT-03` | HTML, JSON and CSV formats; PDF afterwards. | #265, #322 |
-| `RF-RPT-04` | Comparison between versions and periods and fix history. | #265 |
-| `RF-RPT-05` | Reports without secrets, without full source code and protected against CSV injection. | #265 |
-| `RF-RPT-06` | Asynchronous generation, history, download and scheduling through the web and the CLI. | #265 |
-
-**Dashboards and analytics (`ANL`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-ANL-01` | Overview: assets, monitored assets, projects, recent scans, open, critical, KEV, pending, overdue SLAs, distribution, trends, top priorities, source and scanner status. | #260 |
-| `RF-ANL-02` | Analytics: open, fixed, reopened, new, recurring, KEV, by priority/asset/area, mean and median MTTR, SLA met/missed, assets without recent analysis, period comparison. | #260 |
-| `RF-ANL-03` | Snapshots for trends separating real reduction from coverage loss. | #260 |
-
-**SBOM (`SBM`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-SBM-01` | Generate SBOMs with Syft and import CycloneDX, linked to project/asset and commit. | #295 |
-| `RF-SBM-02` | Component inventory: PURL, version, license, origin, direct/transitive. | #295 |
-| `RF-SBM-03` | Compare SBOMs (added, removed, changed) and export. | #295 |
-
-**DAST (`DST`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-DST-01` | Authorized DAST target: lab environment, base URL, allowed hosts, authorizing owner and expiry. | #312 |
-| `RF-DST-02` | Scope validation with SSRF protection: pinned DNS, blocking of networks outside the lab, controlled redirects. | #312 |
-| `RF-DST-03` | Request and time limits; baseline/passive only. | #316 |
-| `RF-DST-04` | Import and normalize alerts with evidence and an activity log. | #316 |
-
-**GitHub and CI/CD (`GH`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-GH-01` | Connect GitHub with a least-privilege credential and show the connection state. | #301 |
-| `RF-GH-02` | CI/CD gate through the CLI (exit code by policy, new findings only, SARIF) with upload through a service token. | #305 |
-| `RF-GH-03` | Economical workflows for this repository (cancel redundant runs, path filters, heavy suites manual/scheduled). | #45, #61 |
-
-**CLI (`CLI`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-CLI-01` | Installation through `uv tool`/`pipx`, server profiles and the token in the system keyring. | #274 |
-| `RF-CLI-02` | Parity with the web on operational flows (see the [parity table](#web-and-cli-parity)). | #57, #286 |
-| `RF-CLI-03` | Outputs `table`, `json`, `csv`, `sarif`, `cyclonedx`; `--quiet`, `--no-color`; documented exit codes. | #170, #274, #295 |
-| `RF-CLI-04` | Local mode without a server: scan, severity/KEV gate and optional KEV/EPSS enrichment from a local cache. | #170, #192 |
-| `RF-CLI-05` | Interactive TUI dashboard to browse and triage. | #271 |
-| `RF-CLI-06` | Help text in Brazilian Portuguese and shell completions. | #274 |
-
-**Demonstration (`DMO`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-DMO-01` | Demo mode with a fictitious organization and seven scenarios (severe but barely exposed, exposed KEV, recurring, overdue SLA, fix, false positive, accepted risk) through the real services. | #278 |
-| `RF-DMO-02` | Lab of own vulnerable projects (Python, JS/TS, Java, C#) and an isolated DAST web app, never exposed. | #283, #316 |
-| `RF-DMO-03` | Reproducible end-to-end demonstration flow on web and CLI. | #286 |
-
-**Administration (`ADM`)**
-
-| ID | Requirement | Delivered by |
-|---|---|---|
-| `RF-ADM-01` | Configurable retention policy with automatic cleanup. | #249 |
-| `RF-ADM-02` | Integrations page: GitHub, scanners, SMTP, webhooks, connection state and settings. | #301 |
-| `RF-ADM-03` | Documented and tested backup and restore. | #334 |
-
-### Non-functional requirements
-
-Numeric targets are initial and can be revised through an ADR. **Verified in** names the issues that must produce the evidence; the acceptance issue of each delivery records it.
-
-**Security**
-
-| ID | Requirement | Verified in | Evidence |
-|---|---|---|---|
-| `RNF-SEC-01` | Passwords with Argon2id; rate limiting and progressive lockout at login; no user enumeration. | #65, #67, #328 | Authentication criteria checked in one report per interface. |
-| `RNF-SEC-02` | Session: HttpOnly, Secure, SameSite=Strict cookie, rotation at login, CSRF token on write methods. | #65, #67, #68 | Session lifetimes and the refusal of writes without CSRF recorded. |
-| `RNF-SEC-03` | Opaque tokens stored as hashes, with scope and expiry; never logged. | #65, #69, #73 | Validity and revocation of personal and service tokens shown; tokens absent from logs. |
-| `RNF-SEC-04` | Backend authorization on every route (deny by default), including IDOR protection, covered by a matrix test. | #70, #76 | Matrix coverage published per route, role and scope. |
-| `RNF-SEC-05` | Strict input validation (Pydantic), parameterized ORM, no SQL built from strings. | #51, #58, #62 | Input contracts and persistence conventions reviewed in every module. |
-| `RNF-SEC-06` | Never use a shell: processes with list arguments and an allowlist of tools/flags; paths validated by realpath inside the root, no symlink escape. | #93, #112 | Execution and reading rules demonstrated per mode. |
-| `RNF-SEC-07` | Uploads: size limit, content-based type, XML through defusedxml (XXE, billion laughs), archives with limits on entries, compression ratio and paths (zip slip), streaming processing. | #149, #152 | Limits per format and the result of the abuse tests recorded. |
-| `RNF-SEC-08` | SSRF: egress only through one egress guard and an allowlist (intelligence sources, GitHub, registered webhooks, the configured SMTP and GMP hosts, scanner database and image downloads), DNS resolved and validated, no redirect outside. | #346, #255, #301, #312 | Allowed destinations documented per integration, including SMTP, GMP and scanner database downloads. |
-| `RNF-SEC-09` | XSS: React escaping, `dangerouslySetInnerHTML` forbidden, sanitized Markdown, strict CSP, autoescaped HTML reports; scanner messages treated as untrusted text. | #131, #214, #267, #328 | The same rendering policy verified on every output. |
-| `RNF-SEC-10` | CSV injection: cells starting with `= + - @ \t \r` neutralized in every export. | #81, #92, #132, #267 | One shared test suite applied to every tabular export. |
-| `RNF-SEC-11` | Integration credentials encrypted (AES-256-GCM) with the key outside the database and documented rotation; an old key version is kept, disabled for writing, until the backups encrypted with it expire. | #350, #302, #334 | Rotation procedure and recovery result recorded. |
-| `RNF-SEC-12` | Detected secrets never persisted: HMAC for deduplication, masked preview, absent from logs, reports and notifications. | #139, #170, #255, #265, #322 | The canary test repeated on the inputs and outputs of each delivery. |
-| `RNF-SEC-13` | Scanner isolation: ephemeral containers without network (except the DAST lab), read-only root, non-root user, `cap-drop ALL`, `no-new-privileges`, limits on CPU, memory, processes, time and output size; no ARGUS secret inside the sandbox; no container socket in an exposed service. | #112, #170, #316 | Exceptions and guarantees stated per environment, local mode included. |
-| `RNF-SEC-14` | The analyzed repository is untrusted: never run build, install, hooks, submodules or LFS filters; analysis over a commit snapshot. | #93, #113 | Revision reproducibility and the limit of included content proven. |
-| `RNF-SEC-15` | Scanner output and imported reports are untrusted: size limit, schema validation, tolerant parsing, field truncation. | #120, #124, #149 | Discard, truncation and partial-coverage rules recorded per reader. |
-| `RNF-SEC-16` | Security headers (CSP, HSTS with TLS, nosniff, Referrer-Policy, frame-ancestors none) and CORS restricted to the web origin. | #51, #328 | Published configuration compared with the intended policy. |
-| `RNF-SEC-17` | Rate limiting per IP, user and token on authentication, upload and expensive endpoints. | #67, #151, #268, #328 | Limits and expected responses defined for expensive operations, not only login. |
-| `RNF-SEC-18` | Structured logs without PII or secrets (redaction by key and pattern). | #51, #78, #336 | Audit fields kept apart from telemetry; examples of each category verified. |
-| `RNF-SEC-19` | Supply chain of ARGUS itself: locked dependencies, images by digest, signature/checksum verification, GitHub Actions pinned by SHA, scanning of its own repository. | #61, #115, #341 | Resolved versions, provenance evidence and review tied to the same artifact. |
-| `RNF-SEC-20` | No code, secret or finding sent to external services; external lookups only with public identifiers (CVE, PURL). | #29, #43, #255, #308 | What may leave per channel enumerated; external notifications reconciled with the data policy. |
-
-**Privacy, quality, operations, performance, usability, portability and license**
-
-| ID | Requirement | Verified in | Evidence |
-|---|---|---|---|
-| `RNF-PRIV-01` | Data minimization and configurable retention; demo data always fictitious. | #249, #253, #278 | Retention per data class, preserved history and demo isolation demonstrated. |
-| `RNF-QUA-01` | Static typing: mypy strict for Python and strict TypeScript. | #46, #62 | The strict configuration covers every planned package. |
-| `RNF-QUA-02` | Minimum coverage: `packages/core` ≥ 90%, server ≥ 80% (line coverage from coverage.py with branch measurement on, per package); the risk engine has 100% of rules covered by a case table. | #62, #203, #339 | Coverage report per package and the risk case table. |
-| `RNF-QUA-03` | Lint and formatting (ruff, ESLint, Prettier) block CI. | #48, #62 | CI fails on each mandatory format and lint check. |
-| `RNF-QUA-04` | Reviewable Alembic migrations, reversible when possible. | #52, #339 | Migration from scratch, upgrade from the previous version and declared reversibility reviewed. |
-| `RNF-OPS-01` | Starts with `docker compose` on a development machine (16 GB RAM); demo mode without heavy scanners. | #49, #56, #278 | Machine capacity, active services and peak usage of the light mode recorded. |
-| `RNF-OPS-02` | Configuration through the environment (12-factor), complete `.env.example`, secrets through variables or files. | #45, #46, #50, #51 | Clean install from `.env.example` with the documented minimal configuration. |
-| `RNF-OPS-03` | Health checks (liveness/readiness) for API, database, Redis, workers and runner; Prometheus metrics; JSON logs with `request_id`/`job_id`. | #49, #112, #336 | Essential and optional components measured, including an unavailable runner. |
-| `RNF-OPS-04` | A failing external source never takes the product down; the last data is shown with its date. | #192, #196 | A source unavailable before and after its first valid sync shown differently. |
-| `RNF-OPS-05` | Timestamps in UTC in the database; displayed in the user's time zone. | #52, #236, #332 | UTC round trip and display in the chosen time zones proven. |
-| `RNF-PERF-01` | Paginated finding listing with p95 < 500 ms for 100k findings (initial target): first and middle pages, real default sort, Owner permissions, combined filters and a concurrent recalculation. | #128, #129, #202, #286, #338 | Measurement following the performance protocol. |
-| `RNF-PERF-02` | Import of 50k records in < 2 min, measured from the end of the upload to the final import record, with worker peak memory ≤ 512 MiB (streaming). | #149, #153, #286, #338 | Measurement following the performance protocol, with peak memory. |
-| `RNF-PERF-03` | Scan of the lab projects (≤ 50k lines) with Semgrep, OSV-Scanner and Gitleaks in < 5 min on a warm cache (images pulled, scanner databases synced); the cold run is recorded separately. | #283, #286, #338 | Cold and warm runs measured separately, following the protocol. |
-| `RNF-UX-01` | Brazilian Portuguese by default with an i18n structure; English complete before v1.0. | #54, #332 | pt-BR by default, switch to English and missing keys checked. |
-| `RNF-UX-02` | WCAG 2.2 AA accessibility on the main pages. | #12, #54, #331 | Automated checks plus a manual review of navigation, reading and contrast. |
-| `RNF-UX-03` | Responsive: usable from 360 px, optimized for ≥ 1280 px. | #54, #333 | List of pages verified at 360 px and from 1280 px. |
-| `RNF-UX-04` | Empty, loading and error states on every screen; never a made-up number. | #54, #330 | Empty, loading, partial and error states verified per screen. |
-| `RNF-CLI-01` | CLI on Linux and macOS; Windows best effort in connected mode. | #274, #275 | Installation results kept per system; Windows limits declared. |
-| `RNF-LIC-01` | Dependencies compatible with AGPL-3.0; Semgrep Registry rules never redistributed. | #8, #40, #341 | Inventory actually redistributed, its origin and the license review evidence. |
 
 ## Architecture
 
@@ -691,7 +343,7 @@ argus/
 
 ### Server modules
 
-Each module has `domain` (or uses `argus_core`), `service` (use cases), `repository` (SQLAlchemy), `api` (router + schemas) and `jobs`. Modules only talk through services; no module reads or writes another module's tables, and an architecture test enforces it (#46, run in CI by #62). The application service that handles a request or job opens and commits the transaction; the module services it calls join that transaction and never commit on their own. Cross-module reads are **batched** (`get_many(ids)`), never one call per row; when a screen still needs data from several modules at scale, one module owns a read projection with a documented refresh, an accepted lag shown to the reader, and a rebuild command; only the owning module's consumer updates it from outbox events (#129). Side effects (notify, recalculate risk, verify) leave through a **transactional outbox** of domain events created in the foundation (#344): the event is written in the same transaction as the change, delivered at least once to each consumer, which records the event id it applied, so a repeated delivery has exactly one observable effect per consumer.
+Each module has `domain` (or uses `argus_core`), `service` (use cases), `repository` (SQLAlchemy), `api` (router + schemas) and `jobs`. Modules only talk through services; no module reads or writes another module's tables, and an architecture test enforces it in CI. The application service that handles a request or job opens and commits the transaction; the module services it calls join that transaction and never commit on their own. Cross-module reads are **batched** (`get_many(ids)`), never one call per row; when a screen still needs data from several modules at scale, one module owns a read projection with a documented refresh, an accepted lag shown to the reader, and a rebuild command; only the owning module's consumer updates it from outbox events. Side effects (notify, recalculate risk, verify) leave through a **transactional outbox** of domain events: the event is written in the same transaction as the change, delivered at least once to each consumer, which records the event id it applied, so a repeated delivery has exactly one observable effect per consumer.
 
 | Module | Responsibility |
 |---|---|
@@ -720,20 +372,20 @@ Each module has `domain` (or uses `argus_core`), `service` (use cases), `reposit
 
 | Contract | Role |
 |---|---|
-| `ScannerAdapter` | `build_spec(target, config) -> ExecutionSpec` (image, fixed argv, mounts, network policy, limits, outputs); `parse(outputs) -> Iterator[Observation]`; `coverage(outputs) -> Coverage`; `version()` |
-| `ScanExecutor` | `run(spec) -> ExecutionResult` — `ContainerExecutor` (server and CLI, #114) and `NativeExecutor` (CLI local mode only, #171) |
+| `ScannerAdapter` | `build_spec(target, config) -> ExecutionSpec` (image, fixed argv, mounts, network policy, limits, outputs); `parse(outputs) -> Iterator[Observation]`; `coverage(outputs) -> Coverage`; `version` |
+| `ScanExecutor` | `run(spec) -> ExecutionResult` — `ContainerExecutor` (server and CLI) and `NativeExecutor` (CLI local mode only) |
 | `FindingImporter` | `detect(sample) -> confidence`; `parse(stream, mapping) -> Iterator[Observation \| RecordError]` |
 | `FindingNormalizer` | raw data → normalized observation (severity, identifiers, location) |
 | `AssetResolver` | identifiers → asset (`exact`, `probable`, `ambiguous`, `new`) |
-| `RepositoryProvider` | `resolve(ref)`, `list_commits()`, `snapshot(commit, destination)` — local and GitHub |
-| `IntelligenceProvider` | `sync(window)`, `lookup(ids)`, `freshness()`, `availability()` and the edition of the data returned — KEV, EPSS, NVD, CVE, OSV, CWE; contract and sync-run record in #349 |
+| `RepositoryProvider` | `resolve(ref)`, `list_commits`, `snapshot(commit, destination)` — local and GitHub |
+| `IntelligenceProvider` | `sync(window)`, `lookup(ids)`, `freshness`, `availability` and the edition of the data returned — KEV, EPSS, NVD, CVE, OSV, CWE |
 | `RiskScoringEngine` | `evaluate(inputs, policy) -> Assessment` (deterministic, pure) |
 | `RemediationService` | lifecycle, links, suggestions |
 | `NotificationProvider` | `send(notification)` — in-app, webhook, SMTP |
 | `ReportExporter` | `render(data, format)` — HTML, JSON, CSV, PDF |
-| `EgressGuard` | the only outbound path of the server, per protocol: `request(purpose, method, url)` for HTTP(S) and `connect(purpose, host, port)` for TLS connections (SMTP, GMP); allowlist per purpose, DNS resolved once and pinned, private and metadata ranges blocked, redirects kept in scope (#346); DAST adds its own lab policy on top (#314) |
-| `OutboxPublisher` | `publish(event)` inside the caller's transaction; the dispatcher records delivery per event and consumer, retries only the consumers that failed, and each consumer is idempotent by event id (#344) |
-| `RoutineCatalog` | `register(routine)` — each module declares its routines in code (name, default schedule, timeout, retry; #252). The `Schedule` table stores the agenda and `AutomationRun` the run history (#250); `rq cron`, fed by the table, is the only trigger (#251). Until #251, the KEV routine of #177 is a static `rq cron` entry of the cron service (#53). |
+| `EgressGuard` | the only outbound path of the server, per protocol: `request(purpose, method, url)` for HTTP(S) and `connect(purpose, host, port)` for TLS connections (SMTP, GMP); allowlist per purpose, DNS resolved once and pinned, private and metadata ranges blocked, redirects kept in scope; DAST adds its own lab policy on top |
+| `OutboxPublisher` | `publish(event)` inside the caller's transaction; the dispatcher records delivery per event and consumer, retries only the consumers that failed, and each consumer is idempotent by event id |
+| `RoutineCatalog` | `register(routine)` — each module declares its routines in code (name, default schedule, timeout, retry). The `Schedule` table stores the agenda and `AutomationRun` the run history; `rq cron`, fed by the table, is the only trigger. |
 
 ### Data pipeline
 
@@ -780,7 +432,7 @@ sequenceDiagram
   W->>W: workspace cleanup; raw output kept as an artifact with retention
 ```
 
-The request that creates a scan writes the scan and an outbox event in one transaction; if a process stops between the database write and the enqueue, the dispatcher enqueues it again, and every job is idempotent by scan and stage (#344, #108).
+The request that creates a scan writes the scan and an outbox event in one transaction; if a process stops between the database write and the enqueue, the dispatcher enqueues it again, and every job is idempotent by scan and stage.
 
 ### Scan state machine
 
@@ -809,21 +461,21 @@ stateDiagram-v2
   RUNNING --> TIMED_OUT
 ```
 
-- **Late cancellation:** a cancel request is honored in any state before CORRELATING; once correlation starts writing findings the scan runs to its end and the request is answered with `409` and the final state. Repeating a cancel request is idempotent (#107, #109).
+- **Late cancellation:** a cancel request is honored in any state before CORRELATING; once correlation starts writing findings the scan runs to its end and the request is answered with `409` and the final state. Repeating a cancel request is idempotent.
 - **Partial and total failure:** PARTIAL_SUCCESS when at least one tool succeeded and another failed or timed out; FAILED when every tool failed or when normalization or correlation failed. TIMED_OUT is reserved for the scan-level deadline; a single tool that times out is recorded on its `ScannerExecution`.
 
 **Finding states:** NEW, CONFIRMED, IN_PROGRESS, FIXED_PENDING_VERIFICATION, VERIFIED_FIXED, FALSE_POSITIVE, ACCEPTED_RISK, REOPENED.
-**Remediation states:** OPEN, TRIAGED, ASSIGNED, IN_PROGRESS, MITIGATION_APPLIED, PENDING_VERIFICATION, VERIFIED_FIXED, ACCEPTED_RISK, FALSE_POSITIVE, REOPENED. Remediation changes propagate to linked findings through documented rules. A remediation closes when every linked finding is VERIFIED_FIXED, ACCEPTED_RISK or FALSE_POSITIVE; its final state is VERIFIED_FIXED if any finding was verified fixed, otherwise ACCEPTED_RISK if any was accepted, otherwise FALSE_POSITIVE, and each finding keeps its own outcome (#217).
+**Remediation states:** OPEN, TRIAGED, ASSIGNED, IN_PROGRESS, MITIGATION_APPLIED, PENDING_VERIFICATION, VERIFIED_FIXED, ACCEPTED_RISK, FALSE_POSITIVE, REOPENED. Remediation changes propagate to linked findings through documented rules. A remediation closes when every linked finding is VERIFIED_FIXED, ACCEPTED_RISK or FALSE_POSITIVE; its final state is VERIFIED_FIXED if any finding was verified fixed, otherwise ACCEPTED_RISK if any was accepted, otherwise FALSE_POSITIVE, and each finding keeps its own outcome.
 **Verification outcomes:** VERIFIED_FIXED only when an execution with equivalent coverage (same asset, tool, scope and success) no longer observes the finding; otherwise STILL_PRESENT, INCONCLUSIVE, SCAN_FAILED, NOT_REASSESSED, COVERAGE_CHANGED, NEW_RELATED or NEEDS_MANUAL_REVIEW.
 
-**Verification precedence** (#226). The reassessing execution is the most recent execution covering the finding's scope whose observed time is after the fix was recorded (the remediation reached MITIGATION_APPLIED or the fix commit); older executions never decide. First match wins: NEEDS_MANUAL_REVIEW if a manual validation and the automatic result disagree (an automatic result never silently overwrites a manual decision) → STILL_PRESENT if the reassessing execution observed the fingerprint, even if partial → SCAN_FAILED if it failed → COVERAGE_CHANGED if tool, version, rules/database or scope are not equivalent (unknown counts as not equivalent) → NEW_RELATED if a related fingerprint appeared → INCONCLUSIVE if it was partial for this scope → NOT_REASSESSED if no execution has covered the scope since the fix → VERIFIED_FIXED.
+**Verification precedence**. The reassessing execution is the most recent execution covering the finding's scope whose observed time is after the fix was recorded (the remediation reached MITIGATION_APPLIED or the fix commit); older executions never decide. First match wins: NEEDS_MANUAL_REVIEW if a manual validation and the automatic result disagree (an automatic result never silently overwrites a manual decision) → STILL_PRESENT if the reassessing execution observed the fingerprint, even if partial → SCAN_FAILED if it failed → COVERAGE_CHANGED if tool, version, rules/database or scope are not equivalent (unknown counts as not equivalent) → NEW_RELATED if a related fingerprint appeared → INCONCLUSIVE if it was partial for this scope → NOT_REASSESSED if no execution has covered the scope since the fix → VERIFIED_FIXED.
 
-**State precedence.** A finding has a **workflow status** (the states above), at most one **active decision** (an unexpired risk acceptance or false-positive decision) and its **latest verification result**; a remediation has its own status. Only the finding state machine (#213) writes the workflow status, applying these rules in order:
-1. An active false-positive decision that covers the fingerprint keeps FALSE_POSITIVE; a new observation is recorded but reopens only if the evidence condition of the decision changed (#247).
-2. An active risk acceptance keeps ACCEPTED_RISK until it expires or is revoked; then the finding returns to CONFIRMED and is reassessed — unless a verification after the acceptance proved the fix, in which case it becomes VERIFIED_FIXED: the most recent proven fix holds until later evidence (#240).
+**State precedence.** A finding has a **workflow status** (the states above), at most one **active decision** (an unexpired risk acceptance or false-positive decision) and its **latest verification result**; a remediation has its own status. Only the finding state machine writes the workflow status, applying these rules in order:
+1. An active false-positive decision that covers the fingerprint keeps FALSE_POSITIVE; a new observation is recorded but reopens only if the evidence condition of the decision changed.
+2. An active risk acceptance keeps ACCEPTED_RISK until it expires or is revoked; then the finding returns to CONFIRMED and is reassessed — unless a verification after the acceptance proved the fix, in which case it becomes VERIFIED_FIXED: the most recent proven fix holds until later evidence.
 3. A new observation after VERIFIED_FIXED reopens the finding (REOPENED) — a regression.
-4. VERIFIED_FIXED only comes from a verification result, never from a remediation status alone (#224).
-5. FIXED_PENDING_VERIFICATION when the linked open remediations reached MITIGATION_APPLIED or PENDING_VERIFICATION; when two remediations cover the same finding and only one finishes, the finding follows the least advanced open one (#219).
+4. VERIFIED_FIXED only comes from a verification result, never from a remediation status alone.
+5. FIXED_PENDING_VERIFICATION when the linked open remediations reached MITIGATION_APPLIED or PENDING_VERIFICATION; when two remediations cover the same finding and only one finishes, the finding follows the least advanced open one.
 6. Disappearing from a partial or failed execution never changes the status (`RF-VM-04`).
 
 Events apply in the order of their **observed time**; a late event never overrides a newer decision and is kept in the history. Two decisions with the same instant apply in the order they were recorded (database sequence). A decision that expires while an execution is being processed is evaluated at the observed time of each observation.
@@ -832,11 +484,11 @@ Events apply in the order of their **observed time**; a late event never overrid
 
 - `edge`: `web`. `backend`: `web` (proxy only), api, worker, cron, postgres, redis. `sandbox`: runner and redis. Scanner containers: `--network none`. DAST: an internal `dast-lab` network with ZAP and the lab web app, without a route outside.
 - Scanner vulnerability databases (OSV offline, Trivy DB) are downloaded by a dedicated networked job and mounted read-only into the scanners.
-- Server egress goes only through the shared egress guard (#346): allowlist, DNS resolved once and validated, private and metadata ranges blocked, redirects kept in scope. Allowed destinations: the intelligence sources (KEV, EPSS, NVD, CVE Program, OSV, CWE), GitHub, registered webhooks, the configured SMTP server, the configured Greenbone GMP host, scanner database downloads (`scanner-db-sync` jobs), the optional Semgrep Registry sync (#348) and the container registry for pinned scanner images. Nothing else, and never from inside a scanner container.
+- Server egress goes only through the shared egress guard: allowlist, DNS resolved once and validated, private and metadata ranges blocked, redirects kept in scope. Allowed destinations: the intelligence sources (KEV, EPSS, NVD, CVE Program, OSV, CWE), GitHub, registered webhooks, the configured SMTP server, the configured Greenbone GMP host, scanner database downloads (`scanner-db-sync` jobs), the optional Semgrep Registry sync and the container registry for pinned scanner images. Nothing else, and never from inside a scanner container.
 
 ### Observability
 
-JSON logs (structlog) with `request_id`, `job_id`, `scan_id`; Prometheus metrics at `/metrics` (queues, latency, enrichment failures, last synchronizations); `/health/live` and `/health/ready`; a health page on the web and `argus status` in the CLI. Prometheus and Grafana are optional. Readiness depends only on the **essential** components (api, PostgreSQL, Redis, worker heartbeat); **optional** components (runner and scanners, DAST lab, SMTP, Greenbone, each intelligence source) report `ok`, `degraded`, `disabled` or `unavailable` without failing readiness, so turning an optional profile off never marks the product as down (#49, #336).
+JSON logs (structlog) with `request_id`, `job_id`, `scan_id`; Prometheus metrics at `/metrics` (queues, latency, enrichment failures, last synchronizations); `/health/live` and `/health/ready`; a health page on the web and `argus status` in the CLI. Prometheus and Grafana are optional. Readiness depends only on the **essential** components (api, PostgreSQL, Redis, worker heartbeat); **optional** components (runner and scanners, DAST lab, SMTP, Greenbone, each intelligence source) report `ok`, `degraded`, `disabled` or `unavailable` without failing readiness, so turning an optional profile off never marks the product as down.
 
 ## Data model
 
@@ -893,17 +545,17 @@ erDiagram
 ```
 
 **Integrity rules**
-- `Finding.asset_id` is mandatory; `vulnerability_id` is optional (SAST, secrets and DAST may have no CVE). An observation whose asset is ambiguous keeps `finding_id` empty and waits in `AssetIdentityReview`; it becomes part of a finding only after the decision (#90, #127).
-- A source result that cites several CVEs (a Greenbone NVT, a SARIF rule) is **one** finding: `vulnerability_id` points to the source's own catalog entry (for example the NVT OID) and the cited CVEs are linked to it through `VulnerabilityRelation`. A relation is not an alias: aliases are names of the same vulnerability (CVE, GHSA, OSV ID), related CVEs are distinct vulnerabilities cited by one result. KEV, EPSS and CVSS inputs come from the worst related CVE, named in the explanation; counts by CVE use these links and never multiply findings (#161, #198).
-- `Observation` has exactly one origin: `scanner_execution_id` or `import_job_id` (a `CHECK` requires one and only one). There are no manual observations: a manual validation is a `VerificationResult` (#227), not an observation. It stores `fingerprint`, the size-limited original and the normalized fields.
-- **Identity:** identifiers are **strong** (image digest, repository URL, PURL, external scanner ID inside its source namespace, MAC) or **weak** (IP, hostname, FQDN). Only an active strong identifier is unique per type, value and source namespace; weak identifiers can be shared by several assets at the same time and never force a merge — conflicts go to the review queue. Merge and split are reversible and keep origin, decisions and counts. When a merge makes two findings share `(asset_id, fingerprint)`, the finding of the absorbed asset is marked `merged_into` the surviving one: it keeps its observations, decisions and history, leaves the open counts and the unique index, and new observations go to the surviving finding. Undoing the merge clears `merged_into` and moves back the observations received in between whose identifiers resolve to the restored asset (#19, #90, #125, #127).
-- A repository can be linked to several projects (`ProjectRepository`, with link history). A scan runs in the context of one project and uses that project's configuration; its findings belong to the repository asset, so organization totals count each finding once whatever the number of projects, and project totals are views over the linked repositories (#94, #210).
-- **Time:** every observation stores `observed_at` (when the source saw it), `received_at`, `processed_at` and the parser or mapping version. `first_seen` is the earliest `observed_at` known and moves back when a late, older report arrives, while `created_at` keeps when ARGUS registered the finding; `last_seen` never moves backwards. Reprocessing an identical file records an audit receipt, not a new measurement. A late file goes to history, recalculates the daily snapshots of the days it touches (#261) and the durations derived from them (#260), and never overrides a newer state or decision (#127, #149, #150).
+- `Finding.asset_id` is mandatory; `vulnerability_id` is optional (SAST, secrets and DAST may have no CVE). An observation whose asset is ambiguous keeps `finding_id` empty and waits in `AssetIdentityReview`; it becomes part of a finding only after the decision.
+- A source result that cites several CVEs (a Greenbone NVT, a SARIF rule) is **one** finding: `vulnerability_id` points to the source's own catalog entry (for example the NVT OID) and the cited CVEs are linked to it through `VulnerabilityRelation`. A relation is not an alias: aliases are names of the same vulnerability (CVE, GHSA, OSV ID), related CVEs are distinct vulnerabilities cited by one result. KEV, EPSS and CVSS inputs come from the worst related CVE, named in the explanation; counts by CVE use these links and never multiply findings.
+- `Observation` has exactly one origin: `scanner_execution_id` or `import_job_id` (a `CHECK` requires one and only one). There are no manual observations: a manual validation is a `VerificationResult`, not an observation. It stores `fingerprint`, the size-limited original and the normalized fields.
+- **Identity:** identifiers are **strong** (image digest, repository URL, PURL, external scanner ID inside its source namespace, MAC) or **weak** (IP, hostname, FQDN). Only an active strong identifier is unique per type, value and source namespace; weak identifiers can be shared by several assets at the same time and never force a merge — conflicts go to the review queue. Merge and split are reversible and keep origin, decisions and counts. When a merge makes two findings share `(asset_id, fingerprint)`, the finding of the absorbed asset is marked `merged_into` the surviving one: it keeps its observations, decisions and history, leaves the open counts and the unique index, and new observations go to the surviving finding. Undoing the merge clears `merged_into` and moves back the observations received in between whose identifiers resolve to the restored asset.
+- A repository can be linked to several projects (`ProjectRepository`, with link history). A scan runs in the context of one project and uses that project's configuration; its findings belong to the repository asset, so organization totals count each finding once whatever the number of projects, and project totals are views over the linked repositories.
+- **Time:** every observation stores `observed_at` (when the source saw it), `received_at`, `processed_at` and the parser or mapping version. `first_seen` is the earliest `observed_at` known and moves back when a late, older report arrives, while `created_at` keeps when ARGUS registered the finding; `last_seen` never moves backwards. Reprocessing an identical file records an audit receipt, not a new measurement. A late file goes to history, recalculates the daily snapshots of the days it touches and the durations derived from them, and never overrides a newer state or decision.
 - `RiskAssessment` stores a snapshot of its inputs, `policy_version`, priority, CVSS-only priority, factors, explanation and gaps; it is never overwritten.
-- `RiskAcceptance` keeps one row per request (history) and at most one active row per finding (partial unique index); `expires_at` is mandatory and capped by policy. A finding has at most **one active decision of either kind**: requesting a risk acceptance while a false-positive decision is active, or the reverse, is refused until the active one ends (#241, #246). `FalsePositiveDecision` records its scope (finding, fingerprint or rule + path, inside one project or repository) and the rule version it judged.
+- `RiskAcceptance` keeps one row per request (history) and at most one active row per finding (partial unique index); `expires_at` is mandatory and capped by policy. A finding has at most **one active decision of either kind**: requesting a risk acceptance while a false-positive decision is active, or the reverse, is refused until the active one ends. `FalsePositiveDecision` records its scope (finding, fingerprint or rule + path, inside one project or repository) and the rule version it judged.
 - `SLAClock` records the applied policy; due dates only change through `DueDateChange` with a justification.
-- A generated `Report` stores its file and its frozen data (filters, reference instant, policy versions and totals). While the file is retained, downloading it is the reproduction; after it expires, the frozen data and totals remain and a new generation is a new report with its own instant, never a copy of the old one (#266, #268, #253).
-- **Minimization comes first:** secret values are replaced by an HMAC (computed on the server with the instance pepper) and a masked preview before anything is stored — raw artifacts, logs, CLI bundles and imported reports included (#33, #141, #172). A secret that arrives already masked in a CLI bundle has no instance HMAC; its identity is limited and a match with a server-scanned secret is only proposed for review (ADR-019). For every other class the retention policy defines what is kept, for how long and what remains:
+- A generated `Report` stores its file and its frozen data (filters, reference instant, policy versions and totals). While the file is retained, downloading it is the reproduction; after it expires, the frozen data and totals remain and a new generation is a new report with its own instant, never a copy of the old one.
+- **Minimization comes first:** secret values are replaced by an HMAC (computed on the server with the instance pepper) and a masked preview before anything is stored — raw artifacts, logs, CLI bundles and imported reports included. A secret that arrives already masked in a CLI bundle has no instance HMAC; its identity is limited and a match with a server-scanned secret is only proposed for review (ADR-019). For every other class the retention policy defines what is kept, for how long and what remains:
 
 | Class | Kept while retained | Kept after expiry |
 |---|---|---|
@@ -913,7 +565,7 @@ erDiagram
 | Logs | full | a summary on the execution |
 | Findings, decisions, assessments, verification results, history, audit | permanent | permanent |
 
-After expiry a finding, comparison or decision still explains itself: the permanent record names the evidence that existed, its hash and the expiry date (#123, #144, #224, #253). The same policy applies to the CLI, imports, reports and the demo.
+After expiry a finding, comparison or decision still explains itself: the permanent record names the evidence that existed, its hash and the expiry date. The same policy applies to the CLI, imports, reports and the demo.
 
 ## Risk prioritization
 
@@ -925,35 +577,54 @@ The risk engine is a pure function, `evaluate(inputs, policy)`, in `argus_core`.
 4. **Precedence rules** — floors and ceilings (for example, KEV never lowers a priority, and missing EPSS never lowers a priority).
 5. **Mapping** to P0 (Emergency) … P4 (Low).
 
-Every input has **four states**: a known value (zero is a known value), `unknown` (no source has the data), `unavailable` (a source exists but could not be read, or its copy is past the freshness limit) and `not_applicable` (the factor does not apply, e.g. CVSS for a secret). **Absence never turns into low risk:** a factor without a known value contributes nothing that lowers the priority and is listed as a data gap. Rules of the default policy (#200):
+Every input has **four states**: a known value (zero is a known value), `unknown` (no source has the data), `unavailable` (a source exists but could not be read, or its copy is past the freshness limit) and `not_applicable` (the factor does not apply, e.g. CVSS for a secret). **Absence never turns into low risk:** a factor without a known value contributes nothing that lowers the priority and is listed as a data gap. Rules of the default policy:
 
 - **Missing EPSS never lowers:** the priority computed with EPSS `unknown` or `unavailable` is never lower than the priority of the same inputs with the EPSS factor removed; a known EPSS lowers a priority only through an explicit policy rule. The engine uses the most recent EPSS record and shows its date. This compares two calculations of the same moment; it does not promise that a finding's priority never goes down over time — a new assessment can be lower when a known input changes (a fix becomes available, exposure drops).
 - **Availability versus freshness:** a source that is down while its last copy is within the freshness limit still gives a known value from that copy, with its date; the input becomes `unavailable` only when no valid copy within the limit exists.
-- **Several related CVEs:** for a finding whose source cites several CVEs, KEV, EPSS and CVSS come from the worst related CVE (listed in KEV first, then highest EPSS, then highest CVSS), and the explanation names it (#161).
+- **Several related CVEs:** for a finding whose source cites several CVEs, KEV, EPSS and CVSS come from the worst related CVE (listed in KEV first, then highest EPSS, then highest CVSS), and the explanation names it.
 - **CVSS-only priority** is `not_applicable` when no source gives a CVSS (SAST, secrets, most DAST); it is never derived from the normalized severity.
 - **Floors and ceilings:** when a floor (e.g. KEV) and a ceiling (e.g. not exposed) conflict, the floor wins and the explanation records the conflict. Scores use fixed-point arithmetic with half-up rounding to one decimal before mapping; each band includes its lower bound.
 - **Overrides** change the effective priority, never the computed assessment; both are shown.
 
-| Factor | Source | Delivered by |
-|---|---|---|
-| Technical severity | CVSS by the metric policy, or the normalized severity when no CVSS exists | #187, #124 |
-| KEV listing | CISA KEV catalog | #176 |
-| EPSS | FIRST EPSS daily file and point lookups | #180 |
-| Known exploitation | KEV and intelligence notes | #176, #185 |
-| Asset criticality | asset field, set by the asset owner or an analyst with justification | #87, #88 |
-| Exposure | asset field (external, internal, isolated) | #87, #88 |
-| Environment | asset field (production, staging, development, lab) | #87, #88 |
-| Impact | asset field (business impact, set by the asset owner) | #87, #88 |
-| Compensating controls | finding context set by an analyst with justification | #214 |
-| Fix availability | fixed version from the source | #136, #167 |
-| Detection confidence | normalizer and correlation | #124, #145 |
-| Service context | the service relation of the asset (port, protocol, exposed service) | #87, #162 |
+| Factor | Source |
+|---|---|
+| Technical severity | CVSS by the metric policy, or the normalized severity when no CVSS exists |
+| KEV listing | CISA KEV catalog |
+| EPSS | FIRST EPSS daily file and point lookups |
+| Known exploitation | KEV and intelligence notes |
+| Asset criticality | asset field, set by the asset owner or an analyst with justification |
+| Exposure | asset field (external, internal, isolated) |
+| Environment | asset field (production, staging, development, lab) |
+| Impact | asset field (business impact, set by the asset owner) |
+| Compensating controls | finding context set by an analyst with justification |
+| Fix availability | fixed version from the source |
+| Detection confidence | normalizer and correlation |
+| Service context | the service relation of the asset (port, protocol, exposed service) |
 
-Each assessment stores the priority, the CVSS-only priority, every factor with its contribution and a sentence, the data gaps, the policy version and the reference data used (KEV catalog version, EPSS date, CVSS source and date); it is never overwritten, and the current assessment of a finding is reachable directly, without scanning its history, through the risk module's own `current_assessment` record (never a column written into another module's table); an assessment computed from older inputs never replaces a newer current one (#201). Policies are YAML/JSON documents versioned in the database, validated by schema and simulated before activation. Overrides need a justification and are audited. Weights are judgment, not science — the interface says so.
+Each assessment stores the priority, the CVSS-only priority, every factor with its contribution and a sentence, the data gaps, the policy version and the reference data used (KEV catalog version, EPSS date, CVSS source and date); it is never overwritten, and the current assessment of a finding is reachable directly, without scanning its history, through the risk module's own `current_assessment` record (never a column written into another module's table); an assessment computed from older inputs never replaces a newer current one. Policies are YAML/JSON documents versioned in the database, validated by schema and simulated before activation. Overrides need a justification and are audited. Weights are judgment, not science — the interface says so.
+
+## Security model
+
+**Assets to protect:** credentials and sessions · the organization's map of weaknesses (findings, assets, exposure) · snapshots of analyzed code · integration tokens · the audit trail · the integrity of priorities and exceptions.
+
+**Trust boundaries:** 1. browser ↔ `web`/`api` · 2. CLI/CI ↔ `api` · 3. `api`/`worker` ↔ PostgreSQL/Redis · 4. `worker` ↔ `runner` · 5. `runner` ↔ scanner container · 6. scanner ↔ **analyzed code (assumed malicious)** · 7. server ↔ external intelligence sources and GitHub · 8. report uploads (untrusted) · 9. ZAP ↔ lab target · 10. webhook/SMTP egress.
+
+| Threat | Example in ARGUS | Controls |
+|---|---|---|
+| **S**poofing | Session theft; leaked CI token | HttpOnly/SameSite cookie, rotation, CSRF; hashed, scoped, expiring tokens; MFA |
+| **T**ampering | Silent priority change; repository with hooks/symlinks; forged report | Justified, audited overrides; `git archive` snapshot without hooks; hash and origin of every import; the server renormalizes CLI bundles |
+| **R**epudiation | “I never approved that risk” | Insert-only audit with actor, origin and diff |
+| **I**nformation disclosure | Detected secret displayed; IDOR on findings; report with source code | HMAC + mask; scope-based authorization; reports without secrets or code; redacted logs |
+| **D**enial of service | Zip bomb; huge scanner output; repository with millions of files | Upload, decompression, output, CPU, memory and time limits; bounded queue concurrency |
+| **E**levation of privilege | Scanner container escape; self-promotion; Semgrep rule with code | Container without network, read-only, non-root, cap-drop, runner without database; tested RBAC matrix; rule packs are validated YAML only |
+
+Abuse cases that become tests: repositories with a symlink to `/etc/passwd`, `.git/hooks/post-checkout`, a submodule pointing to the network, a `.gitattributes` filter, a 5 GB file or a `../` file name · a scanner that prints 2 GB, loops or tries to reach the network · Greenbone XML with an external entity or exponential expansion; CSV with `=HYPERLINK(...)` · webhooks or DAST targets pointing to `169.254.169.254`, `localhost`, internal networks, DNS rebinding or out-of-scope redirects · `<script>`/Markdown in finding messages · an Owner reading another owner's finding; a Viewer calling a write endpoint · tokens in GitHub clone logs; detected secrets in notifications · a tampered scanner image (digest and signature verified before use).
+
+**Accepted residual risks:** the `runner` controls the container engine, so a compromised runner compromises the host — mitigated by a rootless engine, a runner without ports or secrets, and explicit documentation. Lookups to NVD/EPSS/OSV reveal which public CVEs/packages interest the instance; offline operation with a snapshot is supported. Each residual risk is accepted by an ADR: the runner and container engine by ADR-008, the lookups by ADR-015. In `docs/`, each security commitment also appears next to the domain it affects and points back to the threat model.
 
 ## Technology stack
 
-Versions were checked on 16 Dec 2026 on the official release pages; implementation pins them in lockfiles and by digest. Everything is free and compatible with AGPL-3.0. “current” means the latest stable release at implementation time: #8 replaces it with the version, date and source actually verified, and from then on the tables distinguish the **target** version, the **tested** version and the version shipped in the **distributed** artifact.
+Versions were checked on 16 Dec 2026 on the official release pages; implementation pins them in lockfiles and by digest. Everything is free and compatible with AGPL-3.0. “current” means the latest stable release at implementation time; before use it is replaced by the exact version, date and source verified, and from then on the tables distinguish the **target** version, the **tested** version and the version shipped in the **distributed** artifact.
 
 **Backend and workers**
 
@@ -1041,33 +712,14 @@ Versions were checked on 16 Dec 2026 on the official release pages; implementati
 
 **Standards:** SARIF 2.1.0 · CycloneDX 1.4–1.7 · CVSS 3.1 and 4.0 · PURL · CPE 2.3 · CWE · OWASP Top 10 (current edition) · OWASP ASVS 5.0 (hardening checklist before v1.0).
 
-## Security model
-
-**Assets to protect:** credentials and sessions · the organization's map of weaknesses (findings, assets, exposure) · snapshots of analyzed code · integration tokens · the audit trail · the integrity of priorities and exceptions.
-
-**Trust boundaries:** 1. browser ↔ `web`/`api` · 2. CLI/CI ↔ `api` · 3. `api`/`worker` ↔ PostgreSQL/Redis · 4. `worker` ↔ `runner` · 5. `runner` ↔ scanner container · 6. scanner ↔ **analyzed code (assumed malicious)** · 7. server ↔ external intelligence sources and GitHub · 8. report uploads (untrusted) · 9. ZAP ↔ lab target · 10. webhook/SMTP egress.
-
-| Threat | Example in ARGUS | Controls | Delivered by |
-|---|---|---|---|
-| **S**poofing | Session theft; leaked CI token | HttpOnly/SameSite cookie, rotation, CSRF; hashed, scoped, expiring tokens; MFA | #65, #70, #326 |
-| **T**ampering | Silent priority change; repository with hooks/symlinks; forged report | Justified, audited overrides; `git archive` snapshot without hooks; hash and origin of every import; the server renormalizes CLI bundles | #113, #149, #172, #205 |
-| **R**epudiation | “I never approved that risk” | Insert-only audit with actor, origin and diff | #77, #345 |
-| **I**nformation disclosure | Detected secret displayed; IDOR on findings; report with source code | HMAC + mask; scope-based authorization; reports without secrets or code; redacted logs | #70, #78, #139, #265 |
-| **D**enial of service | Zip bomb; huge scanner output; repository with millions of files | Upload, decompression, output, CPU, memory and time limits; bounded queue concurrency | #108, #114, #152 |
-| **E**levation of privilege | Scanner container escape; self-promotion; Semgrep rule with code | Container without network, read-only, non-root, cap-drop, runner without database; tested RBAC matrix; rule packs are validated YAML only | #70, #103, #112 |
-
-Abuse cases that become tests: repositories with a symlink to `/etc/passwd`, `.git/hooks/post-checkout`, a submodule pointing to the network, a `.gitattributes` filter, a 5 GB file or a `../` file name · a scanner that prints 2 GB, loops or tries to reach the network · Greenbone XML with an external entity or exponential expansion; CSV with `=HYPERLINK(...)` · webhooks or DAST targets pointing to `169.254.169.254`, `localhost`, internal networks, DNS rebinding or out-of-scope redirects · `<script>`/Markdown in finding messages · an Owner reading another owner's finding; a Viewer calling a write endpoint · tokens in GitHub clone logs; detected secrets in notifications · a tampered scanner image (digest and signature verified before use).
-
-**Accepted residual risks:** the `runner` controls the container engine, so a compromised runner compromises the host — mitigated by a rootless engine, a runner without ports or secrets, and explicit documentation. Lookups to NVD/EPSS/OSV reveal which public CVEs/packages interest the instance; offline operation with a snapshot is supported. Each residual risk is accepted by an ADR: the runner and container engine by ADR-008 (#22), the lookups by ADR-015 (#29). In `docs/`, each security commitment also appears next to the domain it affects and points back to the threat model (#9).
-
 ## REST API
 
 - Prefix `/api/v1`; JSON; the OpenAPI generated by FastAPI is **the contract** of both clients.
 - Errors as **RFC 9457 Problem Details** (`application/problem+json`) with `type`, `title`, `status`, `detail`, `instance`, validation `errors[]` and `request_id`.
-- Cursor pagination (`?limit=&cursor=`, max 200), sorting `?sort=-priority,first_seen`, documented query filters per resource. Every sort ends with `id` as a tie-breaker; the cursor carries the last sort key and id, and every page carries `as_of`. An item whose sort key changes between pages can move, so exports and bulk actions select by filter on the server instead of walking pages (#129, #132).
-- `Idempotency-Key` on expensive creations (scans, imports, reports), kept 24 h and recorded with the created resource: the same key with a different body returns `422`, a concurrent repeat waits for the first result, and after expiry or a Redis restart a repeated key is checked against the stored resource before anything is created (#58). `ETag` + `If-Match` on triage and remediation edits.
+- Cursor pagination (`?limit=&cursor=`, max 200), sorting `?sort=-priority,first_seen`, documented query filters per resource. Every sort ends with `id` as a tie-breaker; the cursor carries the last sort key and id, and every page carries `as_of`. An item whose sort key changes between pages can move, so exports and bulk actions select by filter on the server instead of walking pages.
+- `Idempotency-Key` on expensive creations (scans, imports, reports), kept 24 h and recorded with the created resource: the same key with a different body returns `422`, a concurrent repeat waits for the first result, and after expiry or a Redis restart a repeated key is checked against the stored resource before anything is created. `ETag` + `If-Match` on triage and remediation edits.
 - Long operations (scans, imports, reports, recalculation, gate evaluation) answer `202 Accepted` with a status resource; while a risk evaluation is pending, reads say so (`assessment.status = pending`) instead of showing an older priority as current. HTTP statuses describe the request; CLI exit codes are mapped by the CLI (a gate still pending after the wait time is exit code 7).
-- `GET /api/v1/meta` returns the API version, the server version and the supported results-bundle formats; the CLI reads it before uploading (#51, #172).
+- `GET /api/v1/meta` returns the API version, the server version and the supported results-bundle formats; the CLI reads it before uploading.
 - Authentication: session cookie + CSRF (web) or `Authorization: Bearer <token>` (CLI/CI); authorization on every route.
 - ISO 8601 dates in UTC; missing data comes with an explicit state (`unknown`, `unavailable`, `not_applicable`), never zero.
 
@@ -1075,24 +727,24 @@ Abuse cases that become tests: repositories with a symlink to `/etc/passwd`, `.g
 |---|---|
 | `/auth` | login, logout, me, CSRF, MFA |
 | `/users`, `/tokens` | users, roles, sessions; personal and service tokens |
-| `/meta` | API and server versions, supported bundle formats (#51, #172) |
+| `/meta` | API and server versions, supported bundle formats |
 | `/organization`, `/business-units` | configuration, units and scales (administration is web-only in v1.0) |
 | `/assets` | CRUD, identifiers, relations, observations, identity review, aggregated risk |
 | `/projects`, `/repositories` | CRUD, revisions, analysis configuration, rule packs |
 | `/scans`, `/scanners` | create, list, detail, streamed logs, cancel; scanner status |
-| `/executions` | compare two executions, scan or import (#231); gate evaluation of an execution (#307) |
-| `/bundles` | results bundle upload from the CLI (#172) |
+| `/executions` | compare two executions, scan or import; gate evaluation of an execution |
+| `/bundles` | results bundle upload from the CLI |
 | `/imports` | upload, format choice, preview, mapping templates, list, detail, per-record errors |
 | `/findings` | list, detail, transitions, assignment, comments, bulk, history, correlations |
 | `/dependencies`, `/secrets` | specialized SCA and secret views |
-| `/vulnerabilities`, `/intelligence` | catalog and CVE detail (#186); KEV, EPSS, source status, manual sync, offline snapshot for the CLI (#195) |
+| `/vulnerabilities`, `/intelligence` | catalog and CVE detail; KEV, EPSS, source status, manual sync, offline snapshot for the CLI |
 | `/risk` | policies (versions, validation, simulation, activation), assessments, overrides, CVSS × contextual comparison |
 | `/remediations`, `/verifications` | lifecycle, evidence, manual verification |
 | `/sla` | policies, calendar, clocks, overdue |
-| `/risk-acceptances`, `/false-positives` | requests, decisions, revocation, expiry (#242); scoped false-positive decisions (#247) |
-| `/sboms` | generate, import, components, diff, export (#297, #298) |
+| `/risk-acceptances`, `/false-positives` | requests, decisions, revocation, expiry; scoped false-positive decisions |
+| `/sboms` | generate, import, components, diff, export |
 | `/dast` | authorized targets, runs |
-| `/automations` | schedules (edit on the web), runs, run now (#250, #254) |
+| `/automations` | schedules (edit on the web), runs, run now |
 | `/notifications` | inbox, preferences, rules, webhooks |
 | `/reports`, `/analytics` | generate, history, download; indicators and series |
 | `/integrations` | GitHub, GMP, SMTP, webhooks, connection test |
@@ -1101,71 +753,71 @@ Abuse cases that become tests: repositories with a symlink to `/etc/passwd`, `.g
 
 ### Web and CLI parity
 
-| Capability | Web | CLI | Delivered by |
-|---|---|---|---|
-| Login, profile, tokens | ✔ | `argus login/logout/whoami`, `argus admin tokens` | #65, #70 |
-| Users and audit | ✔ | `argus admin users`, `argus admin audit` | #70, #77 |
-| Organization, units and scales | ✔ | not in v1.0: administration is web-only; `argus assets show` displays the scales | #82 |
-| Assets and reconciliation | ✔ | `argus assets ...` | #86 |
-| Projects, repositories and analysis configuration | ✔ | `argus projects ...` | #93, #100 |
-| Server scans, logs, cancel | ✔ | `argus scans run/list/show/logs --follow/cancel` | #105 |
-| Compare executions and commits | ✔ | `argus scans compare A B [--fail-on-new N]` | #229 |
-| Local scan without a server + severity/KEV gate | — | `argus scan` | #170 |
-| CI gate with the server policy | results on the web | `argus ci` | #305 |
-| Import | ✔ (mapping wizard) | `argus imports upload --map file.yml` | #149, #165 |
-| Findings, triage, bulk, correlations | ✔ | `argus findings list/show/triage/assign/comment/history/correlations` | #128, #144, #212 |
-| Dependencies and secrets | ✔ | `argus findings list --type sca/secret` | #133, #139 |
-| Risk: explain, policies, override | ✔ (editor + simulator) | `argus risk explain/policy/override` | #204 |
-| Remediation, evidence, verification | ✔ | `argus remediations ...` | #217, #224 |
-| SLA and exceptions | ✔ | `argus sla ...`, `argus exceptions ...` | #234, #240, #245 |
-| Intelligence | ✔ | `argus intel status/sync/cve show/cache pull` | #192 |
-| SBOM | ✔ | `argus sbom generate/import/diff/export` | #295 |
-| DAST | ✔ | `argus dast targets/run` | #312, #316 |
-| Reports | ✔ (including schedule editing) | `argus reports generate/list/download`, `argus reports schedule create/list/disable` | #265 |
-| Dashboards and analytics | ✔ (charts) | `argus analytics summary/series` and the overview of `argus tui` | #260, #271 |
-| Automations | ✔ (schedule editing) | `argus automations list/show/run` (read and run now) | #249 |
-| Integrations, notifications | ✔ | not in v1.0: configuration is web-only; `argus status` shows their health | #255, #301 |
+| Capability | Web | CLI |
+|---|---|---|
+| Login, profile, tokens | ✔ | `argus login/logout/whoami`, `argus admin tokens` |
+| Users and audit | ✔ | `argus admin users`, `argus admin audit` |
+| Organization, units and scales | ✔ | not in v1.0: administration is web-only; `argus assets show` displays the scales |
+| Assets and reconciliation | ✔ | `argus assets ...` |
+| Projects, repositories and analysis configuration | ✔ | `argus projects ...` |
+| Server scans, logs, cancel | ✔ | `argus scans run/list/show/logs --follow/cancel` |
+| Compare executions and commits | ✔ | `argus scans compare A B [--fail-on-new N]` |
+| Local scan without a server + severity/KEV gate | — | `argus scan` |
+| CI gate with the server policy | results on the web | `argus ci` |
+| Import | ✔ (mapping wizard) | `argus imports upload --map file.yml` |
+| Findings, triage, bulk, correlations | ✔ | `argus findings list/show/triage/assign/comment/history/correlations` |
+| Dependencies and secrets | ✔ | `argus findings list --type sca/secret` |
+| Risk: explain, policies, override | ✔ (editor + simulator) | `argus risk explain/policy/override` |
+| Remediation, evidence, verification | ✔ | `argus remediations ...` |
+| SLA and exceptions | ✔ | `argus sla ...`, `argus exceptions ...` |
+| Intelligence | ✔ | `argus intel status/sync/cve show/cache pull` |
+| SBOM | ✔ | `argus sbom generate/import/diff/export` |
+| DAST | ✔ | `argus dast targets/run` |
+| Reports | ✔ (including schedule editing) | `argus reports generate/list/download`, `argus reports schedule create/list/disable` |
+| Dashboards and analytics | ✔ (charts) | `argus analytics summary/series` and the overview of `argus tui` |
+| Automations | ✔ (schedule editing) | `argus automations list/show/run` (read and run now) |
+| Integrations, notifications | ✔ | not in v1.0: configuration is web-only; `argus status` shows their health |
 
 ## CLI
 
-**Installation and configuration (target):** from the local wheels built by #275 (`uv tool install dist/argus_cli-*.whl --find-links dist/`), or `uv tool install argus-cli`/`pipx install argus-cli` only once the package is published with the owner's authorization; command `argus`; container images for CI (#277). Profiles live in `~/.config/argus/config.toml` (`[profiles.default] server = "https://argus.local"`), selected with `--profile` or `ARGUS_PROFILE`. The token is stored in the system keyring, with a `0600` file fallback and a warning; `ARGUS_TOKEN` is used in CI and is never printed.
+**Installation and configuration (target):** from local wheels (`make cli-wheels`, then `uv tool install dist/argus_cli-*.whl --find-links dist/`) until the package is published; command `argus`; container images for CI. Profiles live in `~/.config/argus/config.toml` (`[profiles.default] server = "https://argus.local"`), selected with `--profile` or `ARGUS_PROFILE`. The token is stored in the system keyring, with a `0600` file fallback and a warning; `ARGUS_TOKEN` is used in CI and is never printed.
 
 ```text
 argus
-├── login | logout | whoami | status | version | completion                    #55 #69
+├── login | logout | whoami | status | version | completion
 ├── scan [PATH] [--scanners semgrep,osv,gitleaks,trivy-fs,syft] [--engine container|native]
 │       [--output table|json] [--format sarif|cyclonedx --out FILE] [--fail-on critical|high|medium|low|kev]
-│       [--baseline FILE] [--upload --project NAME] [--enrich]               #171 #173 #195 #300
+│       [--baseline FILE] [--upload --project NAME] [--enrich]
 ├── ci  [PATH] --project NAME [--fail-on P0..P4] [--baseline REF] [--wait SECONDS]
-│       [--format sarif --out FILE]  (server policy; always uploads; needs a server)   #306
-├── assets       list | show [--owners|--history] | create | update | identifiers | relations | review   #92
-├── projects     list | show | create | update | repos add|list                     #99
-│                config show|set | rules upload                                    #102
-├── scans        run | list | show | logs [--follow] | cancel                       #111
-│                compare A B [--fail-on-new N]                                     #233
+│       [--format sarif --out FILE]  (server policy; always uploads; needs a server)
+├── assets       list | show [--owners|--history] | create | update | identifiers | relations | review
+├── projects     list | show | create | update | repos add|list
+│                config show|set | rules upload
+├── scans        run | list | show | logs [--follow] | cancel
+│                compare A B [--fail-on-new N]
 ├── imports      upload FILE [--input-format auto|trivy|openvas|sarif|cyclonedx|csv|json] [--map map.yml]
-│                list | show | errors | continue ID --input-format FORMAT          #155 #168
-├── findings     list | show                                                        #132
-│                triage | assign | comment | history                               #216
-│                correlations                                                      #148
-├── risk         explain FINDING | policy show|validate|simulate|activate | override   #208
-├── remediations list | show | create | assign | status | evidence add             #223
-│                verify                                                            #227
-├── sla          status | overdue                                                  #239
-├── exceptions   request | approve | reject | revoke | list | history               #244
-│                false-positive                                                    #247
-├── intel        status | sync kev|epss|nvd|osv | cve show CVE-ID | cache pull       #195
-├── sbom         generate PATH|IMAGE | import FILE | diff A B | export [--format cyclonedx] #300
-├── dast         targets list|create | run TARGET                                  #320
+│                list | show | errors | continue ID --input-format FORMAT
+├── findings     list | show
+│                triage | assign | comment | history
+│                correlations
+├── risk         explain FINDING | policy show|validate|simulate|activate | override
+├── remediations list | show | create | assign | status | evidence add
+│                verify
+├── sla          status | overdue
+├── exceptions   request | approve | reject | revoke | list | history
+│                false-positive
+├── intel        status | sync kev|epss|nvd|osv | cve show CVE-ID | cache pull
+├── sbom         generate PATH|IMAGE | import FILE | diff A B | export [--format cyclonedx]
+├── dast         targets list|create | run TARGET
 ├── reports      generate --type technical|executive --format html|json|csv|pdf
-│                list | download | schedule create|list|disable                    #270 #323
-├── analytics    summary | series                                                  #262
-├── automations  list | show | run                                                 #254
-├── admin        users | tokens | audit                                            #75 #81
-└── tui                                                                            #272
+│                list | download | schedule create|list|disable
+├── analytics    summary | series
+├── automations  list | show | run
+├── admin        users | tokens | audit
+└── tui
 ```
 
-The issue at the end of each line delivers that command. `--fail-on kev` and `--enrich` read a local KEV/EPSS cache filled by `argus intel cache pull` (#195); `--format cyclonedx` arrives with Syft (#300).
+`--fail-on kev` and `--enrich` read a local KEV/EPSS cache filled by `argus intel cache pull`; `--format cyclonedx` arrives with Syft.
 
 **Outputs:** the global `--output table|json|csv` chooses how a command renders its result: Rich tables on a TTY; outside a TTY or with `--output json`, stable versioned JSON (`"schema": "argus.cli/v1"`) whose `data` field carries the same content as the API response, while the envelope (schema, pagination, warnings) belongs to the CLI; `--output csv` with CSV-injection protection; `--quiet`; `--no-color`/`NO_COLOR`; API errors rendered from Problem Details. Three options, three meanings: `--output` is the **presentation** of the command's result; `--format` exists only on commands that write a **document** (`scan`, `ci`, `reports generate`, `sbom export`) and selects the document written to stdout or to `--out FILE`; `--input-format` names the format of an **input** file (`imports upload`). `--output` and `--format` together are allowed only with `--out FILE` (the document goes to the file, the result summary to stdout); otherwise it is a usage error (exit code 2). Within `argus.cli/v1`, exit codes and table columns only change with a deprecation note in the CHANGELOG (ADR-021).
 
@@ -1181,9 +833,9 @@ The issue at the end of each line delivers that command. `--fail-on kev` and `--
 | 7 | Pending: the server did not finish the evaluation within the wait time (`argus ci`); never a pass |
 | 8 | Partial: a bulk operation applied some items and refused others; per-item results are printed |
 
-**Local mode:** `argus scan` analyzes the working tree as it is, uncommitted changes included; the result records the commit, `dirty: true` and the number of modified paths, and the server stores that coverage as *working tree*, never as the commit snapshot (#171). `ContainerExecutor` is the default; `NativeExecutor` (tools installed on the machine) is best effort and declared in the coverage.
+**Local mode:** `argus scan` analyzes the working tree as it is, uncommitted changes included; the result records the commit, `dirty: true` and the number of modified paths, and the server stores that coverage as *working tree*, never as the commit snapshot. `ContainerExecutor` is the default; `NativeExecutor` (tools installed on the machine) is best effort and declared in the coverage.
 
-**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing (#172); the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](#data-model)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
+**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing; the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](#data-model)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
 
 CI example (target):
 
@@ -1217,7 +869,7 @@ CI example (target):
 
 **Language:** Brazilian Portuguese by default, English completed before v1.0 (react-i18next).
 
-**Visual identity:** dark mode by default (light optional), Inter / IBM Plex Sans and JetBrains Mono, subtle motion, no “hacker” aesthetic. Contrast follows WCAG 2.2 AA (success criteria 1.4.3 and 1.4.11): normal text needs 4.5:1, large text and indicators 3:1. Each color therefore has a **fill** value (badges, buttons, charts) and a **text** value (links and colored text on `bg` or `surface`). Ratios were computed with the WCAG relative-luminance formula; #12 and #54 keep this table and add the light theme.
+**Visual identity:** dark mode by default (light optional), Inter / IBM Plex Sans and JetBrains Mono, subtle motion, no “hacker” aesthetic. Contrast follows WCAG 2.2 AA (success criteria 1.4.3 and 1.4.11): normal text needs 4.5:1, large text and indicators 3:1. Each color therefore has a **fill** value (badges, buttons, charts) and a **text** value (links and colored text on `bg` or `surface`). Ratios were computed with the WCAG relative-luminance formula; the light theme follows the same rule.
 
 | Token | Fill | Text on `bg` / `surface` | Use | Contrast |
 |---|---|---|---|---|
@@ -1233,7 +885,7 @@ CI example (target):
 | `low` | `#2563EB`, white label | `#60A5FA` | severity | white on fill 5.2 · text 7.6 / 7.0 |
 | `info` | `#64748B`, white label | `#94A3B8` | severity | white on fill 4.8 · text 7.5 / 7.0 |
 
-The earlier single values failed as normal text (`accent` 3.51:1 on `bg` and 3.26:1 on `surface`; `critical` 3.98:1 on `bg`). Severity is never conveyed by color alone: a label or icon is always present. No screen exists yet, so conformance itself is verified later (#331).
+Severity is never conveyed by color alone: a label or icon is always present.
 
 ## Quality and testing
 
@@ -1250,56 +902,360 @@ The earlier single values failed as normal text (`accent` 3.51:1 on `bg` and 3.2
 
 Suites that share Postgres/Redis run sequentially, never in parallel.
 
-**Performance protocol** (`RNF-PERF-01`..`03`, #13): every measurement records the machine (CPU, RAM, disk), the versions of ARGUS and its dependencies, the dataset, its distribution and how it was generated, the concurrency and whether caches were cold or warm. A latency measurement is five rounds after one warm-up, each with at least 200 requests; the p95 is computed per round by the nearest-rank method over all its requests, and the median and spread of the five round values are reported. Asynchronous work is measured to completion (from the `202` to the final state, queue time included), never by the `202` alone. Required rates follow from the targets — about 167 reassessments per second for #202 and about 417 records per second for #153 — and are not measurements. Capacity is measured per data class (rows and bytes per day, index sizes, queue lag during an import, restore time for a stated volume). A target is met when all five round values are within it, and only by a recorded measurement; none was measured during planning. #286 records the three targets (including the cold and warm runs of #283) and #338 repeats them on the release candidate.
+**Performance protocol** (`RNF-PERF-01`..`03`): every measurement records the machine (CPU, RAM, disk), the versions of ARGUS and its dependencies, the dataset, its distribution and how it was generated, the concurrency and whether caches were cold or warm. A latency measurement is five rounds after one warm-up, each with at least 200 requests; the p95 is computed per round by the nearest-rank method over all its requests, and the median and spread of the five round values are reported. Asynchronous work is measured to completion (from the `202` to the final state, queue time included), never by the `202` alone. Required rates follow from the targets — about 167 risk reassessments and about 417 imported records per second — and are not measurements. Capacity is measured per data class (rows and bytes per day, index sizes, queue lag during an import, restore time for a stated volume). A target is met when all five round values are within it, and only by a recorded measurement; none was measured during planning. The first functional release records the three targets, cold and warm scans included, and v1.0 repeats them on the release candidate.
 
-**Definition of Done (every issue)**
-- [ ] Acceptance criteria demonstrated and test results attached to the pull request.
-- [ ] Documentation, decisions, limitations and relevant sources/licenses checked.
-- [ ] Human review accepted and the complete delivery verified in `main`.
-- [ ] The assignee records the integration reference (pull request and SHA in `main`) on the issue and closes it manually as completed.
+**First functional release — criteria:** starts locally · authentication, RBAC and the audit trail · economical CI · assets, projects and local repositories · authorized local analysis with Semgrep, OSV-Scanner and Gitleaks · report import (Trivy, Greenbone, SARIF, CycloneDX, CSV/JSON, CLI bundle) · normalized findings persisted and linked to assets, with cross-source correlation · KEV, EPSS and CVSS integrated · priorities computed and explained, policies edited and overridden with comparison, aggregated risk per asset and project · triage, remediation with owners and states, SLA, exceptions, false positives, history · fix verification and scan comparison · automation and notifications · dashboards with real data · basic reports · connected and local CLI and the TUI · green automated tests · documentation indexed · both [end-to-end flows](#end-to-end-flows) validated on web and CLI.
 
-**Acceptance issues** close differently: they wait until every implementation issue of the delivery is integrated, run the delivery-level scenarios on the integrated SHA and record on the issue that SHA plus an evidence index (one entry per criterion: command and result, pull request or capture). They do not open an empty pull request and do not repeat every test of earlier pull requests; when a versioned record is needed it goes to `docs/validation/` through a documentation pull request.
-
-**First functional release — gate #286 (end of the “First functional release” milestone):** starts locally · authentication, RBAC and the audit trail · economical CI · assets, projects and local repositories · authorized local analysis with Semgrep, OSV-Scanner and Gitleaks · report import (Trivy, Greenbone, SARIF, CycloneDX, CSV/JSON, CLI bundle) · normalized findings persisted and linked to assets, with cross-source correlation · KEV, EPSS and CVSS integrated · priorities computed and explained, policies edited and overridden with comparison, aggregated risk per asset and project · triage, remediation with owners and states, SLA, exceptions, false positives, history · fix verification and scan comparison · automation and notifications · dashboards with real data · basic reports · connected and local CLI and the TUI · green automated tests · documentation indexed (#2, #14) · both [end-to-end flows](#end-to-end-flows) validated on web and CLI. **Every acceptance issue of milestones 1–6 blocks #286.**
-
-**v1.0 — gate #338, publication #351:** everything above + Trivy and Syft run by ARGUS · SBOM with diff · GitHub and CI gate · GMP read access proven against a real Greenbone lab instance · ZAP baseline in the lab · PDF · MFA · ASVS review · AA accessibility · English translation · tested backup/restore · README with real screenshots · license and secret verification on the distributed artifacts · reproducible demonstration. #338 approves a **release candidate** (one SHA in `main`, frozen after the last pull request); publication — the tag on that SHA and the release with the artifacts verified by #341 — happens afterwards in #351, only with the owner's explicit authorization.
+**v1.0 — criteria:** everything above + Trivy and Syft run by ARGUS · SBOM with diff · GitHub and CI gate · GMP read access proven against a real Greenbone lab instance · ZAP baseline in the lab · PDF · MFA · ASVS review · AA accessibility · English translation · tested backup/restore · README with real screenshots · license and secret verification on the distributed artifacts · reproducible demonstration. A release candidate is approved first, on one frozen commit of `main`; the tag and the release are then published from that same commit, with the artifacts verified on it.
 
 No integration is declared complete without a real test; anything missing is listed as pending.
 
+## Requirements
+
+Requirement IDs are stable: `RF-*` are functional, `RNF-*` non-functional. The issues that implement or verify a requirement cite its ID.
+
+### Functional requirements
+
+**Identity and access (`IAM`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-IAM-01` | Login with user and password; web session through a secure cookie; logout; idle and absolute expiry. |
+| `RF-IAM-02` | Roles Administrator, Analyst, Owner and Viewer; permissions checked in the backend by resource, action and scope (assigned assets/projects). |
+| `RF-IAM-03` | User management: create, deactivate, change role, reset password, revoke sessions; last-administrator protection. |
+| `RF-IAM-04` | Personal and service tokens with scopes, expiry and revocation, used by the CLI and CI. |
+| `RF-IAM-05` | Specific permission to approve risk acceptance. |
+| `RF-IAM-06` | Optional TOTP MFA, mandatory for administrators when enabled. |
+
+**Audit (`AUD`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-AUD-01` | Audit sensitive actions (login, roles, tokens, triage, overrides, exceptions, false positives, integrations, exports, scans, imports) with actor, target, redacted before/after, origin (web/cli/ci) and request id. |
+| `RF-AUD-02` | Query, filter and export the audit trail (administrator); insert-only trail. |
+
+**Organization (`ORG`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-ORG-01` | Configure the organization: name, criticality, exposure and environment scales. |
+| `RF-ORG-02` | Business units and their owners. |
+
+**Assets (`AST`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-AST-01` | Create, edit and deactivate assets of type server, VM, workstation, application, database, container, image, service, network device, repository and component. |
+| `RF-AST-02` | Asset attributes: name, type, description, addresses, hostname, OS/version, environment, unit, owner, justified criticality, exposure, tags, state, source, creation and last observation. |
+| `RF-AST-03` | Multiple identifiers (IP, hostname, FQDN, MAC, external scanner ID, image digest, repository URL, PURL) with an observation period. |
+| `RF-AST-04` | Identity reconciliation (DHCP, NAT, duplicate hostnames, ephemeral instances, multiple IPs) with a human review queue for ambiguous cases; audited merge/split. |
+| `RF-AST-05` | Relations between assets (part of, runs on, instance of image). |
+| `RF-AST-06` | Asset observation history per source and date. |
+| `RF-AST-07` | Asset risk view: open, critical, KEV, highest priority, pending, overdue, last scan, coverage and an explainable aggregated indicator. |
+
+**Projects and repositories (`PRJ`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-PRJ-01` | Register projects: name, description, main language, framework, owner, tags, criticality, environment, state. |
+| `RF-PRJ-02` | Attach local repositories inside authorized roots, check access and define the analyzed branch. |
+| `RF-PRJ-03` | Detect languages, manifests and lockfiles without executing anything from the repository. |
+| `RF-PRJ-04` | Record revisions (commit, branch, author, date) and the history of analyses and vulnerabilities per commit. |
+| `RF-PRJ-05` | Per-project analysis configuration: scanners, rules, included/excluded paths and limits. |
+| `RF-PRJ-06` | Import, validate and version custom Semgrep rules, recording origin and hash, without running embedded code. |
+| `RF-PRJ-07` | Authorized GitHub repositories: metadata, selection, commits and per-commit scans. |
+
+**Scans and scanners (`SCN`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-SCN-01` | Create a scan from the web, CLI, CI or a schedule for a project/revision with selected tools. |
+| `RF-SCN-02` | States CREATED, QUEUED, PREPARING, RUNNING, PARSING, NORMALIZING, CORRELATING, COMPLETED and terminal FAILED, CANCELLED, TIMED_OUT, PARTIAL_SUCCESS. |
+| `RF-SCN-03` | Execution in workers with bounded concurrency, timeouts, cancellation, controlled retries and temporary file cleanup. |
+| `RF-SCN-04` | Record per tool: version, rules/database, duration, status, logs, coverage and error. |
+| `RF-SCN-05` | One failing tool does not invalidate the valid results of the others; explicit consolidated status. |
+| `RF-SCN-06` | Progress and logs visible on the web and in the CLI (`--follow`). |
+| `RF-SCN-07` | SAST with Semgrep Community Edition. |
+| `RF-SCN-08` | SCA with OSV-Scanner: direct and transitive dependencies, affected and fixed versions when available. |
+| `RF-SCN-09` | Secrets with Gitleaks over the directory and Git history, according to the configured scope. |
+| `RF-SCN-10` | Trivy over authorized local images, filesystems and supported configuration. |
+| `RF-SCN-11` | SBOM with Syft in CycloneDX JSON. |
+| `RF-SCN-12` | Baseline/passive DAST with OWASP ZAP on an authorized target. |
+| `RF-SCN-13` | Scanner status: version, image, database and health. |
+
+**Import (`IMP`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-IMP-01` | Upload with size limit, hash, format and version detection. |
+| `RF-IMP-02` | Formats: Trivy JSON, Greenbone/OpenVAS report XML, SARIF 2.1.0, CycloneDX, generic CSV and JSON and the CLI results bundle. |
+| `RF-IMP-03` | Preview and field mapping for CSV/JSON with reusable templates. |
+| `RF-IMP-04` | Idempotency: re-importing the same report does not duplicate findings. |
+| `RF-IMP-05` | Per-record errors without invalidating the batch, with a view of the problems. |
+| `RF-IMP-06` | Import record: source, file, hash, format version, date, owner, total, valid, rejected, errors, result. |
+| `RF-IMP-07` | Attach imported records to assets through the identity resolver. |
+| `RF-IMP-08` | Authenticated read access to Greenbone reports over GMP, without starting scans. |
+
+**Findings (`FND`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-FND-01` | Normalized finding model (project/asset, scan, tool, type, title, description, severities, confidence, CWE/CVE/GHSA/OSV, file, line, component, evidence, references, status, priority, dates, commit, history) preserving the original. |
+| `RF-FND-02` | Normalized and original severity, and confidence. |
+| `RF-FND-03` | Deterministic fingerprint per finding type, resistant to line changes. |
+| `RF-FND-04` | Correlation of equivalent/related detections across sources, with human review of ambiguous cases and without deleting evidence. |
+| `RF-FND-05` | Listing with filters (severity, priority, type, tool, status, owner, asset, project, KEV, EPSS, CWE, dates), search, sorting and pagination. |
+| `RF-FND-06` | Detail with evidence, location, numbered snippet, rule, description, impact, recommendation, references, history and origin. |
+| `RF-FND-07` | Dependency views (package, version, ecosystem, advisory, fixed versions, direct/transitive) and masked secret views. |
+| `RF-FND-08` | First and last observation and identifying commit. |
+
+**Vulnerability management (`VM`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-VM-01` | States NEW, CONFIRMED, IN_PROGRESS, FIXED_PENDING_VERIFICATION, VERIFIED_FIXED, FALSE_POSITIVE, ACCEPTED_RISK, REOPENED with validated transitions. |
+| `RF-VM-02` | Owner, comments, justifications, due date, commit links, references and state history. |
+| `RF-VM-03` | Audited bulk actions. |
+| `RF-VM-04` | Disappearing from a partial or failed scan never closes a finding. |
+| `RF-VM-05` | Regression: a fixed finding that reappears returns as REOPENED and notifies. |
+
+**Intelligence (`INT`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-INT-01` | CISA KEV: sync the official feed, date added, published data and history. |
+| `RF-INT-02` | EPSS: score, percentile, date, model version and history; batch load from the daily CSV and point lookups through the API. |
+| `RF-INT-03` | CVE/NVD: description, dates, references, CWEs, affected products/versions, CVSS 3.1/4.0 metrics per source, state (rejected/updated), with CVE Program fallback. |
+| `RF-INT-04` | OSV: package advisories, aliases, affected ranges and fixed versions. |
+| `RF-INT-05` | CWE catalog and mapping to the OWASP Top 10. |
+| `RF-INT-06` | Per-value provenance (source, retrieval, publication, state), cache and offline operation with a visible date. |
+| `RF-INT-07` | Rate limiting, backoff, integrity and history of relevant changes (e.g. added to KEV, CVSS changed). |
+| `RF-INT-08` | Divergence between sources preserved and shown, never silently resolved. |
+
+**Risk (`RSK`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-RSK-01` | Deterministic, versioned risk engine considering CVSS, EPSS, KEV, criticality, exposure, environment, impact, fix availability, exploitation, compensating controls, confidence and service context. |
+| `RF-RSK-02` | Output in configurable levels (P0 Emergency to P4 Low) with a text explanation, factors and data gaps. |
+| `RF-RSK-03` | Distinguish zero, unknown, unavailable and not applicable. |
+| `RF-RSK-04` | Configurable, versioned policies, validated and simulated before activation. |
+| `RF-RSK-05` | Manual override with previous and new priority, author, justification, date and history. |
+| `RF-RSK-06` | Compare CVSS-only priority with contextual priority, showing the reason for the difference. |
+| `RF-RSK-07` | Recalculate when data changes (KEV, EPSS, asset, policy, status), recording a new assessment. |
+| `RF-RSK-08` | Explainable aggregated indicator per asset/project, labeled as an internal indicator. |
+| `RF-RSK-09` | No fictitious CVSS for SAST; the presence of a CVE does not imply exploitability. |
+
+**Remediation (`REM`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-REM-01` | Remediation with title, description, findings and assets, owner, priority, due date, status, instructions, evidence, history, comments, completion and validation. |
+| `RF-REM-02` | States OPEN, TRIAGED, ASSIGNED, IN_PROGRESS, MITIGATION_APPLIED, PENDING_VERIFICATION, VERIFIED_FIXED, ACCEPTED_RISK, FALSE_POSITIVE, REOPENED. |
+| `RF-REM-03` | Evidence: new result, version upgrade, configuration change, commit, mitigation, technical comment. |
+| `RF-REM-04` | Upgrade suggestion based on the fixed version reported by the source, citing it. |
+| `RF-REM-05` | Grouping suggestion (e.g. one upgrade fixing several CVEs). |
+
+**Verification (`VER`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-VER-01` | Verify a fix by comparing before/after observations with equivalent coverage. |
+| `RF-VER-02` | Outcomes VERIFIED_FIXED, STILL_PRESENT, INCONCLUSIVE, SCAN_FAILED, NOT_REASSESSED, COVERAGE_CHANGED, NEW_RELATED, NEEDS_MANUAL_REVIEW. |
+| `RF-VER-03` | Authorized manual validation with justification. |
+| `RF-VER-04` | Compare scans, imports and commits: new, resolved, persistent and inconclusive. |
+
+**SLA (`SLA`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-SLA-01` | SLA policies by priority, environment, criticality, asset type and unit; calendar or business days. |
+| `RF-SLA-02` | Due-date calculation recording the applied policy; due-date changes audited, no silent retroactivity. |
+| `RF-SLA-03` | Alerts before the due date, overdue items, escalation and statistics. |
+| `RF-SLA-04` | The KEV due date shown as a reference, not as an obligation. |
+
+**Exceptions (`EXC`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-EXC-01` | Risk acceptance: request, approve/reject with the specific permission, justification, compensating controls and expiry. |
+| `RF-EXC-02` | Expiry returns the finding to the flow, notifies and requires reassessment. |
+| `RF-EXC-03` | False positive with reason, analyst, evidence, scope and optional expiry. |
+| `RF-EXC-04` | Explicit distinction between false positive, inconclusive, accepted risk and fixed. |
+
+**Automation (`AUT`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-AUT-01` | Routine schedule: KEV, EPSS, NVD, offline scanner databases, risk recalculation, SLA, expirations, retention, reports and recurring scans. |
+| `RF-AUT-02` | Jobs with queue, timeout, retry, idempotency, logs, history and audit. |
+| `RF-AUT-03` | No automation changes external systems or production. |
+
+**Notifications (`NTF`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-NTF-01` | In-app, webhook (allowlist and signature) and optional SMTP channels. |
+| `RF-NTF-02` | Types: new critical, KEV on a known asset, upcoming due date, overdue SLA, priority change, verified fix, reopened, integration failure; preferences per type/severity; deduplication and aggregation. |
+
+**Reports (`RPT`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-RPT-01` | Technical report: scope, period, project/assets, repository/commit, tools, results, classification, CVSS/EPSS/KEV, evidence, references, fixes, owners, due dates, history, limitations. |
+| `RF-RPT-02` | Executive report: summary, counts, distribution by priority, risks and critical systems, fixes and SLA, evolution, recommendations, limitations. |
+| `RF-RPT-03` | HTML, JSON and CSV formats; PDF afterwards. |
+| `RF-RPT-04` | Comparison between versions and periods and fix history. |
+| `RF-RPT-05` | Reports without secrets, without full source code and protected against CSV injection. |
+| `RF-RPT-06` | Asynchronous generation, history, download and scheduling through the web and the CLI. |
+
+**Dashboards and analytics (`ANL`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-ANL-01` | Overview: assets, monitored assets, projects, recent scans, open, critical, KEV, pending, overdue SLAs, distribution, trends, top priorities, source and scanner status. |
+| `RF-ANL-02` | Analytics: open, fixed, reopened, new, recurring, KEV, by priority/asset/area, mean and median MTTR, SLA met/missed, assets without recent analysis, period comparison. |
+| `RF-ANL-03` | Snapshots for trends separating real reduction from coverage loss. |
+
+**SBOM (`SBM`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-SBM-01` | Generate SBOMs with Syft and import CycloneDX, linked to project/asset and commit. |
+| `RF-SBM-02` | Component inventory: PURL, version, license, origin, direct/transitive. |
+| `RF-SBM-03` | Compare SBOMs (added, removed, changed) and export. |
+
+**DAST (`DST`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-DST-01` | Authorized DAST target: lab environment, base URL, allowed hosts, authorizing owner and expiry. |
+| `RF-DST-02` | Scope validation with SSRF protection: pinned DNS, blocking of networks outside the lab, controlled redirects. |
+| `RF-DST-03` | Request and time limits; baseline/passive only. |
+| `RF-DST-04` | Import and normalize alerts with evidence and an activity log. |
+
+**GitHub and CI/CD (`GH`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-GH-01` | Connect GitHub with a least-privilege credential and show the connection state. |
+| `RF-GH-02` | CI/CD gate through the CLI (exit code by policy, new findings only, SARIF) with upload through a service token. |
+| `RF-GH-03` | Economical workflows for this repository (cancel redundant runs, path filters, heavy suites manual/scheduled). |
+
+**CLI (`CLI`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-CLI-01` | Installation through `uv tool`/`pipx`, server profiles and the token in the system keyring. |
+| `RF-CLI-02` | Parity with the web on operational flows (see the [parity table](#web-and-cli-parity)). |
+| `RF-CLI-03` | Outputs `table`, `json`, `csv`, `sarif`, `cyclonedx`; `--quiet`, `--no-color`; documented exit codes. |
+| `RF-CLI-04` | Local mode without a server: scan, severity/KEV gate and optional KEV/EPSS enrichment from a local cache. |
+| `RF-CLI-05` | Interactive TUI dashboard to browse and triage. |
+| `RF-CLI-06` | Help text in Brazilian Portuguese and shell completions. |
+
+**Demonstration (`DMO`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-DMO-01` | Demo mode with a fictitious organization and seven scenarios (severe but barely exposed, exposed KEV, recurring, overdue SLA, fix, false positive, accepted risk) through the real services. |
+| `RF-DMO-02` | Lab of own vulnerable projects (Python, JS/TS, Java, C#) and an isolated DAST web app, never exposed. |
+| `RF-DMO-03` | Reproducible end-to-end demonstration flow on web and CLI. |
+
+**Administration (`ADM`)**
+
+| ID | Requirement |
+|---|---|
+| `RF-ADM-01` | Configurable retention policy with automatic cleanup. |
+| `RF-ADM-02` | Integrations page: GitHub, scanners, SMTP, webhooks, connection state and settings. |
+| `RF-ADM-03` | Documented and tested backup and restore. |
+
+### Non-functional requirements
+
+Numeric targets are initial and can be revised through an ADR. **Evidence** says how each target is proven.
+
+**Security**
+
+| ID | Requirement | Evidence |
+|---|---|---|
+| `RNF-SEC-01` | Passwords with Argon2id; rate limiting and progressive lockout at login; no user enumeration. | Authentication criteria checked in one report per interface. |
+| `RNF-SEC-02` | Session: HttpOnly, Secure, SameSite=Strict cookie, rotation at login, CSRF token on write methods. | Session lifetimes and the refusal of writes without CSRF recorded. |
+| `RNF-SEC-03` | Opaque tokens stored as hashes, with scope and expiry; never logged. | Validity and revocation of personal and service tokens shown; tokens absent from logs. |
+| `RNF-SEC-04` | Backend authorization on every route (deny by default), including IDOR protection, covered by a matrix test. | Matrix coverage published per route, role and scope. |
+| `RNF-SEC-05` | Strict input validation (Pydantic), parameterized ORM, no SQL built from strings. | Input contracts and persistence conventions reviewed in every module. |
+| `RNF-SEC-06` | Never use a shell: processes with list arguments and an allowlist of tools/flags; paths validated by realpath inside the root, no symlink escape. | Execution and reading rules demonstrated per mode. |
+| `RNF-SEC-07` | Uploads: size limit, content-based type, XML through defusedxml (XXE, billion laughs), archives with limits on entries, compression ratio and paths (zip slip), streaming processing. | Limits per format and the result of the abuse tests recorded. |
+| `RNF-SEC-08` | SSRF: egress only through one egress guard and an allowlist (intelligence sources, GitHub, registered webhooks, the configured SMTP and GMP hosts, scanner database and image downloads), DNS resolved and validated, no redirect outside. | Allowed destinations documented per integration, including SMTP, GMP and scanner database downloads. |
+| `RNF-SEC-09` | XSS: React escaping, `dangerouslySetInnerHTML` forbidden, sanitized Markdown, strict CSP, autoescaped HTML reports; scanner messages treated as untrusted text. | The same rendering policy verified on every output. |
+| `RNF-SEC-10` | CSV injection: cells starting with `= + - @ \t \r` neutralized in every export. | One shared test suite applied to every tabular export. |
+| `RNF-SEC-11` | Integration credentials encrypted (AES-256-GCM) with the key outside the database and documented rotation; an old key version is kept, disabled for writing, until the backups encrypted with it expire. | Rotation procedure and recovery result recorded. |
+| `RNF-SEC-12` | Detected secrets never persisted: HMAC for deduplication, masked preview, absent from logs, reports and notifications. | The canary test repeated on the inputs and outputs of each delivery. |
+| `RNF-SEC-13` | Scanner isolation: ephemeral containers without network (except the DAST lab), read-only root, non-root user, `cap-drop ALL`, `no-new-privileges`, limits on CPU, memory, processes, time and output size; no ARGUS secret inside the sandbox; no container socket in an exposed service. | Exceptions and guarantees stated per environment, local mode included. |
+| `RNF-SEC-14` | The analyzed repository is untrusted: never run build, install, hooks, submodules or LFS filters; analysis over a commit snapshot. | Revision reproducibility and the limit of included content proven. |
+| `RNF-SEC-15` | Scanner output and imported reports are untrusted: size limit, schema validation, tolerant parsing, field truncation. | Discard, truncation and partial-coverage rules recorded per reader. |
+| `RNF-SEC-16` | Security headers (CSP, HSTS with TLS, nosniff, Referrer-Policy, frame-ancestors none) and CORS restricted to the web origin. | Published configuration compared with the intended policy. |
+| `RNF-SEC-17` | Rate limiting per IP, user and token on authentication, upload and expensive endpoints. | Limits and expected responses defined for expensive operations, not only login. |
+| `RNF-SEC-18` | Structured logs without PII or secrets (redaction by key and pattern). | Audit fields kept apart from telemetry; examples of each category verified. |
+| `RNF-SEC-19` | Supply chain of ARGUS itself: locked dependencies, images by digest, signature/checksum verification, GitHub Actions pinned by SHA, scanning of its own repository. | Resolved versions, provenance evidence and review tied to the same artifact. |
+| `RNF-SEC-20` | No code, secret or finding sent to external services; external lookups only with public identifiers (CVE, PURL). | What may leave per channel enumerated; external notifications reconciled with the data policy. |
+
+**Privacy, quality, operations, performance, usability, portability and license**
+
+| ID | Requirement | Evidence |
+|---|---|---|
+| `RNF-PRIV-01` | Data minimization and configurable retention; demo data always fictitious. | Retention per data class, preserved history and demo isolation demonstrated. |
+| `RNF-QUA-01` | Static typing: mypy strict for Python and strict TypeScript. | The strict configuration covers every planned package. |
+| `RNF-QUA-02` | Minimum coverage: `packages/core` ≥ 90%, server ≥ 80% (line coverage from coverage.py with branch measurement on, per package); the risk engine has 100% of rules covered by a case table. | Coverage report per package and the risk case table. |
+| `RNF-QUA-03` | Lint and formatting (ruff, ESLint, Prettier) block CI. | CI fails on each mandatory format and lint check. |
+| `RNF-QUA-04` | Reviewable Alembic migrations, reversible when possible. | Migration from scratch, upgrade from the previous version and declared reversibility reviewed. |
+| `RNF-OPS-01` | Starts with `docker compose` on a development machine (16 GB RAM); demo mode without heavy scanners. | Machine capacity, active services and peak usage of the light mode recorded. |
+| `RNF-OPS-02` | Configuration through the environment (12-factor), complete `.env.example`, secrets through variables or files. | Clean install from `.env.example` with the documented minimal configuration. |
+| `RNF-OPS-03` | Health checks (liveness/readiness) for API, database, Redis, workers and runner; Prometheus metrics; JSON logs with `request_id`/`job_id`. | Essential and optional components measured, including an unavailable runner. |
+| `RNF-OPS-04` | A failing external source never takes the product down; the last data is shown with its date. | A source unavailable before and after its first valid sync shown differently. |
+| `RNF-OPS-05` | Timestamps in UTC in the database; displayed in the user's time zone. | UTC round trip and display in the chosen time zones proven. |
+| `RNF-PERF-01` | Paginated finding listing with p95 < 500 ms for 100k findings (initial target): first and middle pages, real default sort, Owner permissions, combined filters and a concurrent recalculation. | Measurement following the performance protocol. |
+| `RNF-PERF-02` | Import of 50k records in < 2 min, measured from the end of the upload to the final import record, with worker peak memory ≤ 512 MiB (streaming). | Measurement following the performance protocol, with peak memory. |
+| `RNF-PERF-03` | Scan of the lab projects (≤ 50k lines) with Semgrep, OSV-Scanner and Gitleaks in < 5 min on a warm cache (images pulled, scanner databases synced); the cold run is recorded separately. | Cold and warm runs measured separately, following the protocol. |
+| `RNF-UX-01` | Brazilian Portuguese by default with an i18n structure; English complete before v1.0. | pt-BR by default, switch to English and missing keys checked. |
+| `RNF-UX-02` | WCAG 2.2 AA accessibility on the main pages. | Automated checks plus a manual review of navigation, reading and contrast. |
+| `RNF-UX-03` | Responsive: usable from 360 px, optimized for ≥ 1280 px. | List of pages verified at 360 px and from 1280 px. |
+| `RNF-UX-04` | Empty, loading and error states on every screen; never a made-up number. | Empty, loading, partial and error states verified per screen. |
+| `RNF-CLI-01` | CLI on Linux and macOS; Windows best effort in connected mode. | Installation results kept per system; Windows limits declared. |
+| `RNF-LIC-01` | Dependencies compatible with AGPL-3.0; Semgrep Registry rules never redistributed. | Inventory actually redistributed, its origin and the license review evidence. |
+
 ## Architecture decisions
 
-| ADR | Decision | Issue |
-|---|---|---|
-| ADR-001 | One ARGUS product joining the unified scanner and risk management, with web and CLI | #15 |
-| ADR-002 | Modular monolith with RQ workers from the same codebase | #16 |
-| ADR-003 | Monorepo with uv workspace and pnpm | #17 |
-| ADR-004 | Web and CLI share one OpenAPI; the local CLI uploads raw outputs and the server renormalizes | #18 |
-| ADR-005 | Domain model separating catalog, observation, finding, risk, remediation and exception | #19 |
-| ADR-006 | PostgreSQL 18, SQLAlchemy 2.1 and Alembic with UUIDv7, UTC and JSONB for originals | #20 |
-| ADR-007 | Redis 8 and RQ 3 with separate queues and rq cron | #21 |
-| ADR-008 | Scanners in ephemeral containers through an isolated runner | #22 |
-| ADR-009 | The analyzed repository is untrusted | #23 |
-| ADR-010 | Scanner vulnerability databases downloaded by a dedicated job and mounted read-only | #24 |
-| ADR-011 | Semgrep CE as the SAST engine with own rules; the Registry is never redistributed; Opengrep as an alternative | #25 |
-| ADR-012 | Deterministic fingerprints per type and conservative correlation | #26 |
-| ADR-013 | Normalized severity scale preserving the original, with no fictitious CVSS | #27 |
-| ADR-014 | Deterministic, rule- and factor-based risk engine with a versioned policy and mandatory explanation | #28 |
-| ADR-015 | Intelligence sources with local cache, per-value provenance and offline operation | #29 |
-| ADR-016 | Linked finding and remediation states, and verification by equivalent coverage | #30 |
-| ADR-017 | Server-side web sessions and scoped opaque tokens for CLI/CI, with Argon2id | #31 |
-| ADR-018 | RBAC with four roles, fine-grained permissions and ownership scope | #32 |
-| ADR-019 | Detected secrets are never persisted; integration credentials are encrypted | #33 |
-| ADR-020 | Frontend with React 19, Vite, strict TypeScript, Tailwind 4, shadcn/ui and TanStack | #34 |
-| ADR-021 | CLI with Typer, Rich and Textual; token in the keyring; stable outputs and exit codes | #35 |
-| ADR-022 | Reports with autoescaped Jinja2, PDF with WeasyPrint and protected CSV | #36 |
-| ADR-023 | DAST only as baseline/passive on authorized lab targets in an isolated network | #37 |
-| ADR-024 | Demo mode through the same services, marked data and an intelligence snapshot with provenance | #38 |
-| ADR-025 | Git flow on main only for now, one branch and pull request per issue, economical CI and the existing public repository | #39 |
-| ADR-026 | Supply chain of ARGUS itself: locked versions, digests, signatures and dogfooding | #40 |
-| ADR-027 | GitHub through a read-only fine-grained token; GitHub App as an evolution | #41 |
-| ADR-028 | Observability with JSON logs, Prometheus metrics and health checks, without a mandatory external stack | #42 |
-| ADR-029 | Notifications through a transactional outbox with in-app, signed webhook and optional SMTP | #43 |
-| ADR-030 | Greenbone: import exported XML first and read over GMP, never starting scans | #44 |
+| ADR | Decision |
+|---|---|
+| ADR-001 | One ARGUS product joining the unified scanner and risk management, with web and CLI |
+| ADR-002 | Modular monolith with RQ workers from the same codebase |
+| ADR-003 | Monorepo with uv workspace and pnpm |
+| ADR-004 | Web and CLI share one OpenAPI; the local CLI uploads raw outputs and the server renormalizes |
+| ADR-005 | Domain model separating catalog, observation, finding, risk, remediation and exception |
+| ADR-006 | PostgreSQL 18, SQLAlchemy 2.1 and Alembic with UUIDv7, UTC and JSONB for originals |
+| ADR-007 | Redis 8 and RQ 3 with separate queues and rq cron |
+| ADR-008 | Scanners in ephemeral containers through an isolated runner |
+| ADR-009 | The analyzed repository is untrusted |
+| ADR-010 | Scanner vulnerability databases downloaded by a dedicated job and mounted read-only |
+| ADR-011 | Semgrep CE as the SAST engine with own rules; the Registry is never redistributed; Opengrep as an alternative |
+| ADR-012 | Deterministic fingerprints per type and conservative correlation |
+| ADR-013 | Normalized severity scale preserving the original, with no fictitious CVSS |
+| ADR-014 | Deterministic, rule- and factor-based risk engine with a versioned policy and mandatory explanation |
+| ADR-015 | Intelligence sources with local cache, per-value provenance and offline operation |
+| ADR-016 | Linked finding and remediation states, and verification by equivalent coverage |
+| ADR-017 | Server-side web sessions and scoped opaque tokens for CLI/CI, with Argon2id |
+| ADR-018 | RBAC with four roles, fine-grained permissions and ownership scope |
+| ADR-019 | Detected secrets are never persisted; integration credentials are encrypted |
+| ADR-020 | Frontend with React 19, Vite, strict TypeScript, Tailwind 4, shadcn/ui and TanStack |
+| ADR-021 | CLI with Typer, Rich and Textual; token in the keyring; stable outputs and exit codes |
+| ADR-022 | Reports with autoescaped Jinja2, PDF with WeasyPrint and protected CSV |
+| ADR-023 | DAST only as baseline/passive on authorized lab targets in an isolated network |
+| ADR-024 | Demo mode through the same services, marked data and an intelligence snapshot with provenance |
+| ADR-025 | Git flow on `main`, one branch and pull request per issue, and economical CI |
+| ADR-026 | Supply chain of ARGUS itself: locked versions, digests, signatures and dogfooding |
+| ADR-027 | GitHub through a read-only fine-grained token; GitHub App as an evolution |
+| ADR-028 | Observability with JSON logs, Prometheus metrics and health checks, without a mandatory external stack |
+| ADR-029 | Notifications through a transactional outbox with in-app, signed webhook and optional SMTP |
+| ADR-030 | Greenbone: import exported XML first and read over GMP, never starting scans |
 
 ## Glossary
 
@@ -1320,5 +1276,17 @@ No integration is declared complete without a real test; anything missing is lis
 | SLA | A configurable internal due date derived from a policy. |
 | Observation time | When a source saw something (`observed_at`), distinct from when ARGUS received and processed it; recency and trends use it. |
 | Identity review | The queue where an observation with an ambiguous asset waits for a human decision before it becomes part of a finding. |
-| Acceptance gate | An acceptance issue that requires a list of other acceptances: #286 for the first functional release, #338 for v1.0. |
-| Development priority | The `priority:*` label of an issue (order of work); not the risk priority of a finding. |
+
+## Documentation
+
+This README is the complete reference while the project is being built. As implementation starts, each part moves into its own file under `docs/` — scope and requirements, architecture and data model, risk engine, API, CLI, web, security and testing — and this page keeps a summary with links to them.
+
+## Contributing
+
+How to work on ARGUS — branches, commits, pull requests and their template, issues and labels — is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short: one branch and one pull request per issue, from and to `main`, with real evidence of the tests. The repository is public: never commit a secret, real data or a corporate report.
+
+## License and responsible use
+
+ARGUS is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+ARGUS is a defensive tool. Use it only on code, systems and applications you own or are explicitly authorized to analyze. It is designed never to scan networks, never to run active DAST and never to change the systems it analyzes. Security issues in ARGUS itself should be reported privately to the repository owner, never in public issues.
