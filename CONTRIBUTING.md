@@ -1,6 +1,6 @@
 # Contributing to ARGUS
 
-ARGUS follows the working standard of [Rukko-Studios/Iron-Veins](https://github.com/Rukko-Studios/Iron-Veins). The decision behind these rules is ADR-025 ([#39](https://github.com/Buraddomoon/ARGUS/issues/39)); the work itself is planned in the issues, starting at the map, [issue #1](https://github.com/Buraddomoon/ARGUS/issues/1).
+How to work on ARGUS: branches, commits, pull requests and issues. The work is planned in the issues, starting at the map, [issue #1](https://github.com/Buraddomoon/ARGUS/issues/1).
 
 > **Project status:** planning complete, implementation not started. The `make` targets below are the target developer commands; they arrive with #46 and #49.
 

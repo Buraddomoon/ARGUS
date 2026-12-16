@@ -166,7 +166,7 @@ Documents created later (for example by #71, #89, #163, #187, #200, #308 and #33
 
 The full guide — branches, the workflow for one issue, commits, how to open a pull request and its template, review and closing, the issue standard and labels — is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short:
 
-- ARGUS follows [Rukko-Studios/Iron-Veins](https://github.com/Rukko-Studios/Iron-Veins) with `main` as the only long-lived branch (no `dev` for now; owner's decision of 16 Dec 2026, ADR-025 #39).
+- `main` is the only long-lived branch (no `dev` for now; ADR-025 #39).
 - One branch per issue from `origin/main` (`<prefix>/<subject>-issue-<n>`) and one pull request to `main`, titled like the issue and starting with `Refs #n`. The owner reviews and merges; the issue is closed by hand once its SHA is in `main`.
 - Dependencies are native blocked-by links; the map #1 gives one valid order and the release gates.
 - The repository is public: no secret, real data or corporate report, ever; nothing invented; scanners only on authorized targets.
