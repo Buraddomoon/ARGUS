@@ -4,7 +4,7 @@
 
 ARGUS is a self-hosted, open source (AGPL-3.0) platform for **Application Security** and **risk-based Vulnerability Management**. It runs real security scanners against authorized code, images and lab applications, imports results from other tools, normalizes and correlates everything into one finding model, enriches it with public threat intelligence (CISA KEV, FIRST EPSS, NVD/CVE, OSV, CWE), and prioritizes it with a deterministic, explainable risk engine. It then tracks remediation, SLAs, exceptions and fix verification. There is **one backend** and **two interfaces**: a **web application** and a **command-line interface** (`argus`), which also has a terminal dashboard.
 
-> **Project status: planning complete, implementation not started.** This README is the reference documentation of the scope, requirements, architecture and decisions. Commands in [Getting started](#getting-started) describe the target interface that the roadmap delivers; they do not work yet. Work is tracked in the [issues](https://github.com/Buraddomoon/ARGUS/issues), ordered by [milestones](https://github.com/Buraddomoon/ARGUS/milestones) and blocked-by links.
+> **Project status: planning complete, implementation not started.** This README is the reference documentation of the scope, requirements, architecture and decisions. Commands in [Getting started](#getting-started) describe the target interface planned in the issues; they do not work yet. Work is tracked in the [issues](https://github.com/Buraddomoon/ARGUS/issues); the map in #1 gives the implementation order.
 
 ## Contents
 
@@ -24,7 +24,6 @@ ARGUS is a self-hosted, open source (AGPL-3.0) platform for **Application Securi
 - [Web application](#web-application)
 - [Getting started](#getting-started)
 - [Quality and testing](#quality-and-testing)
-- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Architecture decisions](#architecture-decisions)
 - [Glossary](#glossary)
@@ -1046,24 +1045,6 @@ Suites that share Postgres/Redis run sequentially, never in parallel.
 **v1.0:** everything above + Trivy and Syft run by ARGUS · SBOM with diff · GitHub and CI gate · GMP read access · ZAP baseline in the lab · PDF · MFA · ASVS review · AA accessibility · English translation · tested backup/restore · README with real screenshots · license and secret verification · reproducible demonstration.
 
 No integration is declared complete without a real test; anything missing is listed as pending.
-
-## Roadmap
-
-Milestones are planning only: they do not change code versions, create tags or publish releases. Work follows milestone order and, inside each milestone, the native blocked-by links. Each delivery has an acceptance issue (`[QA] Accept …`) blocked by its implementation issues.
-
-| Milestone | Exit | Acceptance issues |
-|---|---|---|
-| **Platform foundation** | Documentation and ADRs published, monorepo, one-command local stack, OpenAPI contract, economical CI, authentication, RBAC and audit. | #45, #49, #57, #61, #65, #70, #77 |
-| **Inventory and first real scan** | Organization, assets, projects and repositories; first isolated Semgrep scan visible on web and CLI. | #82, #86, #93, #100, #105, #112, #118, #123, #128 |
-| **Unified scanning and report import** | OSV-Scanner and Gitleaks, correlation, Trivy/Greenbone/SARIF/CycloneDX/CSV/JSON import and local CLI scanning. | #133, #139, #144, #149, #156, #160, #165, #170 |
-| **Threat intelligence and risk prioritization** | KEV, EPSS, NVD/CVE, OSV and CWE with provenance; explainable risk engine and policies. | #175, #179, #183, #189, #192, #197, #204, #209 |
-| **Vulnerability lifecycle** | Triage, remediation, fix verification, comparison, SLA, risk acceptance and false positives. | #212, #217, #224, #229, #234, #240, #245 |
-| **First functional release** | Automation, notifications, dashboards, reports, TUI, CLI distribution, demo, lab and the end-to-end flow on web and CLI. | #249, #255, #260, #265, #271, #274, #278, #283, #286 |
-| **Containers, SBOM, GitHub and CI gate** | Trivy run by ARGUS, SBOM with Syft, GitHub, CI/CD gate and GMP read access. | #290, #295, #301, #305, #309 |
-| **Controlled DAST lab** | ZAP baseline in an isolated lab with scope validation. | #312, #316 |
-| **Hardening and v1.0 release** | PDF, MFA, ASVS, accessibility, English translation, operations/backup, full tests, README and release. | #322, #325, #330, #334, #338 |
-
-Documentation deliverables (#1–#13) and ADR records (#14–#44) belong to the Platform foundation milestone.
 
 ## Contributing
 
