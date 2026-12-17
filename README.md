@@ -991,7 +991,40 @@ Abuse cases that become tests: repositories with a symlink to `/etc/passwd`, `.g
 
 ## Architecture decisions
 
-See the [architecture decision index](docs/architecture/decisions/README.md) for the decision titles, paths, statuses and issues.
+See the [architecture decision index](docs/architecture/decisions/README.md) for record paths and statuses.
+
+| ADR | Decision |
+|---|---|
+| [ADR-001](docs/architecture/decisions/README.md#adr-001) | One ARGUS product joining the unified scanner and risk management, with web and CLI |
+| [ADR-002](docs/architecture/decisions/README.md#adr-002) | Modular monolith with RQ workers from the same codebase |
+| [ADR-003](docs/architecture/decisions/README.md#adr-003) | Monorepo with uv workspace and pnpm |
+| [ADR-004](docs/architecture/decisions/README.md#adr-004) | Web and CLI share one OpenAPI; the local CLI uploads raw outputs and the server renormalizes |
+| [ADR-005](docs/architecture/decisions/README.md#adr-005) | Domain model separating catalog, observation, finding, risk, remediation and exception |
+| [ADR-006](docs/architecture/decisions/README.md#adr-006) | PostgreSQL 18, SQLAlchemy 2.1 and Alembic with UUIDv7, UTC and JSONB for originals |
+| [ADR-007](docs/architecture/decisions/README.md#adr-007) | Redis 8 and RQ 3 with separate queues and rq cron |
+| [ADR-008](docs/architecture/decisions/README.md#adr-008) | Scanners in ephemeral containers through an isolated runner |
+| [ADR-009](docs/architecture/decisions/README.md#adr-009) | The analyzed repository is untrusted |
+| [ADR-010](docs/architecture/decisions/README.md#adr-010) | Scanner vulnerability databases downloaded by a dedicated job and mounted read-only |
+| [ADR-011](docs/architecture/decisions/README.md#adr-011) | Semgrep CE as the SAST engine with own rules; the Registry is never redistributed; Opengrep as an alternative |
+| [ADR-012](docs/architecture/decisions/README.md#adr-012) | Deterministic fingerprints per type and conservative correlation |
+| [ADR-013](docs/architecture/decisions/README.md#adr-013) | Normalized severity scale preserving the original, with no fictitious CVSS |
+| [ADR-014](docs/architecture/decisions/README.md#adr-014) | Deterministic, rule- and factor-based risk engine with a versioned policy and mandatory explanation |
+| [ADR-015](docs/architecture/decisions/README.md#adr-015) | Intelligence sources with local cache, per-value provenance and offline operation |
+| [ADR-016](docs/architecture/decisions/README.md#adr-016) | Linked finding and remediation states, and verification by equivalent coverage |
+| [ADR-017](docs/architecture/decisions/README.md#adr-017) | Server-side web sessions and scoped opaque tokens for CLI/CI, with Argon2id |
+| [ADR-018](docs/architecture/decisions/README.md#adr-018) | RBAC with four roles, fine-grained permissions and ownership scope |
+| [ADR-019](docs/architecture/decisions/README.md#adr-019) | Detected secrets are never persisted; integration credentials are encrypted |
+| [ADR-020](docs/architecture/decisions/README.md#adr-020) | Frontend with React 19, Vite, strict TypeScript, Tailwind 4, shadcn/ui and TanStack |
+| [ADR-021](docs/architecture/decisions/README.md#adr-021) | CLI with Typer, Rich and Textual; token in the keyring; stable outputs and exit codes |
+| [ADR-022](docs/architecture/decisions/README.md#adr-022) | Reports with autoescaped Jinja2, PDF with WeasyPrint and protected CSV |
+| [ADR-023](docs/architecture/decisions/README.md#adr-023) | DAST only as baseline/passive on authorized lab targets in an isolated network |
+| [ADR-024](docs/architecture/decisions/README.md#adr-024) | Demo mode through the same services, marked data and an intelligence snapshot with provenance |
+| [ADR-025](docs/architecture/decisions/README.md#adr-025) | Git flow on `main`, one branch and pull request per issue, and economical CI |
+| [ADR-026](docs/architecture/decisions/README.md#adr-026) | Supply chain of ARGUS itself: locked versions, digests, signatures and dogfooding |
+| [ADR-027](docs/architecture/decisions/README.md#adr-027) | GitHub through a read-only fine-grained token; GitHub App as an evolution |
+| [ADR-028](docs/architecture/decisions/README.md#adr-028) | Observability with JSON logs, Prometheus metrics and health checks, without a mandatory external stack |
+| [ADR-029](docs/architecture/decisions/README.md#adr-029) | Notifications through a transactional outbox with in-app, signed webhook and optional SMTP |
+| [ADR-030](docs/architecture/decisions/README.md#adr-030) | Greenbone: import exported XML first and read over GMP, never starting scans |
 
 ## Technology stack
 
@@ -1351,20 +1384,13 @@ Nobody needs to read everything before starting. Follow the path for your profil
 
 ### Documentation link check
 
-Create a Python virtual environment and install the Markdown parser.
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this command from the repository root.
 
 ```bash
-python3 -m venv "$HOME/.venvs/argus-docs-check"
-"$HOME/.venvs/argus-docs-check/bin/python" -m pip install "markdown-it-py==4.0.0"
+uv run scripts/docs_check.py
 ```
 
-Run the checker from the repository root.
-
-```bash
-"$HOME/.venvs/argus-docs-check/bin/python" scripts/docs_check.py
-```
-
-The checker scans this README and Markdown files under `docs/` for relative links, images and Markdown anchors. It skips external URLs and reports missing targets listed as `Planned` in the indexes as pending. Other missing targets or Markdown anchors cause a nonzero exit.
+The checker scans this README and Markdown files under `docs/` for relative links, images and Markdown anchors. It skips external URLs and reports missing targets listed as `Planned` in the indexes as pending. Links that start with `/`, missing targets outside the planned set, and missing Markdown anchors cause a nonzero exit.
 
 ## Contributing
 

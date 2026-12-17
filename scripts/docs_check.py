@@ -1,3 +1,8 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["markdown-it-py==4.0.0"]
+# ///
+
 """Check relative links and Markdown anchors in the project documentation."""
 
 import re
@@ -12,7 +17,7 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 INDEXES = (DOCS / "README.md", DOCS / "architecture/decisions/README.md")
-PLANNED_ROW = re.compile(r"\| *\[`([^`\n]+)`\]\([^)\n]+\) *\| *Planned *\| *#\d+ *\|")
+PLANNED_ROW = re.compile(r"\| *\[`([^`\n]+)`\]\([^)\n]+\) *\| *Planned *\| *$", re.MULTILINE)
 MARKDOWN = MarkdownIt("commonmark").enable(["table", "strikethrough"])
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
@@ -74,25 +79,29 @@ def main():
     for source in (ROOT / "README.md", *sorted(DOCS.rglob("*.md"))):
         for link in read_document(source).links:
             url = urlsplit(link)
-            if url.scheme or url.netloc or url.path.startswith("/"):
+            if url.scheme:
                 continue
 
-            target = (source.parent / unquote(url.path)).resolve() if url.path else source
-            fragment = unquote(url.fragment)
-            if not target.is_relative_to(ROOT):
-                reason = "target is outside the repository"
-            elif not target.exists():
-                if target in planned:
-                    pending.add(target)
-                    continue
-                reason = "target does not exist"
-            elif fragment and target.is_file() and target.suffix.lower() == ".md" and (
-                fragment not in read_document(target).anchors
-            ):
-                reason = "Markdown anchor does not exist"
+            path = unquote(url.path)
+            if url.netloc or path.startswith("/"):
+                reason = "use a relative path instead of a leading slash"
             else:
-                checked += 1
-                continue
+                target = (source.parent / path).resolve() if path else source
+                fragment = unquote(url.fragment)
+                if not target.is_relative_to(ROOT):
+                    reason = "target is outside the repository"
+                elif not target.exists():
+                    if target in planned:
+                        pending.add(target)
+                        continue
+                    reason = "target does not exist"
+                elif fragment and target.is_file() and target.suffix.lower() == ".md" and (
+                    fragment not in read_document(target).anchors
+                ):
+                    reason = "Markdown anchor does not exist"
+                else:
+                    checked += 1
+                    continue
 
             broken += 1
             print(f"BROKEN {source.relative_to(ROOT)}: {link} ({reason})")
