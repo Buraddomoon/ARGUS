@@ -122,6 +122,7 @@ In the same pull request as a user- or contributor-visible change, add a short e
 **Available today.** Before asking for review:
 
 - run `git diff --check` to catch whitespace errors;
+- run the [documentation link check](README.md#documentation-link-check) to validate relative links in `README.md` and `docs/`;
 - open every changed Markdown file in the GitHub preview of your branch and confirm that tables, links and Mermaid diagrams render.
 
 **Planned.** These commands arrive with the monorepo structure in the first milestone; until then they do not exist.
@@ -133,7 +134,7 @@ In the same pull request as a user- or contributor-visible change, add a short e
 | `make fmt` | formatting |
 | `make up` / `make down` | start and stop the local stack |
 
-A link check over the README and `docs/` arrives with the documentation index. Suites that share PostgreSQL or Redis run one at a time, never in parallel. CI will run the fast checks on every pull request to `main`; integration, scanner and end-to-end suites run manually or on a schedule.
+Suites that share PostgreSQL or Redis run one at a time, never in parallel. CI will run the fast checks on every pull request to `main`; integration, scanner and end-to-end suites run manually or on a schedule.
 
 ## Commits
 
