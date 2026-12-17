@@ -9,3 +9,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - Agent session instructions, a vulnerability disclosure policy, and GitHub pull request and issue templates.
 - Documentation and ADR indexes, an ADR template, and a command to check relative documentation links.
 - A testing guide with journey evidence, the performance protocol, and release acceptance criteria.
+- A [product scope guide](docs/product/scope.md) with the release scope, features, interfaces, journeys, roles and glossary.
