@@ -21,7 +21,7 @@ Suites that share PostgreSQL or Redis run one at a time.
 
 ## End-to-end evidence
 
-The journeys and their step IDs are in the [README's end-to-end flows](../../README.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.
+The journeys and their step IDs are in the [product scope guide](../product/scope.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.
 
 ### Risk management
 

@@ -15,7 +15,7 @@ The name describes its two halves:
 
 The tools and sources behind each part are listed in [Features](#features) and the [technology stack](../../README.md#technology-stack).
 
-ARGUS turns technical detections into traceable decisions.
+**ARGUS is not just another scanner.** It turns technical detections into traceable decisions:
 
 ```mermaid
 flowchart LR
@@ -110,7 +110,7 @@ Principles that apply everywhere:
 
 These two journeys define what the first functional release must demonstrate. **Starts in** is the interface where a step is executed; **Visible in** is where its result can be checked. Demo data is fictitious and marked; intelligence comes from a dated public snapshot.
 
-The [testing guide](../development/testing.md#end-to-end-evidence) ([issue #13](https://github.com/Buraddomoon/ARGUS/issues/13)) and the automation issues for [web (#287)](https://github.com/Buraddomoon/ARGUS/issues/287) and [CLI (#288)](https://github.com/Buraddomoon/ARGUS/issues/288) use these step IDs.
+The [testing guide](../development/testing.md#end-to-end-evidence) uses these step IDs.
 
 ### Risk-management flow
 
@@ -194,8 +194,6 @@ The DAST lab is part of v1.0; each lab target needs its own recorded authorizati
 **Prioritized languages:** Python, JavaScript, TypeScript, Java and C#. Support is declared **by real capability** (SAST with available rules, SCA with supported lockfiles, language-independent secret detection) — never “full support” just because a scanner reads some files.
 
 ## Roles
-
-The Owner scope was approved on 16 December 2026. See [issue #32](https://github.com/Buraddomoon/ARGUS/issues/32), which records the decision for [ADR-018](../architecture/decisions/README.md#adr-018).
 
 | Role | Can |
 |---|---|

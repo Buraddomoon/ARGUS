@@ -8,7 +8,7 @@ ARGUS is a self-hosted, open source (AGPL-3.0) platform for **Application Securi
 
 > **Planning complete, implementation not started — nothing runs yet.** This page describes the product being built: what it does, how it is designed and why. Commands show the target interface.
 
-Today the repository holds documentation and contribution templates. This README introduces the product and links to the detailed specification. The work is planned in the [issues](https://github.com/Buraddomoon/ARGUS/issues), grouped in nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones) that lead to two versions: a first functional release and v1.0 (see [Scope](#scope)).
+Today the repository holds documentation and contribution templates. The product specification spans this README and the linked guides. The work is planned in the [issues](https://github.com/Buraddomoon/ARGUS/issues), grouped in nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones) that lead to two versions: a first functional release and v1.0 (see [Scope](#scope)).
 
 ## Getting started with the project
 
