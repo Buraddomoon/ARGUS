@@ -2,7 +2,9 @@
 
 How to work on ARGUS: choosing an issue, branches, commits, pull requests and issues.
 
-> **Project status:** planning complete, implementation not started. The repository holds only documentation — the README, this file and the license. The `make` commands in this guide are **planned**: they arrive with the monorepo structure in the first milestone. [Local checks](#local-checks) says what can be run today.
+> **Project status:** planning complete, implementation not started. The `make` commands in this guide are **planned**. They arrive with the monorepo structure in the first milestone. [Local checks](#local-checks) says what can be run today.
+
+Agent sessions start with [AGENTS.md](AGENTS.md).
 
 ## Contents
 
@@ -13,6 +15,7 @@ How to work on ARGUS: choosing an issue, branches, commits, pull requests and is
 - [Branches](#branches)
 - [Working on one issue](#working-on-one-issue)
 - [Documentation](#documentation)
+- [Changelog](#changelog)
 - [Local checks](#local-checks)
 - [Commits](#commits)
 - [Opening a pull request](#opening-a-pull-request)
@@ -40,7 +43,7 @@ Every piece of work is an issue, and together the issues describe the whole plan
 - **The milestone gives the version.** Milestones 1–6 build the first functional release; milestones 7–9 build v1.0.
 - **The kind of delivery matters.** Most issues are delivered by a pull request; acceptance and some verification issues are not (see [Issues that close without a pull request](#issues-that-close-without-a-pull-request)).
 
-The issue pinned at the top of the issue list is the map of the project: it gives one valid order of work and the rules shared by every issue.
+The issue pinned at the top of the [issue list](https://github.com/Buraddomoon/ARGUS/issues) is the map of the project. It gives one valid order of work and the rules shared by every issue.
 
 Before starting, read the issue and the README sections, requirements and architecture decisions it cites — the README section *How the references connect* shows how they relate. The issue and the documents are the source; nothing else is assumed.
 
@@ -55,7 +58,7 @@ Before starting, read the issue and the README sections, requirements and archit
 
 Most issues change files and are delivered by one branch and one pull request. Three kinds do not, so check this before creating a branch:
 
-- **Acceptance issues** (`[QA] Accept …`) contain no code. When all their blockers are closed, record on the issue the commit SHA in `main` and an evidence index with one entry per acceptance criterion (command and result, pull request or capture), produced on that commit. A versioned record, when needed, goes to `docs/validation/` through a separate documentation pull request.
+- **Acceptance issues** (`[QA] Accept …`) contain no code. When all their blockers are closed, record on the issue the commit SHA in `main` and an evidence index with one entry per acceptance criterion (command and result, pull request or capture), produced on that commit. List open items and leave the issue open while any of them blocks acceptance. A versioned record, when needed, goes to `docs/validation/` through a separate documentation pull request.
 - **Some verification issues** record their results on the issue they verify, without a pull request, so the commit being verified does not change. Their Definition of Done says so.
 - **Releases:** a release candidate is approved on one frozen commit of `main`; the tag and the release are then published from that same commit, only with the owner's authorization.
 
@@ -110,9 +113,13 @@ Use a separate worktree (`git worktree add`) if you need to keep other local wor
 - Once the planned set is complete and its links are checked, a pull request that creates a **new** document adds its own row to `docs/README.md` in the same pull request and edits no other row.
 - Keep existing headings and anchors when you edit a README section; issues and other documents link to them.
 
+## Changelog
+
+In the same pull request as a user- or contributor-visible change, add a short entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md). Use the relevant Keep a Changelog category: Added, Changed, Deprecated, Removed, Fixed or Security. During release preparation, move the entries into a section headed by the approved version and release date, and keep an `Unreleased` section at the top.
+
 ## Local checks
 
-**Available today.** The repository holds only Markdown. Before asking for review:
+**Available today.** Before asking for review:
 
 - run `git diff --check` to catch whitespace errors;
 - open every changed Markdown file in the GitHub preview of your branch and confirm that tables, links and Mermaid diagrams render.
@@ -162,12 +169,16 @@ Refs #<n>
 
 ## Pull request template
 
+GitHub uses [`.github/pull_request_template.md`](.github/pull_request_template.md). When changing this section, update that file with the same Markdown in the same pull request.
+
 ```markdown
 Refs #___
 
+<!-- Contribution guide: https://github.com/Buraddomoon/ARGUS/blob/main/CONTRIBUTING.md#opening-a-pull-request -->
+
 ## Issue and target
 
-Issue #___ · base: main · branch: <prefix>/<subject>-issue-<n>
+Issue #___ · base: `main` · branch: `<prefix>/<subject>-issue-<n>`
 
 ## Summary and technical decisions
 
@@ -210,12 +221,17 @@ The owner performs the integration.
 ## Writing an issue
 
 - Issues are flat (no parent/child hierarchy). The title is one of `[ARCH]`, `[FEAT]`, `[SEC]`, `[QA]`, `[DESIGN]` or `[DOCS]` followed by an imperative sentence.
-- Keep only what is specific to the issue: the observable result, the boundary with neighbor issues, the contract it changes and how it is proven locally (commands and expected results). Rules shared by every issue are written once in the pinned map issue.
+- Keep only what is specific to the issue: the observable result, the boundary with neighbor issues, the contract it changes and how it is proven locally (commands and expected results). Use one line of context to point to the delivery. Refer to the pinned map issue for common rules and exclusions and to the [Definition of Done](#definition-of-done) for completion criteria.
 - Dependencies are **blocked by** links, and they are mandatory.
+
+The [implementation](.github/ISSUE_TEMPLATE/implementation.md) and [acceptance](.github/ISSUE_TEMPLATE/acceptance.md) templates use the same body. Update both when this section changes. Acceptance issues use `[QA] Accept …` and describe the integrated scenario in the acceptance criteria and test strategy. See [Issues that close without a pull request](#issues-that-close-without-a-pull-request) for the evidence they record.
 
 Copy this body and keep the sections in this order:
 
 ```markdown
+<!-- Issue standard: https://github.com/Buraddomoon/ARGUS/blob/main/CONTRIBUTING.md#writing-an-issue -->
+<!-- Security reporting: https://github.com/Buraddomoon/ARGUS/blob/main/SECURITY.md -->
+
 ## Objective
 
 The observable result, in one or two sentences.
@@ -252,7 +268,7 @@ The commands and the expected results that prove it locally.
 
 ## Definition of Done
 
-- [ ] Common Definition of Done of the pinned map issue.
+- [ ] Follow the [Definition of Done in CONTRIBUTING.md](https://github.com/Buraddomoon/ARGUS/blob/main/CONTRIBUTING.md#definition-of-done).
 
 ## Priority
 
@@ -279,4 +295,4 @@ S, M or L
 
 ## Reporting a security problem
 
-Do not open a public issue for a vulnerability in ARGUS itself. Report it privately to the repository owner.
+Follow [SECURITY.md](SECURITY.md) to report a vulnerability in ARGUS.
