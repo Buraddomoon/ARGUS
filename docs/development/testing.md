@@ -17,7 +17,7 @@ Suites that share PostgreSQL or Redis run one at a time.
 
 ## Economical CI
 
-[ADR-025](../architecture/decisions/README.md#adr-025) records the CI decision. [`RF-GH-03`](../../README.md#functional-requirements) specifies the workflow requirements.
+[ADR-025](../architecture/decisions/README.md#adr-025) records the CI decision. [`RF-GH-03`](../product/requirements.md) specifies the workflow requirements.
 
 ## End-to-end evidence
 

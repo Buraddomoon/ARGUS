@@ -97,9 +97,9 @@ Journey steps, requirements, decisions and issues describe the same behavior fro
 
 | Reference | What it gives |
 |---|---|
-| `RM-15` in [End-to-end flows](#end-to-end-flows) | The step of the journey: after a new report, the fixed finding becomes VERIFIED_FIXED with equivalent coverage. |
-| `RF-VER-01` | The verifiable requirement: verify a fix by comparing before/after observations with equivalent coverage. |
-| `RF-VM-04` | A rule the feature must respect: disappearing from a partial or failed scan never closes a finding. |
+| `RM-15` in [End-to-end flows](docs/product/scope.md#end-to-end-flows) | The step of the journey: after a new report, the fixed finding becomes VERIFIED_FIXED with equivalent coverage. |
+| [`RF-VER-01`](docs/product/requirements.md) | The verifiable requirement: verify a fix by comparing before/after observations with equivalent coverage. |
+| [`RF-VM-04`](docs/product/requirements.md) | A rule the feature must respect: disappearing from a partial or failed scan never closes a finding. |
 | `ADR-016` in [Architecture decisions](#architecture-decisions) | The design decision: linked finding and remediation states, and verification by equivalent coverage. |
 | The issues that cite `RF-VER-01` | The work that builds the feature and the acceptance that proves it. |
 
