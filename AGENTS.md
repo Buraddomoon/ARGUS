@@ -14,4 +14,4 @@ pull request to main following the template, record the evidence and stop.
 For an acceptance issue, record the SHA and the evidence index instead.
 ```
 
-Use the live issue and repository as session context. Report the pull request or evidence record, the checks performed and any pending validation in the session handoff. Leave integration to the owner as described in [CONTRIBUTING.md](CONTRIBUTING.md#review-merge-and-closing-the-issue).
+Use the live issue and repository as session context. Report the pull request or evidence record, the checks performed and any pending validation in the session handoff. Leave repository administration to the owner.

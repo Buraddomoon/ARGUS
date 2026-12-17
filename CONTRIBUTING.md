@@ -58,7 +58,7 @@ Before starting, read the issue and the README sections, requirements and archit
 
 Most issues change files and are delivered by one branch and one pull request. Three kinds do not, so check this before creating a branch:
 
-- **Acceptance issues** (`[QA] Accept …`) contain no code. When all their blockers are closed, record on the issue the commit SHA in `main` and an evidence index with one entry per acceptance criterion (command and result, pull request or capture), produced on that commit. A versioned record, when needed, goes to `docs/validation/` through a separate documentation pull request.
+- **Acceptance issues** (`[QA] Accept …`) contain no code. When all their blockers are closed, record on the issue the commit SHA in `main` and an evidence index with one entry per acceptance criterion (command and result, pull request or capture), produced on that commit. List open items and leave the issue open while any of them blocks acceptance. A versioned record, when needed, goes to `docs/validation/` through a separate documentation pull request.
 - **Some verification issues** record their results on the issue they verify, without a pull request, so the commit being verified does not change. Their Definition of Done says so.
 - **Releases:** a release candidate is approved on one frozen commit of `main`; the tag and the release are then published from that same commit, only with the owner's authorization.
 
@@ -221,7 +221,7 @@ The owner performs the integration.
 ## Writing an issue
 
 - Issues are flat (no parent/child hierarchy). The title is one of `[ARCH]`, `[FEAT]`, `[SEC]`, `[QA]`, `[DESIGN]` or `[DOCS]` followed by an imperative sentence.
-- Keep only what is specific to the issue: the observable result, the boundary with neighbor issues, the contract it changes and how it is proven locally (commands and expected results). Rules shared by every issue are written once in the pinned map issue.
+- Keep only what is specific to the issue: the observable result, the boundary with neighbor issues, the contract it changes and how it is proven locally (commands and expected results). Use one line of context to point to the delivery, and refer to the [project map (#1)](https://github.com/Buraddomoon/ARGUS/issues/1) for common rules, exclusions and the Definition of Done.
 - Dependencies are **blocked by** links, and they are mandatory.
 
 The [implementation](.github/ISSUE_TEMPLATE/implementation.md) and [acceptance](.github/ISSUE_TEMPLATE/acceptance.md) templates use the same body. Update both when this section changes. Acceptance issues use `[QA] Accept …` and describe the integrated scenario in the acceptance criteria and test strategy. See [Issues that close without a pull request](#issues-that-close-without-a-pull-request) for the evidence they record.
