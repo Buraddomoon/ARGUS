@@ -17,11 +17,11 @@ Suites that share PostgreSQL or Redis run one at a time.
 
 ## Economical CI
 
-[ADR-025](../architecture/decisions/README.md#adr-025) defines when CI and the larger suites run and how actions are pinned. The decision text is recorded in [issue #39](https://github.com/Buraddomoon/ARGUS/issues/39) while the ADR file is pending.
+[ADR-025](../architecture/decisions/README.md#adr-025) records the CI decision. [`RF-GH-03`](../../README.md#functional-requirements) specifies the workflow requirements.
 
 ## End-to-end evidence
 
-The journeys for `docs/product/scope.md` are indexed by step ID in the [README's end-to-end flows](../../README.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.
+The journeys and their step IDs are in the [README's end-to-end flows](../../README.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.
 
 ### Risk management
 
