@@ -8,7 +8,7 @@ ARGUS is a self-hosted, open source (AGPL-3.0) platform for **Application Securi
 
 > **Planning complete, implementation not started — nothing runs yet.** This page describes the product being built: what it does, how it is designed and why. Commands show the target interface.
 
-Today the repository holds only documentation: this README, which is the complete specification while the project is being built, [CONTRIBUTING.md](CONTRIBUTING.md) and the [license](LICENSE). The work is planned in the [issues](https://github.com/Buraddomoon/ARGUS/issues), grouped in nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones) that lead to two versions: a first functional release and v1.0 (see [Scope](#scope)).
+Today the repository holds documentation and contribution templates. This README is the complete product specification while the project is being built. The work is planned in the [issues](https://github.com/Buraddomoon/ARGUS/issues), grouped in nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones) that lead to two versions: a first functional release and v1.0 (see [Scope](#scope)).
 
 ## Getting started with the project
 
@@ -1382,10 +1382,10 @@ Nobody needs to read everything before starting. Follow the path for your profil
 
 ## Contributing
 
-How to work on ARGUS — branches, commits, pull requests and their template, issues and labels — is in **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short: an issue is available once everything that blocks it is closed; a change gets one branch and one pull request, from and to `main`, with real evidence of the tests. The repository is public: never commit a secret, real data or a corporate report.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow, [AGENTS.md](AGENTS.md) for agent sessions and [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## License and responsible use
 
 ARGUS is licensed under the [GNU Affero General Public License v3.0](LICENSE).
 
-ARGUS is a defensive tool. Use it only on code, systems and applications you own or are explicitly authorized to analyze. It is designed never to scan networks, never to run active DAST and never to change the systems it analyzes. Security issues in ARGUS itself should be reported privately to the repository owner, never in public issues.
+ARGUS is a defensive tool. Use it only on code, systems and applications you own or are explicitly authorized to analyze. It is designed never to scan networks, never to run active DAST and never to change the systems it analyzes. Follow [SECURITY.md](SECURITY.md) to report a vulnerability in ARGUS.

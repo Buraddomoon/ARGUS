@@ -1,0 +1,55 @@
+---
+name: Implementation or documentation
+about: Define a change scoped to one issue.
+---
+
+<!-- Issue standard: https://github.com/Buraddomoon/ARGUS/blob/main/CONTRIBUTING.md#writing-an-issue -->
+<!-- Security reporting: https://github.com/Buraddomoon/ARGUS/blob/main/SECURITY.md -->
+
+## Objective
+
+The observable result, in one or two sentences.
+
+## Context
+
+Why the work is needed and how it relates to neighbor issues.
+
+## Dependencies
+
+Blocked by … (also set as native blocked-by links).
+
+## Included scope
+
+## Excluded scope
+
+What belongs to neighbor issues.
+
+## Requirements
+
+The RF-*, RNF-* and ADR-* it implements or respects, and the contract it changes.
+
+## Affected modules
+
+## Deliverables
+
+## Acceptance criteria
+
+- [ ] One verifiable criterion per line.
+
+## Test strategy
+
+The commands and the expected results that prove it locally.
+
+## Definition of Done
+
+- [ ] Common Definition of Done of the pinned map issue.
+
+## Priority
+
+P0, P1 or P2
+
+## Complexity
+
+S, M or L
+
+## Milestone
