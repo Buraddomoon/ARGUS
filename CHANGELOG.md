@@ -1,0 +1,9 @@
+# Changelog
+
+Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). See [CONTRIBUTING.md](CONTRIBUTING.md#changelog) for when to add an entry.
+
+## Unreleased
+
+### Added
+
+- Agent session instructions, a vulnerability disclosure policy, and GitHub pull request and issue templates.
