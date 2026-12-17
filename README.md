@@ -95,7 +95,7 @@ ARGUS is delivered in two versions, through nine [milestones](https://github.com
 | 8 | Controlled DAST lab | passive ZAP baseline against an isolated lab application |
 | 9 | **v1.0** | PDF, MFA, security review, accessibility, English, backup and restore |
 
-The DAST lab is part of v1.0; each lab target needs its own recorded authorization before any run. The criteria of both versions are in [Quality and testing](#quality-and-testing).
+The DAST lab is part of v1.0; each lab target needs its own recorded authorization before any run. See the [release acceptance criteria](docs/development/testing.md#release-acceptance-criteria) for both versions.
 
 **In scope up to v1.0:** identity, RBAC and audit · organization and units · asset inventory with identity reconciliation · projects and repositories (authorized local and GitHub) · scan engine with isolation · Semgrep CE, OSV-Scanner, Gitleaks, Trivy, Syft, ZAP baseline · Trivy/Greenbone/SARIF/CycloneDX/CSV/JSON import and GMP read access · normalization, fingerprints and correlation · KEV/EPSS/NVD/CVE/OSV/CWE intelligence · explainable versioned risk engine · triage, remediation, verification, comparison · SLA, risk acceptance, false positives · automation and notifications · dashboards, analytics and reports (HTML/JSON/CSV/PDF) · SBOM · CI/CD gate · complete CLI and TUI · demo mode and lab · documentation and tests.
 
@@ -103,7 +103,7 @@ The DAST lab is part of v1.0; each lab target needs its own recorded authorizati
 - One organization per instance; no multi-tenancy and no high availability.
 - DAST is only a passive baseline against the isolated lab app; GMP only reads reports from a Greenbone instance that already exists.
 - The CLI on Windows is best effort, in connected mode.
-- Performance targets are initial and were not measured during planning; they are measured with the protocol in [Quality and testing](#quality-and-testing).
+- Performance targets are initial and were not measured during planning. Measure them with the [performance protocol](docs/development/testing.md#performance-protocol).
 - Enrichment depends on public sources; without them ARGUS works on the last valid copy and shows its date.
 
 **Out of scope for v1.0**
@@ -1344,6 +1344,8 @@ make demo-reset                     # drops and recreates only the demo instance
 ## Quality and testing
 
 The [test strategy and release acceptance guide](docs/development/testing.md) covers the test pyramid, economical CI, evidence for the web and CLI journeys, and the performance protocol. It lists the criteria for the first functional release and v1.0. [CONTRIBUTING.md](CONTRIBUTING.md#definition-of-done) defines how completion is recorded.
+
+Completing an integration requires a real test. Record missing evidence as pending.
 
 ## Documentation
 
