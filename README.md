@@ -1019,7 +1019,7 @@ See the [architecture decision index](docs/architecture/decisions/README.md) for
 | [ADR-022](docs/architecture/decisions/README.md#adr-022) | Reports with autoescaped Jinja2, PDF with WeasyPrint and protected CSV |
 | [ADR-023](docs/architecture/decisions/README.md#adr-023) | DAST only as baseline/passive on authorized lab targets in an isolated network |
 | [ADR-024](docs/architecture/decisions/README.md#adr-024) | Demo mode through the same services, marked data and an intelligence snapshot with provenance |
-| [ADR-025](docs/architecture/decisions/README.md#adr-025) | Git flow on `main`, one branch and pull request per issue, and economical CI |
+| [ADR-025](docs/architecture/decisions/README.md#adr-025) | Git flow on main only for now, one branch and pull request per issue, economical CI and the existing public repository |
 | [ADR-026](docs/architecture/decisions/README.md#adr-026) | Supply chain of ARGUS itself: locked versions, digests, signatures and dogfooding |
 | [ADR-027](docs/architecture/decisions/README.md#adr-027) | GitHub through a read-only fine-grained token; GitHub App as an evolution |
 | [ADR-028](docs/architecture/decisions/README.md#adr-028) | Observability with JSON logs, Prometheus metrics and health checks, without a mandatory external stack |
