@@ -43,7 +43,7 @@ The commands and the expected results that prove it locally.
 
 ## Definition of Done
 
-- [ ] Common Definition of Done of the pinned map issue.
+- [ ] Follow the [Definition of Done in CONTRIBUTING.md](https://github.com/Buraddomoon/ARGUS/blob/main/CONTRIBUTING.md#definition-of-done).
 
 ## Priority
 
