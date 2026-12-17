@@ -1382,6 +1382,8 @@ Nobody needs to read everything before starting. Follow the path for your profil
 
 ## Contributing
 
+An issue is available once everything that blocks it is closed. Each change gets one branch and one pull request, from and to `main`, with real evidence of the tests. The repository is public. Never commit a secret, real data or a corporate report.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow, [AGENTS.md](AGENTS.md) for agent sessions and [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## License and responsible use

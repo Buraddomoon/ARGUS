@@ -43,7 +43,7 @@ Every piece of work is an issue, and together the issues describe the whole plan
 - **The milestone gives the version.** Milestones 1–6 build the first functional release; milestones 7–9 build v1.0.
 - **The kind of delivery matters.** Most issues are delivered by a pull request; acceptance and some verification issues are not (see [Issues that close without a pull request](#issues-that-close-without-a-pull-request)).
 
-The [project map (#1)](https://github.com/Buraddomoon/ARGUS/issues/1) gives one valid order of work and the rules shared by every issue.
+The issue pinned at the top of the [issue list](https://github.com/Buraddomoon/ARGUS/issues) is the map of the project. It gives one valid order of work and the rules shared by every issue.
 
 Before starting, read the issue and the README sections, requirements and architecture decisions it cites — the README section *How the references connect* shows how they relate. The issue and the documents are the source; nothing else is assumed.
 
@@ -64,7 +64,7 @@ Most issues change files and are delivered by one branch and one pull request. T
 
 ## Branches
 
-- `main` is the only long-lived branch. It holds the integrated, reviewed state ([ADR-025](https://github.com/Buraddomoon/ARGUS/issues/39)).
+- `main` is the only long-lived branch. It holds the integrated, reviewed state.
 - Every issue delivered by a pull request gets its own branch, created from an updated `origin/main`:
 
   ```text
@@ -119,7 +119,7 @@ In the same pull request as a user- or contributor-visible change, add a short e
 
 ## Local checks
 
-**Available today.** The repository holds only Markdown. Before asking for review:
+**Available today.** Before asking for review:
 
 - run `git diff --check` to catch whitespace errors;
 - open every changed Markdown file in the GitHub preview of your branch and confirm that tables, links and Mermaid diagrams render.
@@ -221,7 +221,7 @@ The owner performs the integration.
 ## Writing an issue
 
 - Issues are flat (no parent/child hierarchy). The title is one of `[ARCH]`, `[FEAT]`, `[SEC]`, `[QA]`, `[DESIGN]` or `[DOCS]` followed by an imperative sentence.
-- Keep only what is specific to the issue: the observable result, the boundary with neighbor issues, the contract it changes and how it is proven locally (commands and expected results). Use one line of context to point to the delivery, and refer to the [project map (#1)](https://github.com/Buraddomoon/ARGUS/issues/1) for common rules, exclusions and the Definition of Done.
+- Keep only what is specific to the issue: the observable result, the boundary with neighbor issues, the contract it changes and how it is proven locally (commands and expected results). Use one line of context to point to the delivery. Refer to the pinned map issue for common rules and exclusions and to the [Definition of Done](#definition-of-done) for completion criteria.
 - Dependencies are **blocked by** links, and they are mandatory.
 
 The [implementation](.github/ISSUE_TEMPLATE/implementation.md) and [acceptance](.github/ISSUE_TEMPLATE/acceptance.md) templates use the same body. Update both when this section changes. Acceptance issues use `[QA] Accept …` and describe the integrated scenario in the acceptance criteria and test strategy. See [Issues that close without a pull request](#issues-that-close-without-a-pull-request) for the evidence they record.
@@ -268,7 +268,7 @@ The commands and the expected results that prove it locally.
 
 ## Definition of Done
 
-- [ ] Common Definition of Done of the pinned map issue.
+- [ ] Follow the [Definition of Done in CONTRIBUTING.md](https://github.com/Buraddomoon/ARGUS/blob/main/CONTRIBUTING.md#definition-of-done).
 
 ## Priority
 
