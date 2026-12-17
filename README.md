@@ -95,7 +95,7 @@ ARGUS is delivered in two versions, through nine [milestones](https://github.com
 | 8 | Controlled DAST lab | passive ZAP baseline against an isolated lab application |
 | 9 | **v1.0** | PDF, MFA, security review, accessibility, English, backup and restore |
 
-The DAST lab is part of v1.0; each lab target needs its own recorded authorization before any run. The criteria of both versions are in [Quality and testing](#quality-and-testing).
+The DAST lab is part of v1.0; each lab target needs its own recorded authorization before any run. See the [release acceptance criteria](docs/development/testing.md#release-acceptance-criteria) for both versions.
 
 **In scope up to v1.0:** identity, RBAC and audit · organization and units · asset inventory with identity reconciliation · projects and repositories (authorized local and GitHub) · scan engine with isolation · Semgrep CE, OSV-Scanner, Gitleaks, Trivy, Syft, ZAP baseline · Trivy/Greenbone/SARIF/CycloneDX/CSV/JSON import and GMP read access · normalization, fingerprints and correlation · KEV/EPSS/NVD/CVE/OSV/CWE intelligence · explainable versioned risk engine · triage, remediation, verification, comparison · SLA, risk acceptance, false positives · automation and notifications · dashboards, analytics and reports (HTML/JSON/CSV/PDF) · SBOM · CI/CD gate · complete CLI and TUI · demo mode and lab · documentation and tests.
 
@@ -103,7 +103,7 @@ The DAST lab is part of v1.0; each lab target needs its own recorded authorizati
 - One organization per instance; no multi-tenancy and no high availability.
 - DAST is only a passive baseline against the isolated lab app; GMP only reads reports from a Greenbone instance that already exists.
 - The CLI on Windows is best effort, in connected mode.
-- Performance targets are initial and were not measured during planning; they are measured with the protocol in [Quality and testing](#quality-and-testing).
+- Performance targets are initial and were not measured during planning. Measure them with the [performance protocol](docs/development/testing.md#performance-protocol).
 - Enrichment depends on public sources; without them ARGUS works on the last valid copy and shows its date.
 
 **Out of scope for v1.0**
@@ -1343,26 +1343,9 @@ make demo-reset                     # drops and recreates only the demo instance
 
 ## Quality and testing
 
-| Layer | Tools | Content |
-|---|---|---|
-| Unit (`packages/core`) | pytest, hypothesis | normalization, fingerprints, correlation, risk engine (scenario table + properties), SLA, verification |
-| Parser contract | pytest + `fixtures/` | **real** outputs of each scanner/report with the tool version recorded; malformed and huge files |
-| Server integration | pytest + compose Postgres/Redis | API, RBAC matrix (role × route), migrations, jobs, outbox |
-| Sandbox | pytest marked `slow` | real scanners on the lab projects; escape and limit cases |
-| Web | Vitest, Testing Library, MSW | components, forms, tables, filters, empty/error states |
-| CLI | Typer CliRunner + integration | outputs, exit codes, profiles, upload |
-| E2E | Playwright | complete demonstration flow on the web |
-| Security | dedicated tests | abusive uploads, SSRF, path traversal, stored XSS, IDOR, CSV injection, absent secrets |
+The [test strategy and release acceptance guide](docs/development/testing.md) covers the test pyramid, economical CI, evidence for the web and CLI journeys, and the performance protocol. It lists the criteria for the first functional release and v1.0. [CONTRIBUTING.md](CONTRIBUTING.md#definition-of-done) defines how completion is recorded.
 
-Suites that share Postgres/Redis run sequentially, never in parallel.
-
-**Performance protocol** (`RNF-PERF-01`..`03`): every measurement records the machine (CPU, RAM, disk), the versions of ARGUS and its dependencies, the dataset, its distribution and how it was generated, the concurrency and whether caches were cold or warm. A latency measurement is five rounds after one warm-up, each with at least 200 requests; the p95 is computed per round by the nearest-rank method over all its requests, and the median and spread of the five round values are reported. Asynchronous work is measured to completion (from the `202` to the final state, queue time included), never by the `202` alone. Required rates follow from the targets and are not measurements: about 167 risk reassessments per second, from the recalculation target (100k findings reassessed within 10 minutes on the reference machine while the finding list stays within `RNF-PERF-01`), and about 417 imported records per second, from `RNF-PERF-02` (50k records in under 2 minutes). Capacity is measured per data class (rows and bytes per day, index sizes, queue lag during an import, restore time for a stated volume). A target is met when all five round values are within it, and only by a recorded measurement; none was measured during planning. The first functional release records the three targets, cold and warm scans included, and v1.0 repeats them on the release candidate.
-
-**First functional release — criteria:** starts locally · authentication, RBAC and the audit trail · economical CI · assets, projects and local repositories · authorized local analysis with Semgrep, OSV-Scanner and Gitleaks · report import (Trivy, Greenbone, SARIF, CycloneDX, CSV/JSON, CLI bundle) · normalized findings persisted and linked to assets, with cross-source correlation · KEV, EPSS and CVSS integrated · priorities computed and explained, policies edited and overridden with comparison, aggregated risk per asset and project · triage, remediation with owners and states, SLA, exceptions, false positives, history · fix verification and scan comparison · automation and notifications · dashboards with real data · basic reports · connected and local CLI and the TUI · green automated tests · documentation indexed · both [end-to-end flows](#end-to-end-flows) validated on web and CLI.
-
-**v1.0 — criteria:** everything above + Trivy and Syft run by ARGUS · SBOM with diff · GitHub and CI gate · GMP read access proven against a real Greenbone lab instance · ZAP baseline in the lab · PDF · MFA · ASVS review · AA accessibility · English translation · tested backup/restore · README with real screenshots · license and secret verification on the distributed artifacts · reproducible demonstration. A release candidate is approved first, on one frozen commit of `main`; the tag and the release are then published from that same commit, with the artifacts verified on it.
-
-No integration is declared complete without a real test; anything missing is listed as pending.
+Completing an integration requires a real test. Record missing evidence as pending.
 
 ## Documentation
 
