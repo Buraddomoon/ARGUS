@@ -7,3 +7,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 ### Added
 
 - Agent session instructions, a vulnerability disclosure policy, and GitHub pull request and issue templates.
+- Documentation and ADR indexes, an ADR template, and a command to check relative documentation links.
