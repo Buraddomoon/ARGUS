@@ -59,11 +59,11 @@ The journeys and their step IDs are in the [product scope guide](../product/scop
 | `AS-09` | Comparison view for both commits showing new, resolved, persistent and inconclusive results. | Comparison command and output with the same commit pair and classifications. | — |
 | `AS-10` | Import and findings views showing the server-renormalized results in the same project. | Local `argus scan` output and severity-gate exit status, followed by the bundle-upload result and its server import ID. | — |
 
-Pair the masked-secret captures with the persistence canary test result required by [`RNF-SEC-12`](../../README.md#non-functional-requirements).
+Pair the masked-secret captures with the persistence canary test result required by [`RNF-SEC-12`](../product/non-functional-requirements.md).
 
 ## Performance protocol
 
-Use the targets and workloads in the [non-functional requirements](../../README.md#non-functional-requirements) for `RNF-PERF-01` through `RNF-PERF-03`.
+Use the targets and workloads in the [non-functional requirements](../product/non-functional-requirements.md) for `RNF-PERF-01` through `RNF-PERF-03`.
 
 1. Record the machine (CPU, RAM and disk), ARGUS and dependency versions, dataset, data distribution, generation method, concurrency and cache state (cold or warm).
 2. For latency, run one warm-up, then five measured rounds of at least 200 requests each. Sort the `N` request latencies in each round and take the value at rank `ceil(0.95 × N)` (one-based) as that round's p95. Report all five round values, their median and their spread.
