@@ -10,7 +10,7 @@ Start with the [project README](../README.md) for the current specification. The
 | Architecture, module boundaries and flows. Read with the [architecture decision index](architecture/decisions/README.md). | [`architecture/overview.md`](architecture/overview.md) | Planned |
 | Identity, data model and database conventions | [`architecture/data-model.md`](architecture/data-model.md) | Planned |
 | Risk prioritization | [`architecture/risk-engine.md`](architecture/risk-engine.md) | Planned |
-| Trust boundaries and the threat model. For finding and remediation states, see the [current state definitions](../README.md#finding-and-remediation-states). | [`security/threat-model.md`](security/threat-model.md) | Planned |
+| Trust boundaries and the threat model. For finding and remediation states, see the [current state definitions](architecture/overview.md#finding-and-remediation-states). | [`security/threat-model.md`](security/threat-model.md) | Planned |
 | REST API v1 and web/CLI parity | [`api/rest-v1.md`](api/rest-v1.md) | Planned |
 | CLI design, command modes, outputs and exit codes | [`development/cli.md`](development/cli.md) | Planned |
 | Web navigation and visual identity | [`product/web.md`](product/web.md) | Planned |
