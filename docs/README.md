@@ -15,4 +15,4 @@ Start with the [project README](../README.md) for the current specification. The
 | CLI design, command modes, outputs and exit codes | [`development/cli.md`](development/cli.md) | Planned |
 | Web navigation and visual identity | [`product/web.md`](product/web.md) | Planned |
 | Technology choices, scanner integrations, intelligence sources and standards | [`architecture/technology.md`](architecture/technology.md) | Planned |
-| Tests and release acceptance. Operations and recovery targets are in the [current non-functional requirements](../README.md#non-functional-requirements). | [`development/testing.md`](development/testing.md) | Planned |
+| Tests and release acceptance. Operations and recovery targets are in the [current non-functional requirements](product/non-functional-requirements.md). | [`development/testing.md`](development/testing.md) | Planned |
