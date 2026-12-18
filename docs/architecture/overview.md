@@ -1,6 +1,6 @@
 # Architecture overview
 
-ARGUS is a **modular monolith** in Python with **workers** for heavy work, an **isolated runner** that executes scanners, and two clients (web and CLI) over the same OpenAPI contract. See the [architecture decisions](decisions/README.md) for the rationale and [issue #6](https://github.com/Buraddomoon/ARGUS/issues/6) for the documentation scope.
+ARGUS is a **modular monolith** in Python with **workers** for heavy work, an **isolated runner** that executes scanners, and two clients (web and CLI) over the same OpenAPI contract. See the [architecture decisions](decisions/README.md) for the rationale.
 
 1. [Context](#context)
 2. [Containers](#containers)
@@ -126,7 +126,7 @@ Each module has `domain` (or uses `argus_core`), `service` (use cases), `reposit
 
 ### Scheduled routines
 
-Each server module declares its routines in code through `RoutineCatalog`, including the name, default schedule, timeout and retry policy ([#252](https://github.com/Buraddomoon/ARGUS/issues/252)). The `cron` service runs `rq cron`, which reads the automation module's `Schedule` table as its source of scheduled jobs. `AutomationRun` records the run history. [ADR-007](decisions/README.md#adr-007) and [#251](https://github.com/Buraddomoon/ARGUS/issues/251) describe the migration of the initial static KEV entry to `Schedule`.
+Each server module declares its routines in code through `RoutineCatalog`, including the name, default schedule, timeout and retry policy. The `cron` service runs `rq cron`, which reads the automation module's `Schedule` table as its source of scheduled jobs. `AutomationRun` records the run history. [ADR-007](decisions/README.md#adr-007) describes the migration of the initial static KEV entry to `Schedule`.
 
 ### Read projections
 
@@ -134,7 +134,7 @@ Each read projection lives in its owning module's repository. That module's outb
 
 | Read projection | Location and rebuild owner | Accepted lag |
 |---|---|---|
-| Finding list, if batched service reads need a projection at scale ([#129](https://github.com/Buraddomoon/ARGUS/issues/129)) | The `findings` module stores it, refreshes it from outbox events and provides the rebuild command. | Eventual refresh with a documented lag budget. The finding list shows the refresh timestamp and lag. The performance test measures latency at the API response. |
+| Finding list, if batched service reads need a projection at scale | The `findings` module stores it, refreshes it from outbox events and provides the rebuild command. | Eventual refresh with a documented lag budget. The finding list shows the refresh timestamp and lag. The performance test measures latency at the API response. |
 
 ## Contracts
 
@@ -253,7 +253,7 @@ flowchart TB
   end
 ```
 
-The import model defines the persisted `ImportJob` states ([#150](https://github.com/Buraddomoon/ARGUS/issues/150)). Batch processing resumes from committed checkpoints ([#153](https://github.com/Buraddomoon/ARGUS/issues/153)). RQ requeues jobs left in the started registry after a restart, and jobs resume from their last committed stage ([ADR-007](decisions/README.md#adr-007)).
+The import model defines the persisted `ImportJob` states. Batch processing resumes from committed checkpoints. RQ requeues jobs left in the started registry after a restart, and jobs resume from their last committed stage ([ADR-007](decisions/README.md#adr-007)).
 
 ### Finding and remediation states
 
