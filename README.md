@@ -63,7 +63,7 @@ ARGUS separates ideas that are often mixed up: the vulnerability in the public c
 
 **Severity** is technical: how serious a problem is in itself, given by the CVSS of a source or, when there is none (SAST, secrets, most DAST), by the normalized severity. It is the same wherever the problem occurs.
 
-**Priority** (P0 Emergency … P4 Low) is computed by the risk engine for one finding: severity combined with threat (CISA KEV, EPSS, known exploitation) and with the context of the asset (criticality, exposure, environment, impact, compensating controls, fix availability, detection confidence and service context). Two findings with the same severity can therefore have different priorities. The details are in [Risk prioritization](#risk-prioritization).
+**Priority** (P0 Emergency … P4 Low) is computed by the risk engine for one finding: severity combined with threat (CISA KEV, EPSS, known exploitation) and with the context of the asset (criticality, exposure, environment, impact, compensating controls, fix availability, detection confidence and service context). Two findings with the same severity can therefore have different priorities. The details are in [Risk prioritization](docs/architecture/risk-engine.md).
 
 - **Missing information is never zero.** An input is `unknown` (no source has the data), `unavailable` (a source exists but could not be read, or its copy is past the freshness limit) or `not_applicable` (the factor does not apply, such as CVSS for a secret). A missing input never lowers a priority and is listed as a data gap in the explanation.
 - **Computed and effective priority.** An analyst can override a priority with a justification: the override changes the effective priority, the computed assessment stays, and both are shown.
@@ -119,7 +119,7 @@ The [non-functional requirements](docs/product/non-functional-requirements.md) c
 - **Two clients, one contract:** the React web app and the `argus` CLI are generated from the same OpenAPI; the CLI can also scan locally without a server.
 - **Explainable risk:** a pure, versioned engine computes P0–P4 with factors and data gaps; side effects leave through a transactional outbox.
 
-Figures and details: [Architecture](#architecture), [Data model](#data-model) and [Risk prioritization](#risk-prioritization).
+Figures and details: [Architecture](docs/architecture/overview.md), [Data model](docs/architecture/data-model.md) and [Risk prioritization](docs/architecture/risk-engine.md).
 
 ## Architecture
 
@@ -414,7 +414,7 @@ argus
 
 **Local mode:** `argus scan` analyzes the working tree as it is, uncommitted changes included; the result records the commit, `dirty: true` and the number of modified paths, and the server stores that coverage as *working tree*, never as the commit snapshot. `ContainerExecutor` is the default; `NativeExecutor` (tools installed on the machine) is best effort and declared in the coverage.
 
-**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing; the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](#data-model)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
+**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing; the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](docs/architecture/data-model.md)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
 
 CI example (target):
 
