@@ -11,3 +11,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - A testing guide with journey evidence, the performance protocol, and release acceptance criteria.
 - A [product scope guide](docs/product/scope.md) with the release scope, features, interfaces, journeys, roles and glossary.
 - A [functional requirements reference](docs/product/requirements.md) with stable IDs for tracing delivery and verification.
+- A [non-functional requirements reference](docs/product/non-functional-requirements.md) with security controls, targets and evidence for each requirement.
