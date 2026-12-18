@@ -63,7 +63,7 @@ ARGUS separates ideas that are often mixed up: the vulnerability in the public c
 
 **Severity** is technical: how serious a problem is in itself, given by the CVSS of a source or, when there is none (SAST, secrets, most DAST), by the normalized severity. It is the same wherever the problem occurs.
 
-**Priority** (P0 Emergency … P4 Low) is computed by the risk engine for one finding: severity combined with threat (CISA KEV, EPSS, known exploitation) and with the context of the asset (criticality, exposure, environment, impact, compensating controls, fix availability, detection confidence and service context). Two findings with the same severity can therefore have different priorities. The details are in [Risk prioritization](#risk-prioritization).
+**Priority** (P0 Emergency … P4 Low) is computed by the risk engine for one finding: severity combined with threat (CISA KEV, EPSS, known exploitation) and with the context of the asset (criticality, exposure, environment, impact, compensating controls, fix availability, detection confidence and service context). Two findings with the same severity can therefore have different priorities. The details are in [Risk prioritization](docs/architecture/risk-engine.md).
 
 - **Missing information is never zero.** An input is `unknown` (no source has the data), `unavailable` (a source exists but could not be read, or its copy is past the freshness limit) or `not_applicable` (the factor does not apply, such as CVSS for a secret). A missing input never lowers a priority and is listed as a data gap in the explanation.
 - **Computed and effective priority.** An analyst can override a priority with a justification: the override changes the effective priority, the computed assessment stays, and both are shown.
@@ -119,7 +119,7 @@ The [non-functional requirements](docs/product/non-functional-requirements.md) c
 - **Two clients, one contract:** the React web app and the `argus` CLI are generated from the same OpenAPI; the CLI can also scan locally without a server.
 - **Explainable risk:** a pure, versioned engine computes P0–P4 with factors and data gaps; side effects leave through a transactional outbox.
 
-Figures and details: [Architecture](#architecture), [Data model](#data-model) and [Risk prioritization](#risk-prioritization).
+Figures and details: [Architecture](docs/architecture/overview.md), [Data model](docs/architecture/data-model.md) and [Risk prioritization](docs/architecture/risk-engine.md).
 
 ## Architecture
 
@@ -134,116 +134,11 @@ Read the [architecture overview](docs/architecture/overview.md) for the system d
 
 ## Data model
 
-**Conventions:** PostgreSQL 18, typed SQLAlchemy 2.1, Alembic with a constraint naming convention · UUIDv7 primary keys · `created_at`/`updated_at` as `timestamptz` in UTC · enums as `text` + `CHECK` · original scanner/import data in size-limited `JSONB`, full raw output in an artifact with hash and retention · insert-only history tables (`*_history`, `audit_event`) protected by triggers · composite indexes for finding filters, partial indexes for open findings, unique `(asset_id, fingerprint)` over findings not merged into another · an `is_demo` flag on root entities.
-
-| Module | Entities |
-|---|---|
-| Identity | `User`, `Role`, `UserRole`, `Session`, `ApiToken`, `MfaSecret` |
-| Audit | `AuditEvent` |
-| Organization | `Organization` (singleton), `BusinessUnit` |
-| Assets | `Asset`, `AssetIdentifier`, `AssetObservation`, `AssetOwner`, `AssetRelation`, `AssetIdentityReview` |
-| Projects | `Project` (1:1 extension of an application `Asset`), `Repository` (1:1 extension of a repository `Asset`), `ProjectRepository` (link with history), `RepositoryRevision`, `ScanConfiguration`, `RulePack` |
-| Scans | `ScanExecution`, `ScannerExecution`, `RawArtifact`, `ScanLog`, `Coverage` |
-| Import | `DataSource`, `ImportJob`, `ImportRecordError`, `FieldMappingTemplate` |
-| Catalog | `Vulnerability`, `VulnerabilityAlias`, `VulnerabilityRelation`, `VulnerabilityReference`, `VulnerabilityMetric`, `Weakness` (CWE), `EPSSRecord`, `KEVRecord`, `IntelligenceSyncRun`, `IntelligenceChange` |
-| Occurrences | `Observation`, `Finding`, `FindingEvidence`, `FindingHistory`, `FindingComment`, `FindingCorrelation` |
-| Risk | `RiskPolicy`, `RiskAssessment`, `RiskOverride`, `AssetRiskSnapshot`, `ProjectRiskSnapshot`, `OrgSnapshot` |
-| Remediation | `Remediation`, `RemediationFinding`, `RemediationAsset`, `RemediationHistory`, `RemediationEvidence`, `VerificationResult` |
-| SLA | `SLAPolicy`, `SLAClock`, `HolidayCalendar`, `DueDateChange` |
-| Exceptions | `RiskAcceptance`, `FalsePositiveDecision` |
-| SBOM | `Sbom`, `Component`, `SbomComponent` |
-| DAST | `DastTarget`, `DastAuthorization` |
-| Automation | `Schedule`, `AutomationRun`, `OutboxEvent` |
-| Notifications | `NotificationRule`, `Notification`, `DeliveryAttempt` |
-| Integrations | `Integration`, `EncryptedCredential`, `WebhookEndpoint` |
-| Reports | `Report` |
-
-```mermaid
-erDiagram
-  ASSET ||--o{ ASSET_IDENTIFIER : has
-  ASSET ||--o{ ASSET_RELATION : relates
-  ASSET ||--o| PROJECT : "is (application)"
-  ASSET ||--o| REPOSITORY : "is (repository)"
-  PROJECT }o--o{ REPOSITORY : "links (with history)"
-  REPOSITORY ||--o{ REPOSITORY_REVISION : has
-  SCAN_EXECUTION ||--o{ SCANNER_EXECUTION : runs
-  SCANNER_EXECUTION |o--o{ OBSERVATION : "produces (exclusive)"
-  IMPORT_JOB |o--o{ OBSERVATION : "produces (exclusive)"
-  OBSERVATION }o--o| ASSET_IDENTITY_REVIEW : "waits for identity"
-  OBSERVATION }o--o| FINDING : "aggregated into"
-  FINDING }o--|| ASSET : "occurs on"
-  FINDING }o--o| VULNERABILITY : "instance of"
-  FINDING |o--o| FINDING : "merged into"
-  VULNERABILITY }o--o{ VULNERABILITY : "related CVEs (not aliases)"
-  VULNERABILITY ||--o{ VULNERABILITY_METRIC : "CVSS per source"
-  VULNERABILITY ||--o| KEV_RECORD : "listed in"
-  VULNERABILITY ||--o{ EPSS_RECORD : "daily score"
-  FINDING ||--o{ RISK_ASSESSMENT : "assessed by"
-  RISK_POLICY ||--o{ RISK_ASSESSMENT : versions
-  FINDING }o--o{ REMEDIATION : "fixed by"
-  FINDING ||--o{ VERIFICATION_RESULT : verifies
-  FINDING ||--o{ RISK_ACCEPTANCE : "requests, at most one active"
-  FINDING ||--o{ FINDING_HISTORY : history
-```
-
-**Integrity rules**
-- `Finding.asset_id` is mandatory; `vulnerability_id` is optional (SAST, secrets and DAST may have no CVE). An observation whose asset is ambiguous keeps `finding_id` empty and waits in `AssetIdentityReview`; it becomes part of a finding only after the decision.
-- A source result that cites several CVEs (a Greenbone NVT, a SARIF rule) is **one** finding: `vulnerability_id` points to the source's own catalog entry (for example the NVT OID) and the cited CVEs are linked to it through `VulnerabilityRelation`. A relation is not an alias: aliases are names of the same vulnerability (CVE, GHSA, OSV ID), related CVEs are distinct vulnerabilities cited by one result. KEV, EPSS and CVSS inputs come from the worst related CVE, named in the explanation; counts by CVE use these links and never multiply findings.
-- `Observation` has exactly one origin: `scanner_execution_id` or `import_job_id` (a `CHECK` requires one and only one). There are no manual observations: a manual validation is a `VerificationResult`, not an observation. It stores `fingerprint`, the size-limited original and the normalized fields.
-- **Identity:** identifiers are **strong** (image digest, repository URL, PURL, external scanner ID inside its source namespace, MAC) or **weak** (IP, hostname, FQDN). Only an active strong identifier is unique per type, value and source namespace; weak identifiers can be shared by several assets at the same time and never force a merge — conflicts go to the review queue. Merge and split are reversible and keep origin, decisions and counts. When a merge makes two findings share `(asset_id, fingerprint)`, the finding of the absorbed asset is marked `merged_into` the surviving one: it keeps its observations, decisions and history, leaves the open counts and the unique index, and new observations go to the surviving finding. Undoing the merge clears `merged_into` and moves back the observations received in between whose identifiers resolve to the restored asset.
-- A repository can be linked to several projects (`ProjectRepository`, with link history). A scan runs in the context of one project and uses that project's configuration; its findings belong to the repository asset, so organization totals count each finding once whatever the number of projects, and project totals are views over the linked repositories.
-- **Time:** every observation stores `observed_at` (when the source saw it), `received_at`, `processed_at` and the parser or mapping version. `first_seen` is the earliest `observed_at` known and moves back when a late, older report arrives, while `created_at` keeps when ARGUS registered the finding; `last_seen` never moves backwards. Reprocessing an identical file records an audit receipt, not a new measurement. A late file goes to history, recalculates the daily snapshots of the days it touches and the durations derived from them, and never overrides a newer state or decision.
-- `RiskAssessment` stores a snapshot of its inputs, `policy_version`, priority, CVSS-only priority, factors, explanation and gaps; it is never overwritten.
-- `RiskAcceptance` keeps one row per request (history) and at most one active row per finding (partial unique index); `expires_at` is mandatory and capped by policy. A finding has at most **one active decision of either kind**: requesting a risk acceptance while a false-positive decision is active, or the reverse, is refused until the active one ends. `FalsePositiveDecision` records its scope (finding, fingerprint or rule + path, inside one project or repository) and the rule version it judged.
-- `SLAClock` records the applied policy; due dates only change through `DueDateChange` with a justification.
-- A generated `Report` stores its file and its frozen data (filters, reference instant, policy versions and totals). While the file is retained, downloading it is the reproduction; after it expires, the frozen data and totals remain and a new generation is a new report with its own instant, never a copy of the old one.
-- **Minimization comes first:** secret values are replaced by an HMAC (computed on the server with the instance pepper) and a masked preview before anything is stored — raw artifacts, logs, CLI bundles and imported reports included. A secret that arrives already masked in a CLI bundle has no instance HMAC; its identity is limited and a match with a server-scanned secret is only proposed for review (ADR-019). For every other class the retention policy defines what is kept, for how long and what remains:
-
-| Class | Kept while retained | Kept after expiry |
-|---|---|---|
-| Raw artifact (scanner output, uploaded report) | the minimized file, hash, size, format version | hash, size, format version, source and the normalized fields extracted |
-| Observation original (`raw` JSONB) | size-limited original | normalized fields, fingerprint, source and execution reference |
-| Code snippet evidence | numbered snippet without secrets | file, line range and hash |
-| Logs | full | a summary on the execution |
-| Findings, decisions, assessments, verification results, history, audit | permanent | permanent |
-
-After expiry a finding, comparison or decision still explains itself: the permanent record names the evidence that existed, its hash and the expiry date. The same policy applies to the CLI, imports, reports and the demo.
+The [conceptual data model](docs/architecture/data-model.md) defines the PostgreSQL conventions, entities by module, and core relationships. It also covers integrity, asset identity and review, observation timestamps, and data minimization.
 
 ## Risk prioritization
 
-The risk engine is a pure function, `evaluate(inputs, policy)`, in `argus_core`. It works in five steps:
-
-1. **Technical severity** — CVSS from a source (NVD, CNA, ADP, advisory) or, when there is none (SAST, secrets, DAST), the normalized severity, flagged as “no CVSS”.
-2. **Threat** — CISA KEV listing, EPSS bands and known exploitation.
-3. **Context** — asset criticality, exposure, environment, impact, compensating controls, fix availability, detection confidence and service context.
-4. **Precedence rules** — floors and ceilings (for example, KEV never lowers a priority, and missing EPSS never lowers a priority).
-5. **Mapping** to P0 (Emergency) … P4 (Low).
-
-Every input has **four states**: a known value (zero is a known value), `unknown` (no source has the data), `unavailable` (a source exists but could not be read, or its copy is past the freshness limit) and `not_applicable` (the factor does not apply, e.g. CVSS for a secret). **Absence never turns into low risk:** a factor without a known value contributes nothing that lowers the priority and is listed as a data gap. Rules of the default policy:
-
-- **Missing EPSS never lowers:** the priority computed with EPSS `unknown` or `unavailable` is never lower than the priority of the same inputs with the EPSS factor removed; a known EPSS lowers a priority only through an explicit policy rule. The engine uses the most recent EPSS record and shows its date. This compares two calculations of the same moment; it does not promise that a finding's priority never goes down over time — a new assessment can be lower when a known input changes (a fix becomes available, exposure drops).
-- **Availability versus freshness:** a source that is down while its last copy is within the freshness limit still gives a known value from that copy, with its date; the input becomes `unavailable` only when no valid copy within the limit exists.
-- **Several related CVEs:** for a finding whose source cites several CVEs, KEV, EPSS and CVSS come from the worst related CVE (listed in KEV first, then highest EPSS, then highest CVSS), and the explanation names it.
-- **CVSS-only priority** is `not_applicable` when no source gives a CVSS (SAST, secrets, most DAST); it is never derived from the normalized severity.
-- **Floors and ceilings:** when a floor (e.g. KEV) and a ceiling (e.g. not exposed) conflict, the floor wins and the explanation records the conflict. Scores use fixed-point arithmetic with half-up rounding to one decimal before mapping; each band includes its lower bound.
-- **Overrides** change the effective priority, never the computed assessment; both are shown.
-
-| Factor | Source |
-|---|---|
-| Technical severity | CVSS by the metric policy, or the normalized severity when no CVSS exists |
-| KEV listing | CISA KEV catalog |
-| EPSS | FIRST EPSS daily file and point lookups |
-| Known exploitation | KEV and intelligence notes |
-| Asset criticality | asset field, set by the asset owner or an analyst with justification |
-| Exposure | asset field (external, internal, isolated) |
-| Environment | asset field (production, staging, development, lab) |
-| Impact | asset field (business impact, set by the asset owner) |
-| Compensating controls | finding context set by an analyst with justification |
-| Fix availability | fixed version from the source |
-| Detection confidence | normalizer and correlation |
-| Service context | the service relation of the asset (port, protocol, exposed service) |
-
-Each assessment stores the priority, the CVSS-only priority, every factor with its contribution and a sentence, the data gaps, the policy version and the reference data used (KEV catalog version, EPSS date, CVSS source and date); it is never overwritten, and the current assessment of a finding is reachable directly, without scanning its history, through the risk module's own `current_assessment` record (never a column written into another module's table); an assessment computed from older inputs never replaces a newer current one. Policies are YAML/JSON documents versioned in the database, validated by schema and simulated before activation. Overrides need a justification and are audited. Weights are judgment, not science — the interface says so.
+The [risk engine](docs/architecture/risk-engine.md) combines technical severity, threat intelligence, and asset context to compute a P0–P4 priority. The guide describes the factors, how the engine handles missing data and conflicting rules, and how it records explainable assessments under versioned policies.
 
 ## Security model
 
@@ -519,7 +414,7 @@ argus
 
 **Local mode:** `argus scan` analyzes the working tree as it is, uncommitted changes included; the result records the commit, `dirty: true` and the number of modified paths, and the server stores that coverage as *working tree*, never as the commit snapshot. `ContainerExecutor` is the default; `NativeExecutor` (tools installed on the machine) is best effort and declared in the coverage.
 
-**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing; the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](#data-model)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
+**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing; the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](docs/architecture/data-model.md)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
 
 CI example (target):
 
