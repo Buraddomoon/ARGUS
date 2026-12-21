@@ -383,7 +383,7 @@ Severity is never conveyed by color alone: a label or icon is always present.
 
 | Need | For |
 |---|---|
-| Docker Engine with Compose v2 (rootless recommended) | Running the stack and the scanner sandbox |
+| Docker Engine with [Compose 5](docs/architecture/technology.md#infrastructure) (rootless recommended) | Running the stack and the scanner sandbox |
 | 16 GB RAM | Full stack with scanners; the light demo runs without heavy scanners |
 | Python 3.14 and `uv` | Server and CLI development, building the CLI |
 | Node.js 26 LTS and `pnpm` 12 | Web development |
