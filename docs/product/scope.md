@@ -96,7 +96,7 @@ Principles that apply everywhere:
 | Interface | Needs a server | What it is for |
 |---|---|---|
 | **Web** | yes | React single-page application for daily operation, dashboards, configuration and reports. |
-| **CLI — connected mode** | yes | Client of the same API with parity on operational flows (see the [parity table](../../README.md#web-and-cli-parity)): assets, findings, triage, remediation, reports, administration of users and tokens. |
+| **CLI — connected mode** | yes | Client of the same API with parity on operational flows (see the [parity table](../api/rest-v1.md#web-and-cli-parity)): assets, findings, triage, remediation, reports, administration of users and tokens. |
 | **CLI — local mode** (`argus scan`) | no | Runs the same scanner adapters on a developer machine or in CI, prints `table`/`json`, writes a `sarif` document (`cyclonedx` once Syft arrives), applies a **severity or KEV gate evaluated locally** (`--fail-on`) and can upload the results bundle to a server. The result is provisional; the official findings are the server's. |
 | **CLI — CI gate** (`argus ci`) | yes | Scans like `argus scan`, uploads with a service token and applies the **server risk policy** (P0–P4, new findings only). Without a reachable server it fails with exit code 5 and never passes silently. |
 | **CLI — terminal dashboard** (`argus tui`) | yes | Interactive Textual dashboard to browse the overview and triage findings with the keyboard. |
