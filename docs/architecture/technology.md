@@ -94,7 +94,7 @@ The tables record upstream licensing for the named releases. The final inventory
 
 | Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Semgrep CE | 1.189.0 |  | not distributed yet | [LGPL-2.1](https://semgrep.dev/blog/2024/important-updates-to-semgrep-oss/) (engine) | 2026-12-21 | [Upstream](https://github.com/semgrep/semgrep/releases/tag/v1.189.0) | SAST with ARGUS rules. The [Semgrep Rules License v1.0](https://semgrep.dev/legal/rules-license/) governs the Registry rules, which are for internal use only and are never redistributed. |
+| Semgrep CE | 1.189.0 |  | not distributed yet | [LGPL-2.1](https://github.com/semgrep/semgrep/blob/v1.189.0/LICENSE) (engine) | 2026-12-21 | [Upstream](https://github.com/semgrep/semgrep/releases/tag/v1.189.0) | SAST with ARGUS rules. The [Semgrep Rules License v1.0](https://semgrep.dev/legal/rules-license/) governs the Registry rules, which are for internal use only and are never redistributed. |
 | Opengrep (alternative) | 2.2.0 |  | not distributed yet | LGPL-2.1 | 2026-12-21 | [Upstream](https://github.com/opengrep/opengrep/releases/tag/v2.2.0) | Compatible fork using the same adapter. |
 | OSV-Scanner | 2.7.1 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/google/osv-scanner/releases/tag/v2.7.1) | `scan source`, `--format json` and an offline database. |
 | Gitleaks | 8.30.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) | `dir`, `git`, `--redact` and `--report-format json/sarif`. |
