@@ -13,7 +13,7 @@ The name describes its two halves:
 | **Unified Scanner** | Run real scanners over authorized code, images and lab applications, each one isolated: static analysis (SAST), dependencies (SCA), secrets, containers and configuration, SBOM and a passive DAST baseline. |
 | **Automated Risk Grading** | Take in its own results and the reports of other tools, normalize and correlate them, enrich them with public threat intelligence, prioritize them with an explainable deterministic engine and follow remediation, SLA, exceptions and fix verification. |
 
-The tools and sources behind each part are listed in [Features](#features) and the [technology stack](../../README.md#technology-stack).
+The tools and sources behind each part are listed in [Features](#features) and the [technology stack](../architecture/technology.md).
 
 **ARGUS is not just another scanner.** It turns technical detections into traceable decisions:
 
