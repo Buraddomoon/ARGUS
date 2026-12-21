@@ -1,91 +1,130 @@
 # Technology stack
 
-Planning baseline from the README at commit `e777804`. Exact targets for unresolved series and unpinned entries are `to verify`.
+The choices below come from the [approved README at `e777804`](https://github.com/Buraddomoon/ARGUS/blob/e777804/README.md#technology-stack).
+The verification pass on 21 December 2026 checked which stable releases were available by 16 December 2026 UTC.
+The target column records the approved exact release or the latest stable release available within the approved series on that date.
+For tools without an approved series, it records the stable release available on that date as a planning reference.
+Delivery issues verify the exact version again and pin packages in lockfiles and images by digest.
 
-Versions were checked on 16 Dec 2026 on the official release pages; implementation pins them in lockfiles and by digest. Everything is free and compatible with AGPL-3.0. “current” means the latest stable release at implementation time; before use it is replaced by the exact version, date and source verified, and from then on the tables distinguish the **target** version, the **tested** version and the version shipped in the **distributed** artifact.
+Fill the tested column when a delivery records test evidence for its pin. Fill the distributed column from the actual artifact inventory in [#341](https://github.com/Buraddomoon/ARGUS/issues/341).
+[RNF-LIC-01](../product/non-functional-requirements.md#non-functional-requirements) requires AGPL-3.0-compatible dependencies and prohibits redistribution of Semgrep Registry rules.
+The tables record upstream licensing for the named releases. The final inventory records what ARGUS actually redistributes, its origin and the license review evidence.
 
-**Backend and workers**
+## Backend and workers
 
-| Technology | Version | License | Why |
-|---|---|---|---|
-| Python | 3.14 (3.15 runs in a scheduled job) | PSF | Mature ecosystem on 3.14 |
-| FastAPI | 0.168.x | MIT | Native OpenAPI, Pydantic, async |
-| Pydantic / pydantic-settings | 2.14.x | MIT | Strict validation and environment settings |
-| SQLAlchemy | 2.1.x | MIT | Typed ORM, parameterized queries |
-| Alembic | 1.20.x | MIT | Versioned migrations |
-| psycopg | 3.x | LGPL-3.0 | Modern PostgreSQL driver |
-| PostgreSQL | 18.x (re-evaluate 19 before v1.0) | PostgreSQL | JSONB, partial indexes, maturity |
-| Redis | 8.12.x (Valkey 9.2 compatible) | AGPLv3/RSAL/SSPL (Valkey: BSD-3) | Queues, sessions, cache |
-| RQ | 3.1 (native `rq cron`, concurrency `RateLimit`) | BSD-2 | Simple queues, timeouts, retries, scheduling |
-| structlog / prometheus-client | current | MIT / Apache-2.0 | JSON logs and metrics |
-| argon2-cffi / cryptography | current | MIT / Apache-2.0 | Argon2id and AES-GCM |
-| defusedxml | current | PSF | Safe XML (Greenbone) |
-| httpx | current | BSD-3 | HTTP with timeouts |
-| Jinja2 + WeasyPrint | WeasyPrint 70.0 | BSD-3 | HTML and PDF reports |
-| python-gvm | 27.11.x | GPL-3.0 (AGPL compatible) | Greenbone GMP read access |
-| uv / ruff / mypy | uv 0.13 · ruff 0.17 · mypy 2.4 | MIT / Apache-2.0 | Workspace, lint/format, types |
-| pytest / hypothesis / respx | current | MIT / MPL-2.0 / BSD | Tests, property-based tests, HTTP mocking |
+| Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Python | 3.14.11 |  | not distributed yet | [PSF](https://docs.python.org/3.14/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-31411/) | Mature ecosystem on Python 3.14. |
+| Python (scheduled CI) | 3.15.3 |  | not distributed yet | [PSF](https://docs.python.org/3.15/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-3153/) | Exercise Python 3.15 in a scheduled job. |
+| FastAPI | 0.168.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/fastapi/0.168.1/) | Native OpenAPI, Pydantic and async. |
+| Pydantic | 2.14.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic/2.14.4/) | Strict validation. |
+| pydantic-settings | 2.14.2 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic-settings/2.14.2/) | Environment settings. |
+| SQLAlchemy | 2.1.10 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/sqlalchemy/2.1.10/) | Typed ORM and parameterized queries. |
+| Alembic | 1.20.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/alembic/1.20.1/) | Versioned migrations. |
+| psycopg | 3.3.10 |  | not distributed yet | LGPL-3.0-only | 2026-12-21 | [Upstream](https://pypi.org/project/psycopg/3.3.10/) | Modern PostgreSQL driver. |
+| PostgreSQL | 18.7 |  | not distributed yet | [PostgreSQL](https://www.postgresql.org/about/licence/) | 2026-12-21 | [Upstream](https://www.postgresql.org/docs/release/18.7/) | JSONB, partial indexes and maturity. Re-evaluate PostgreSQL 19 before v1.0. |
+| Redis | 8.12.2 |  | not distributed yet | [AGPL-3.0, RSALv2 or SSPLv1](https://github.com/redis/redis/blob/8.12.2/LICENSE.txt) | 2026-12-21 | [Upstream](https://github.com/redis/redis/releases/tag/8.12.2) | Queues, sessions and cache. |
+| Valkey (alternative) | 9.2.2 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://github.com/valkey-io/valkey/releases/tag/9.2.2) | Compatible alternative for queues, sessions and cache. |
+| RQ | 3.1.0 |  | not distributed yet | BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/rq/3.1.0/) | Queues, timeouts, retries, scheduling with native `rq cron` and concurrency control with `RateLimit`. |
+| structlog | 26.1.0 |  | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/structlog/26.1.0/) | JSON logs. |
+| prometheus-client | 0.27.0 |  | not distributed yet | Apache-2.0 AND BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/prometheus-client/0.27.0/) | Metrics. |
+| argon2-cffi | 25.1.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/argon2-cffi/25.1.0/) | Argon2id. |
+| cryptography | 51.0.1 |  | not distributed yet | Apache-2.0 OR BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/cryptography/51.0.1/) | AES-GCM. |
+| defusedxml | 0.7.1 |  | not distributed yet | PSF | 2026-12-21 | [Upstream](https://pypi.org/project/defusedxml/0.7.1/) | Safe XML parsing for Greenbone. |
+| httpx | 0.29.0 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/httpx/0.29.0/) | HTTP with timeouts. |
+| Jinja2 | 3.1.6 |  | not distributed yet | [BSD-3-Clause](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) | 2026-12-21 | [Upstream](https://pypi.org/project/jinja2/3.1.6/) | HTML reports. |
+| WeasyPrint | 70.0 |  | not distributed yet | [BSD-3-Clause](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) | 2026-12-21 | [Upstream](https://pypi.org/project/weasyprint/70.0/) | PDF reports. |
+| python-gvm | 27.11.0 |  | not distributed yet | GPL-3.0-or-later | 2026-12-21 | [Upstream](https://pypi.org/project/python-gvm/27.11.0/) | Greenbone GMP read access. |
+| uv | 0.13.17 |  | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/uv/0.13.17/) | Workspace. |
+| ruff | 0.17.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/ruff/0.17.7/) | Linting and formatting. |
+| mypy | 2.4.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/mypy/2.4.1/) | Type checking. |
+| pytest | 9.2.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pytest/9.2.0/) | Tests. |
+| Hypothesis | 6.177.0 |  | not distributed yet | MPL-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/hypothesis/6.177.0/) | Property-based tests. |
+| RESPX | 0.23.1 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/respx/0.23.1/) | HTTP mocking. |
 
-**CLI**
+## CLI
 
-| Technology | Version | License | Why |
-|---|---|---|---|
-| Typer | 0.29.x | MIT | Typed commands, completions |
-| Rich | 15.x | MIT | Tables and progress |
-| Textual | 8.2.x | MIT | Terminal dashboard (`argus tui`) |
-| keyring | current | MIT | Token in the system keyring |
-| datamodel-code-generator | current | MIT | Client models from the OpenAPI |
+| Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Typer | 0.29.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/typer/0.29.4/) | Typed commands and completions. |
+| Rich | 15.0.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/rich/15.0.0/) | Tables and progress. |
+| Textual | 8.2.8 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/textual/8.2.8/) | Terminal dashboard (`argus tui`). |
+| keyring | 25.7.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/keyring/25.7.0/) | Token storage in the system keyring. |
+| datamodel-code-generator | 0.112.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/datamodel-code-generator/0.112.0/) | Client models from OpenAPI. |
 
-**Frontend**
+## Frontend
 
-| Technology | Version | License | Why |
-|---|---|---|---|
-| Node.js | 26 LTS | MIT | Build |
-| pnpm | 12.x | MIT | JS workspace |
-| TypeScript | 7.0 (strict) | Apache-2.0 | Types |
-| React | 19.3 | MIT | UI |
-| Vite | 8.4 | MIT | Build and dev server |
-| Tailwind CSS | 4.3 | MIT | Styling with design tokens |
-| shadcn/ui (Radix) | CLI 4.x | MIT | Accessible components, own code |
-| TanStack Query / Router / Table | v5 / current / v8 | MIT | Data, typed routes with search params, tables |
-| Recharts | 3.11 | MIT | Charts |
-| react-hook-form + zod | current | MIT | Forms |
-| react-i18next | current | MIT | Brazilian Portuguese + English |
-| openapi-typescript | current | MIT | Typed client |
-| Vitest / Testing Library / MSW / Playwright | 5.1 / current / current / 1.66 | MIT / Apache-2.0 | Unit, component and e2e tests |
-| ESLint + Prettier | current | MIT | Quality |
+| Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Node.js | 26.15.0 LTS |  | not distributed yet | [MIT](https://github.com/nodejs/node/blob/v26.15.0/LICENSE) (core) | 2026-12-21 | [Upstream](https://nodejs.org/en/blog/release/v26.15.0) | Build. |
+| pnpm | 12.30.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/pnpm/12.30.0) | JavaScript workspace. |
+| TypeScript | 7.0.2 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/typescript/7.0.2) | Types in strict mode. |
+| React | 19.3.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react/19.3.1) | User interface. |
+| Vite | 8.4.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/vite/8.4.4) | Build and development server. |
+| Tailwind CSS | 4.3.5 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/tailwindcss/4.3.5) | Styling with design tokens. |
+| shadcn/ui CLI | 4.24.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/shadcn/4.24.1) | Accessible components maintained in the project. |
+| Radix UI | 1.9.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/radix-ui/1.9.0) | Accessible primitives for shadcn/ui. |
+| TanStack Query | 5.108.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@tanstack/react-query/5.108.7) | Data fetching and caching. |
+| TanStack Router | 1.171.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@tanstack/react-router/1.171.0) | Typed routes with search parameters. |
+| TanStack Table | 8.21.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@tanstack/react-table/8.21.3) | Tables. |
+| Recharts | 3.11.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/recharts/3.11.3) | Charts. |
+| React Hook Form | 7.93.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react-hook-form/7.93.0) | Forms. |
+| Zod | 4.6.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/zod/4.6.7) | Form validation. |
+| react-i18next | 18.0.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react-i18next/18.0.3) | Brazilian Portuguese and English. |
+| openapi-typescript | 7.13.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/openapi-typescript/7.13.0) | Typed client. |
+| Vitest | 5.1.2 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/vitest/5.1.2) | Unit tests. |
+| Testing Library (React) | 16.3.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@testing-library/react/16.3.3) | Component tests. |
+| MSW | 3.0.11 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/msw/3.0.11) | Network mocking in tests. |
+| Playwright | 1.66.0 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/playwright/1.66.0) | End-to-end tests. |
+| ESLint | 10.17.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/eslint/10.17.0) | Linting. |
+| Prettier | 3.10.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/prettier/3.10.3) | Formatting. |
 
-**Infrastructure**
+## Infrastructure
 
-| Technology | Version | License | Why |
-|---|---|---|---|
-| Docker Engine + Compose v2 | current (rootless Podman best effort) | Apache-2.0 | Local environment and sandbox |
-| Caddy | 2.11 | Apache-2.0 | Static SPA, proxy, headers, local TLS |
-| GitHub Actions | actions pinned by SHA | — | Economical CI |
-| cosign | 3.1 | Apache-2.0 | Verify signed images and binaries |
+| Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Docker Engine | 29.10.2 |  | not distributed yet | [Apache-2.0](https://github.com/moby/moby/blob/docker-v29.10.2/LICENSE) | 2026-12-21 | [Upstream](https://docs.docker.com/engine/release-notes/29/#29102) | Local environment and sandbox. |
+| Docker Compose v2 | 2.40.3 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/docker/compose/releases/tag/v2.40.3) | Local environment and sandbox. |
+| Podman (rootless alternative) | 6.2.1 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/podman-container-tools/podman/releases/tag/v6.2.1) | Best-effort support for the local environment and sandbox. |
+| Caddy | 2.11.9 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/caddyserver/caddy/releases/tag/v2.11.9) | Static SPA, proxy, headers and local TLS. |
+| GitHub Actions | Managed service, action SHAs `to verify` |  | not distributed yet | — | 2026-12-21 | [GitHub Actions documentation](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions) | Economical CI. Pin each action by full commit SHA when its workflow is delivered. |
+| cosign | 3.1.6 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/sigstore/cosign/releases/tag/v3.1.6) | Verify signed images and binaries. |
 
-**Scanners**
+## Scanners
 
-| Tool | Version | License | Notes |
-|---|---|---|---|
-| Semgrep CE | 1.189.0 | Engine LGPL-2.1 | Registry rules are under the *Semgrep Rules License v1.0*: internal use only, **never redistributed** |
-| Opengrep (alternative) | 2.2.0 | LGPL-2.1 | Compatible fork; same adapter |
-| OSV-Scanner | 2.7.1 | Apache-2.0 | `scan source`, `--format json`, offline database |
-| Gitleaks | 8.30.1 | MIT | `dir`, `git`, `--redact`, `--report-format json/sarif` |
-| Trivy | 0.77.0 | Apache-2.0 | **Supply-chain incident in March 2026**: v0.69.4–0.69.6 and `trivy-action` tags were compromised (CVE-2026-33634). Only verified versions, by digest, never `trivy-action` by tag |
-| Syft | 1.57.2 | Apache-2.0 | Emits CycloneDX up to 1.7; ARGUS generates **1.6** for interoperability and imports 1.4–1.7 |
-| OWASP ZAP | 2.17.1, `ghcr.io/zaproxy/zaproxy:stable` by digest | Apache-2.0 | Baseline through the Automation Framework |
-| Greenbone Community | optional lab only | AGPL/GPL | Never a requirement of ARGUS |
+| Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Semgrep CE | 1.189.0 |  | not distributed yet | [LGPL-2.1](https://semgrep.dev/blog/2024/important-updates-to-semgrep-oss/) (engine) | 2026-12-21 | [Upstream](https://github.com/semgrep/semgrep/releases/tag/v1.189.0) | SAST with ARGUS rules. The [Semgrep Rules License v1.0](https://semgrep.dev/legal/rules-license/) governs the Registry rules, which are for internal use only and are never redistributed. |
+| Opengrep (alternative) | 2.2.0 |  | not distributed yet | LGPL-2.1 | 2026-12-21 | [Upstream](https://github.com/opengrep/opengrep/releases/tag/v2.2.0) | Compatible fork using the same adapter. |
+| OSV-Scanner | 2.7.1 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/google/osv-scanner/releases/tag/v2.7.1) | `scan source`, `--format json` and an offline database. |
+| Gitleaks | 8.30.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) | `dir`, `git`, `--redact` and `--report-format json/sarif`. |
+| Trivy | 0.77.0 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/aquasecurity/trivy/releases/tag/v0.77.0) | The [March 2026 supply-chain incident](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) (CVE-2026-33634) compromised release 0.69.4, Docker Hub images 0.69.5 and 0.69.6, and `trivy-action` tags. Use verified versions by digest and never use `trivy-action` by tag. |
+| Syft | 1.57.2 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/anchore/syft/releases/tag/v1.57.2) | Emits CycloneDX up to 1.7. ARGUS generates 1.6 for interoperability and imports 1.4, 1.5, 1.6 and 1.7. |
+| OWASP ZAP | 2.17.1 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/zaproxy/zaproxy/releases/tag/v2.17.1) | Baseline through the Automation Framework. Pin the `ghcr.io/zaproxy/zaproxy:stable` image by digest. |
+| Greenbone Community | OpenVAS Scanner 23.54.0 and gvmd 26.46.0 |  | not distributed yet | [GPL-2.0 with component-specific terms](https://github.com/greenbone/openvas-scanner/blob/v23.54.0/README.md#license) (OpenVAS Scanner), [AGPL-3.0-or-later](https://github.com/greenbone/gvmd/blob/v26.46.0/README.md#license) (gvmd) | 2026-12-21 | [OpenVAS Scanner](https://github.com/greenbone/openvas-scanner/releases/tag/v23.54.0), [gvmd](https://github.com/greenbone/gvmd/releases/tag/v26.46.0) | Optional external lab. The lab delivery records the versions it runs. |
 
-**Intelligence sources**
+## Intelligence sources
 
-| Source | Access | Notes |
-|---|---|---|
-| CISA KEV | `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json` + schema in `cisagov/kev-data` | Daily; `dueDate` is a reference for US federal agencies, not an obligation |
-| FIRST EPSS | daily CSV `epss_scores-current.csv.gz` + API `https://api.first.org/data/v1/epss` | Model v4; the API only for point lookups |
-| NVD | API 2.0 `services.nvd.nist.gov/rest/json/cves/2.0` | 5 requests per 30 s without a key, 50 with a key in the `apiKey` header; `lastMod*` windows |
-| CVE Program | CVE Services / `CVEProject/cvelistV5` (includes CISA ADP Vulnrichment) | Fallback when NVD has not analyzed a CVE |
-| OSV | `https://api.osv.dev/v1/` (`query`, `querybatch`, `vulns/{id}`) + per-ecosystem dumps | Packages and aliases |
-| CWE | Official MITRE XML | Names and categories |
+The versions below identify the upstream contract or the dated source snapshot. Live feeds continue to update, and the provider records the source version for each retrieval under [ADR-015](decisions/README.md#adr-015).
 
-**Standards:** SARIF 2.1.0 · CycloneDX 1.4–1.7 · CVSS 3.1 and 4.0 · PURL · CPE 2.3 · CWE · OWASP Top 10 (current edition) · OWASP ASVS 5.0 (hardening checklist before v1.0).
+| Source | Version or snapshot | Verified (UTC) | Source and access | Notes |
+| --- | --- | --- | --- | --- |
+| CISA KEV | Catalog `2026.12.16` | 2026-12-21 | [Official JSON feed](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json), [dated mirror](https://github.com/cisagov/kev-data/blob/05bddeb99d70ac02aedb8dfc2066de14c9f89d50/known_exploited_vulnerabilities.json), [JSON schema](https://github.com/cisagov/kev-data/blob/05bddeb99d70ac02aedb8dfc2066de14c9f89d50/known_exploited_vulnerabilities_schema.json) | Check daily. `dueDate` is a reference for US federal agencies and imposes no obligation on ARGUS users. |
+| FIRST EPSS | Approved model v4 (`v2025.03.14`), API v1 | 2026-12-21 | [FIRST data and model history](https://www.first.org/epss/data), [daily CSV](https://epss.empiricalsecurity.com/epss_scores-current.csv.gz), [API documentation](https://api.first.org/epss/), [16 Dec 2026 CSV](https://epss.empiricalsecurity.com/epss_scores-2026-12-16.csv.gz) | Import the daily CSV and use `https://api.first.org/data/v1/epss` only for point lookups. The dated CSV reports upstream model v5 (`v2026.06.15`). The approved v4 reference is retained for owner review. |
+| NVD | API 2.0 | 2026-12-21 | [NVD vulnerability API](https://nvd.nist.gov/developers/vulnerabilities) and [rate limits](https://nvd.nist.gov/developers/start-here) | `https://services.nvd.nist.gov/rest/json/cves/2.0`. Use `lastMod*` windows. Allow 5 requests per 30 s without a key and 50 with a key in the `apiKey` header. |
+| CVE Program | CVE Services 2.10.0, CVE List V5, CVE Record Format 5.2.0 | 2026-12-21 | [CVE Services](https://github.com/CVEProject/cve-services/releases/tag/v2.10.0), [cvelistV5](https://github.com/CVEProject/cvelistV5), [record schema](https://github.com/CVEProject/cve-schema/releases/tag/v5.2.0), [CISA ADP Vulnrichment](https://github.com/cisagov/vulnrichment) | Use as a fallback when NVD has yet to analyze a CVE. |
+| OSV | API v1 | 2026-12-21 | [OSV API](https://google.github.io/osv.dev/api/), [per-ecosystem dumps](https://google.github.io/osv.dev/data/#per-ecosystem-downloads) | `https://api.osv.dev/v1/` with `query`, `querybatch` and `vulns/{id}` for packages and aliases. |
+| CWE | Catalog 5.1 | 2026-12-21 | [MITRE release announcement](https://cwe.mitre.org/news/archives/news2026.html), [official XML](https://cwe.mitre.org/data/xml/cwec_v5.1.xml.zip) | Names and categories. |
+
+## Standards
+
+| Standard | Version or edition | Verified (UTC) | Source | ARGUS use |
+| --- | --- | --- | --- | --- |
+| SARIF | 2.1.0 | 2026-12-21 | [OASIS specification](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html) | Scanner results format. |
+| CycloneDX | 1.4, 1.5, 1.6 and 1.7 | 2026-12-21 | [CycloneDX specifications](https://cyclonedx.org/specification/overview/) | Import all four versions and generate 1.6. |
+| CVSS | 3.1 and 4.0 | 2026-12-21 | [FIRST 3.1 specification](https://www.first.org/cvss/v3.1/specification-document), [FIRST 4.0 specification](https://www.first.org/cvss/v4.0/specification-document) | Vulnerability scoring formats. |
+| PURL | ECMA-427, 2nd edition | 2026-12-21 | [Ecma specification](https://ecma-international.org/publications-and-standards/standards/ecma-427/) | Package identifiers. |
+| CPE | 2.3 | 2026-12-21 | [NIST CPE specifications](https://csrc.nist.gov/projects/security-content-automation-protocol/specifications/cpe) | Platform identifiers. |
+| CWE | Catalog 5.1 | 2026-12-21 | [MITRE release announcement](https://cwe.mitre.org/news/archives/news2026.html) | Weakness names and categories. |
+| OWASP Top 10 | 2025 edition | 2026-12-21 | [OWASP Top 10](https://top10.owasp.org/2025/) | Web application risk categories. |
+| OWASP ASVS | 5.0.0 | 2026-12-21 | [OWASP ASVS](https://asvs.owasp.org/) | Hardening checklist before v1.0. |
