@@ -22,3 +22,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-001](docs/architecture/decisions/0001-product-scope.md) records the product scope and shared backend for the web and CLI.
 - [ADR-002](docs/architecture/decisions/0002-modular-monolith.md) records the modular monolith, RQ workers, and rules for module boundaries, transactions, and cross-module reads.
 - [ADR-003](docs/architecture/decisions/0003-monorepo.md) records the monorepo layout, the uv workspace and pnpm.
+- [ADR-004](docs/architecture/decisions/0004-openapi-contract.md) records the shared OpenAPI contract and server-side normalization of CLI results bundles.
