@@ -11,7 +11,24 @@
 
 ## Trust boundaries
 
-1. browser ↔ `web`/`api` · 2. CLI/CI ↔ `api` · 3. `api`/`worker` ↔ PostgreSQL/Redis · 4. `worker` ↔ `runner` · 5. `runner` ↔ scanner container · 6. scanner ↔ **analyzed code (assumed malicious)** · 7. server ↔ external intelligence sources and GitHub · 8. report uploads (untrusted) · 9. ZAP ↔ lab target · 10. webhook/SMTP egress.
+Boundaries 10a and 10b describe the webhook and SMTP paths of boundary 10, respectively.
+
+| ID | Boundary | Trust and controls |
+|---|---|---|
+| 1 | Browser ↔ `web`/`api` | `web` proxies `/api`. Browser sessions use HttpOnly, Secure, SameSite cookies and rotation at login. Writes require CSRF protection and the API enforces authorization. |
+| 2 | CLI/CI ↔ `api` | Clients use HTTPS and scoped, expiring opaque tokens stored as hashes. The API enforces authorization. |
+| 3 | `api`/`worker` ↔ PostgreSQL/Redis | The API and worker use PostgreSQL and Redis on the backend network. The runner has no database credentials. |
+| 4 | `worker` ↔ `runner` | The worker sends tool specifications and workspace paths through the Redis `sandbox` queue. The runner returns the result through Redis and receives no application secrets. |
+| 5 | `runner` ↔ scanner container | The runner uses allowlisted images by digest and fixed arguments. Ephemeral containers run non-root with read-only roots, dropped capabilities, resource limits and no network except the isolated DAST lab. |
+| 6 | Scanner ↔ analyzed code | Treat the code as malicious. Mount the authorized commit snapshot read-only and keep repository hooks, builds, submodules and filters from running. |
+| 7 | Server ↔ external intelligence sources and GitHub | The egress guard restricts requests to allowlisted destinations. Intelligence lookups use public identifiers. GitHub access uses read-only, least-privilege credentials. |
+| 8 | Report uploads ↔ import pipeline | Treat uploads as untrusted. Enforce size and decompression limits, detect formats from content, parse safely and record the hash and origin of every import. The server renormalizes CLI bundles. |
+| 9 | ZAP ↔ lab target | Run baseline/passive scans only against authorized targets on the isolated DAST lab network, which has no route outside. |
+| 10a | Server ↔ webhook endpoint | Send signed webhook deliveries to registered endpoints through the egress guard's HTTP request path. Recheck redirects against the egress policy. |
+| 10b | Server ↔ SMTP server | Deliver optional email through the egress guard's TLS connection path to the configured SMTP destination. |
+| 11 | Server ↔ Greenbone GMP host | Use the egress guard's TLS connection path to the configured GMP host. A minimal, read-only account retrieves existing reports. ARGUS never starts Greenbone scans. |
+
+The architecture overview shows the [system context](../architecture/overview.md#context), [containers](../architecture/overview.md#containers) and [network layout](../architecture/overview.md#networks-and-trust). Outbound connection rules are specified in [the shared egress guard issue (#346)](https://github.com/Buraddomoon/ARGUS/issues/346). The Greenbone integration follows [ADR-030 (#44)](https://github.com/Buraddomoon/ARGUS/issues/44).
 
 ## STRIDE threats and controls
 
