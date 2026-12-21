@@ -25,3 +25,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-004](docs/architecture/decisions/0004-openapi-contract.md) records the shared OpenAPI contract and server-side normalization of CLI results bundles.
 - [ADR-005](docs/architecture/decisions/0005-domain-model.md) records the domain model, asset identity review, and reversible asset merges.
 - [ADR-006](docs/architecture/decisions/0006-database.md) records the PostgreSQL baseline, database conventions, and retention policy.
+- [ADR-007](docs/architecture/decisions/0007-queues.md) records the Redis and RQ stack, queue ownership, job recovery, and scheduling with `rq cron`.

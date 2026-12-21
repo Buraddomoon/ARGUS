@@ -10,7 +10,7 @@ Accepted
 
 ## Context
 
-ARGUS needs timeouts, retries, cancellation, bounded concurrency and scheduling for background jobs. [ADR-002](0002-modular-monolith.md) defines the worker, runner and scheduler entrypoints in the same server package.
+ARGUS needs timeouts, retries, cancellation, bounded concurrency and scheduling for background jobs. [ADR-002](0002-modular-monolith.md) defines the worker, runner and cron entrypoints in the same server package.
 
 ## Decision
 
@@ -24,7 +24,7 @@ Use RQ 3.1 with Redis 8 from the [official Redis image](https://hub.docker.com/_
 - Support job timeouts, retries and cancellation. Use `RateLimit` to cap the number of concurrent scans at two by default, with a configurable limit.
 - Make jobs idempotent by key. After a restart, requeue jobs left in the RQ started registry and resume them from the last committed stage.
 - Schedule recurring jobs with native `rq cron`, which supports cron expressions since RQ 2.5. [RQ 2.5 release notes](https://github.com/rq/rq/releases/tag/v2.5)
-- Until [#251](https://github.com/Buraddomoon/ARGUS/issues/251), the daily KEV routine from [#177](https://github.com/Buraddomoon/ARGUS/issues/177) runs from a static `rq cron` entry in the cron service from [#53](https://github.com/Buraddomoon/ARGUS/issues/53). #251 migrates the entry to the `Schedule` table and removes the static entry, so the routine has one scheduled trigger throughout the migration. From #251 onward, the `Schedule` table is the sole source of scheduled jobs and feeds `rq cron`.
+- Until the automation module's `Schedule` table is in place, the daily KEV routine runs from a static `rq cron` entry in the cron service. The delivery that introduces `Schedule` moves that entry into the table and removes the static one, so the routine never has two scheduled triggers. From then on, `Schedule` is the sole source of scheduled jobs and feeds `rq cron`.
 
 ## Alternatives considered
 
