@@ -14,3 +14,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - A [non-functional requirements reference](docs/product/non-functional-requirements.md) with security controls, targets and evidence for each requirement.
 - An [architecture overview](docs/architecture/overview.md) with system diagrams, module boundaries, execution flows and lifecycle states.
 - Dedicated references for the [conceptual data model](docs/architecture/data-model.md) and [risk engine](docs/architecture/risk-engine.md).
+- A [technology reference](docs/architecture/technology.md) for dependency versions and licenses, scanner integrations, intelligence sources and standards.
