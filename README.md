@@ -195,71 +195,7 @@ See the [web and CLI parity table](docs/api/rest-v1.md#web-and-cli-parity) for s
 
 ## CLI
 
-**Installation and configuration (target):** from local wheels (`make cli-wheels`, then `uv tool install dist/argus_cli-*.whl --find-links dist/`) until the package is published; command `argus`; container images for CI. Profiles live in `~/.config/argus/config.toml` (`[profiles.default] server = "https://argus.local"`), selected with `--profile` or `ARGUS_PROFILE`. The token is stored in the system keyring, with a `0600` file fallback and a warning; `ARGUS_TOKEN` is used in CI and is never printed.
-
-```text
-argus
-├── login | logout | whoami | status | version | completion
-├── scan [PATH] [--scanners semgrep,osv,gitleaks,trivy-fs,syft] [--engine container|native]
-│       [--output table|json] [--format sarif|cyclonedx --out FILE] [--fail-on critical|high|medium|low|kev]
-│       [--baseline FILE] [--upload --project NAME] [--enrich]
-├── ci  [PATH] --project NAME [--fail-on P0..P4] [--baseline REF] [--wait SECONDS]
-│       [--format sarif --out FILE]  (server policy; always uploads; needs a server)
-├── assets       list | show [--owners|--history] | create | update | identifiers | relations | review
-├── projects     list | show | create | update | repos add|list
-│                config show|set | rules upload
-├── scans        run | list | show | logs [--follow] | cancel
-│                compare A B [--fail-on-new N]
-├── imports      upload FILE [--input-format auto|trivy|openvas|sarif|cyclonedx|csv|json] [--map map.yml]
-│                list | show | errors | continue ID --input-format FORMAT
-├── findings     list | show
-│                triage | assign | comment | history
-│                correlations
-├── risk         explain FINDING | policy show|validate|simulate|activate | override
-├── remediations list | show | create | assign | status | evidence add
-│                verify
-├── sla          status | overdue
-├── exceptions   request | approve | reject | revoke | list | history
-│                false-positive
-├── intel        status | sync kev|epss|nvd|osv | cve show CVE-ID | cache pull
-├── sbom         generate PATH|IMAGE | import FILE | diff A B | export [--format cyclonedx]
-├── dast         targets list|create | run TARGET
-├── reports      generate --type technical|executive --format html|json|csv|pdf
-│                list | download | schedule create|list|disable
-├── analytics    summary | series
-├── automations  list | show | run
-├── admin        users | tokens | audit
-└── tui
-```
-
-`--fail-on kev` and `--enrich` read a local KEV/EPSS cache filled by `argus intel cache pull`; `--format cyclonedx` arrives with Syft.
-
-**Outputs:** the global `--output table|json|csv` chooses how a command renders its result: Rich tables on a TTY; outside a TTY or with `--output json`, stable versioned JSON (`"schema": "argus.cli/v1"`) whose `data` field carries the same content as the API response, while the envelope (schema, pagination, warnings) belongs to the CLI; `--output csv` with CSV-injection protection; `--quiet`; `--no-color`/`NO_COLOR`; API errors rendered from Problem Details. Three options, three meanings: `--output` is the **presentation** of the command's result; `--format` exists only on commands that write a **document** (`scan`, `ci`, `reports generate`, `sbom export`) and selects the document written to stdout or to `--out FILE`; `--input-format` names the format of an **input** file (`imports upload`). `--output` and `--format` together are allowed only with `--out FILE` (the document goes to the file, the result summary to stdout); otherwise it is a usage error (exit code 2). Within `argus.cli/v1`, exit codes and table columns only change with a deprecation note in the CHANGELOG (ADR-021).
-
-| Exit code | Meaning |
-|---|---|
-| 0 | Success; gate passed |
-| 1 | Gate failed (findings above the threshold) |
-| 2 | Invalid usage or arguments |
-| 3 | Scanner failure or partial scan with `--strict` |
-| 4 | Authentication or authorization |
-| 5 | Server unavailable or network error (`argus ci` never passes without its server) |
-| 6 | Invalid input (file, format) |
-| 7 | Pending: the server did not finish the evaluation within the wait time (`argus ci`); never a pass |
-| 8 | Partial: a bulk operation applied some items and refused others; per-item results are printed |
-
-**Local mode:** `argus scan` analyzes the working tree as it is, uncommitted changes included; the result records the commit, `dirty: true` and the number of modified paths, and the server stores that coverage as *working tree*, never as the commit snapshot. `ContainerExecutor` is the default; `NativeExecutor` (tools installed on the machine) is best effort and declared in the coverage.
-
-**Results bundle (local mode → server):** `argus scan --upload` sends a `manifest.json` (bundle format version, CLI version, commit, dirty flag, tools, versions, configuration, hashes) plus the raw output of each scanner **without secret values**: Gitleaks runs with `--redact` and the bundle builder replaces any remaining secret by its mask before writing; the value never leaves the machine, so the server cannot compute the instance HMAC for it (see minimization in [Data model](docs/architecture/data-model.md)). The server checks integrity (hashes), records the declared provenance as *client-reported*, revalidates and **renormalizes** with its own parsers; CLI normalization is only for local display. The server accepts the current bundle format and the previous one and rejects anything else with a Problem Details error naming the supported versions.
-
-CI example (target):
-
-```yaml
-- run: argus ci . --project shop-web --fail-on P1 --baseline branch:main --format sarif --out argus.sarif
-  env:
-    ARGUS_SERVER: ${{ vars.ARGUS_SERVER }}
-    ARGUS_TOKEN: ${{ secrets.ARGUS_TOKEN }}
-```
+The `argus` CLI supports connected operations and an interactive terminal dashboard. Use `argus scan` for a local severity or KEV gate without a server, and `argus ci` for the server risk policy. See the [CLI design guide](docs/development/cli.md) for installation and profiles, modes, the command tree, outputs, exit codes, results bundles and a CI example.
 
 ## Web application
 

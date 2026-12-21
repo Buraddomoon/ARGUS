@@ -17,3 +17,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - A [technology reference](docs/architecture/technology.md) for dependency versions and licenses, scanner integrations, intelligence sources and standards.
 - A [STRIDE threat model](docs/security/threat-model.md) with protected assets, trust boundaries, controls, abuse cases and accepted residual risks.
 - A [REST API v1 reference](docs/api/rest-v1.md) with API conventions, resource and error catalogs, examples, and web and CLI parity.
+- A [CLI design guide](docs/development/cli.md) with installation, profiles, modes, commands, output formats, exit codes, results bundles and a CI example.
