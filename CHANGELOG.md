@@ -26,3 +26,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-005](docs/architecture/decisions/0005-domain-model.md) records the domain model, asset identity review, and reversible asset merges.
 - [ADR-006](docs/architecture/decisions/0006-database.md) records the PostgreSQL baseline, database conventions, and retention policy.
 - [ADR-007](docs/architecture/decisions/0007-queues.md) records the Redis and RQ stack, queue ownership, job recovery, and scheduling with `rq cron`.
+- [ADR-008](docs/architecture/decisions/0008-scanner-isolation.md) records the isolated runner, ephemeral scanner container controls, and timeout and cleanup handling.
