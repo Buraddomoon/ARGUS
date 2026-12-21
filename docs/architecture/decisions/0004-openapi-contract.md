@@ -24,10 +24,10 @@ The bundle may contain the following outputs. Source files are forbidden.
 | Output | Bundle contents |
 | --- | --- |
 | Semgrep and OSV-Scanner JSON | As produced by the scanner. |
-| Gitleaks | Output produced with `--redact` only. Before writing the bundle, the builder replaces any remaining secret value with a CLI-computed HMAC and a masked preview. |
+| Gitleaks | Output produced with `--redact` only. Before writing the bundle, the builder masks any remaining secret value. |
 | SARIF and CycloneDX | As produced, subject to size limits. |
 
-Secret values stay on the local machine. Under [ADR-019](README.md#adr-019), the server records `hmac: unavailable` for an uploaded secret because the CLI-computed HMAC cannot be used as the server's instance HMAC.
+Secret values stay on the local machine. Under [ADR-019](README.md#adr-019), a secret from a bundle has no instance HMAC. The server flags it as `hmac: unavailable` and only proposes a match with a server-scanned secret for review.
 
 ## Alternatives considered
 
