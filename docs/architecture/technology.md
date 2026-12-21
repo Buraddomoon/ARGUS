@@ -6,7 +6,7 @@ The target column records the approved exact release or the latest stable releas
 For tools without an approved series, it records the stable release available on that date as a planning reference.
 Delivery issues verify the exact version again and pin packages in lockfiles and images by digest.
 
-Fill the tested column when a delivery records test evidence for its pin. Fill the distributed column from the actual artifact inventory in [#341](https://github.com/Buraddomoon/ARGUS/issues/341).
+Fill the tested column when a delivery records test evidence for its pin. Fill the distributed column from the actual artifact inventory.
 [RNF-LIC-01](../product/non-functional-requirements.md#non-functional-requirements) requires AGPL-3.0-compatible dependencies and prohibits redistribution of Semgrep Registry rules.
 The tables record upstream licensing for the named releases. The final inventory records what ARGUS actually redistributes, its origin and the license review evidence.
 
