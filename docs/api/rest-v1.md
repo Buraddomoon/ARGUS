@@ -66,7 +66,7 @@ An item whose sort key changes between requests can move between pages. Exports 
 
 Long operations such as scans, imports, reports, recalculation and gate evaluation return `202 Accepted` with a status resource. Follow that resource to read progress and the outcome. For example, after submitting a scan to `POST /api/v1/scans`, read the returned scan status resource. [Scan execution](../architecture/overview.md#scan-execution)
 
-While risk evaluation is pending, reads expose `assessment.status = pending`. An earlier priority is never presented as current. HTTP status codes describe the request. The CLI maps the outcome to an exit code, including exit code `7` when a gate is still pending at the end of the wait time. [CLI exit codes](../../README.md#cli)
+While risk evaluation is pending, reads expose `assessment.status = pending`. An earlier priority is never presented as current. HTTP status codes describe the request. The CLI maps the outcome to an exit code, including exit code `7` when a gate is still pending at the end of the wait time. [CLI exit codes](../development/cli.md#exit-codes)
 
 ## Resources
 

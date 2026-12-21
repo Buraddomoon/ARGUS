@@ -11,7 +11,7 @@ make cli-wheels
 uv tool install dist/argus_cli-*.whl --find-links dist/
 ```
 
-The installed command is `argus`. Distribution targets include `uv tool` and `pipx`, and a container image for CI. The CLI requires Python 3.14 or a container. Linux and macOS are supported, with best-effort support for Windows in connected mode.
+The installed command is `argus`. Distribution targets include `uv tool` and `pipx`, and a container image for CI. Linux and macOS are supported, with best-effort support for Windows in connected mode.
 
 Profiles live in `~/.config/argus/config.toml`. Select one with `--profile` or `ARGUS_PROFILE`.
 
@@ -20,7 +20,7 @@ Profiles live in `~/.config/argus/config.toml`. Select one with `--profile` or `
 server = "https://argus.local"
 ```
 
-The system keyring stores the token. If no keyring is available, ARGUS warns and falls back to a file with permissions `0600`. `ARGUS_TOKEN` takes precedence, is used in CI and is never printed or written to disk.
+The system keyring stores the token. If no keyring is available, ARGUS warns and falls back to a file with permissions `0600`. `ARGUS_TOKEN` is used in CI and is never printed.
 
 ## Modes
 
@@ -70,19 +70,19 @@ argus
 └── tui
 ```
 
-`--fail-on kev` and `--enrich` read a local KEV/EPSS cache filled by `argus intel cache pull`. `--format cyclonedx` arrives with Syft. Shell completions and the manual page are tracked in [#276](https://github.com/Buraddomoon/ARGUS/issues/276).
+`--fail-on kev` and `--enrich` read a local KEV/EPSS cache filled by `argus intel cache pull`. `--format cyclonedx` arrives with Syft.
 
 ## Outputs
 
 | Option | Purpose |
 |---|---|
 | Global `--output table\|json\|csv` | Selects the presentation of the command result. A TTY defaults to Rich tables. Outside a TTY or with `--output json`, the CLI emits stable versioned JSON with `"schema": "argus.cli/v1"`. The `data` field carries the same content as the API response. The envelope (schema, pagination, warnings) belongs to the CLI. `--output csv` uses CSV-injection protection. |
-| `--format` | Selects the document format for `scan`, `ci`, `reports generate` and `sbom export`. The document goes to stdout or to `--out FILE`. |
+| `--format` | Available only on commands that write a document (`scan`, `ci`, `reports generate` and `sbom export`). It selects the format of the document written to stdout or to `--out FILE`. |
 | `--input-format` | Identifies the format of an input file, as in `imports upload`. |
 
 Using `--output` and `--format` together requires `--out FILE`. The document goes to that file and the result summary goes to stdout. Without `--out FILE` this combination is a usage error (exit code 2).
 
-The CLI supports `--quiet` and `--no-color`/`NO_COLOR`. It renders API errors from Problem Details. Within `argus.cli/v1`, exit codes and table columns change only with a deprecation note in the [CHANGELOG](../../CHANGELOG.md), as specified by [ADR-021 (#35)](https://github.com/Buraddomoon/ARGUS/issues/35).
+The CLI supports `--quiet` and `--no-color`/`NO_COLOR`. It renders API errors from Problem Details. Within `argus.cli/v1`, exit codes and table columns change only with a deprecation note in the [CHANGELOG](../../CHANGELOG.md), as specified by [ADR-021](../architecture/decisions/README.md#adr-021).
 
 ## Exit codes
 
@@ -102,7 +102,7 @@ The CLI supports `--quiet` and `--no-color`/`NO_COLOR`. It renders API errors fr
 
 `argus scan --upload` sends a `manifest.json` with the bundle format version, CLI version, commit, dirty flag, tools, versions, configuration and hashes. It also sends each scanner's raw output with secret values removed. Gitleaks runs with `--redact` and the bundle builder masks any remaining secret before writing the bundle. Secret values stay on the machine, so the server cannot compute their instance HMAC. See [minimization in the data model](../architecture/data-model.md).
 
-The server checks the hashes, records the declared provenance as *client-reported*, and revalidates and renormalizes the results using its own parsers. CLI normalization is used only for local display. The server accepts the current bundle format and the previous one. For any other version it returns a Problem Details error naming the supported versions.
+The server checks the hashes, records the declared provenance as *client-reported*, and revalidates and renormalizes the results using its own parsers. CLI normalization is used only for local display. The server accepts the current bundle format and the previous one. For any other version it returns the [unsupported bundle format error](../api/rest-v1.md#problem-unsupported-bundle-format) in Problem Details, naming the supported versions.
 
 ## CI example
 
