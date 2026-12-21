@@ -28,7 +28,7 @@ Boundaries 10a and 10b describe the webhook and SMTP paths of boundary 10, respe
 | 10b | Server ↔ SMTP server | Deliver optional email through the egress guard's TLS connection path to the configured SMTP destination. |
 | 11 | Server ↔ Greenbone GMP host | Use the egress guard's TLS connection path to the configured GMP host. A minimal, read-only account retrieves existing reports. ARGUS never starts Greenbone scans. |
 
-The architecture overview shows the [system context](../architecture/overview.md#context), [containers](../architecture/overview.md#containers) and [network layout](../architecture/overview.md#networks-and-trust). Outbound connection rules are specified in [the shared egress guard issue (#346)](https://github.com/Buraddomoon/ARGUS/issues/346). The Greenbone integration follows [ADR-030 (#44)](https://github.com/Buraddomoon/ARGUS/issues/44).
+The architecture overview shows the [system context](../architecture/overview.md#context), [containers](../architecture/overview.md#containers) and [network layout](../architecture/overview.md#networks-and-trust). The [`EgressGuard` contract](../architecture/overview.md#contracts) defines the shared outbound connection rules. The Greenbone integration follows [ADR-030](../architecture/decisions/README.md#adr-030).
 
 ## STRIDE threats and controls
 
@@ -54,7 +54,7 @@ The architecture overview shows the [system context](../architecture/overview.md
 
 ## Accepted residual risks
 
-- The `runner` controls the container engine, so a compromised runner compromises the host. Mitigations include a rootless engine, a runner without ports or secrets, and explicit documentation. [ADR-008 (#22)](https://github.com/Buraddomoon/ARGUS/issues/22) accepts this risk.
-- Lookups to NVD/EPSS/OSV reveal which public CVEs/packages interest the instance. ARGUS supports offline operation with a snapshot. [ADR-015 (#29)](https://github.com/Buraddomoon/ARGUS/issues/29) accepts this risk.
+- The `runner` controls the container engine, so a compromised runner compromises the host. Mitigations include a rootless engine, a runner without ports or secrets, and explicit documentation. [ADR-008](../architecture/decisions/README.md#adr-008) accepts this risk.
+- Lookups to NVD/EPSS/OSV reveal which public CVEs/packages interest the instance. ARGUS supports offline operation with a snapshot. [ADR-015](../architecture/decisions/README.md#adr-015) accepts this risk.
 
 In `docs/`, each security commitment also appears next to the domain it affects and points back to the threat model.
