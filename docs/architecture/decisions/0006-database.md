@@ -36,5 +36,5 @@ Exclude detected secret values from all three classes before persistence, includ
 ## Consequences
 
 - Review Alembic migrations with every model change.
-- The caps and retention bound original data. Measure the growth of permanent history and the other data classes separately. The retention delivery applies the limits and records rows and bytes per day and index sizes by class. The recovery delivery records the backup volume by class and measures the time to restore it.
+- The caps and retention bound original data. Measure the growth of permanent history and the other data classes separately. Retention cleanup applies the limits and records rows and bytes per day and index sizes by class. Backup and restore testing measures the restore time for a stated volume.
 - The deliveries that cite this decision implement it. Changes to the decision require a new ADR that supersedes this one.
