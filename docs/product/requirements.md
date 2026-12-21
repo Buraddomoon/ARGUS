@@ -233,7 +233,7 @@ Use the stable IDs in the tables to trace requirements to the delivery and verif
 | ID | Requirement |
 |---|---|
 | `RF-CLI-01` | Installation through `uv tool`/`pipx`, server profiles and the token in the system keyring. |
-| `RF-CLI-02` | Parity with the web on operational flows (see the [parity table](../../README.md#web-and-cli-parity)). |
+| `RF-CLI-02` | Parity with the web on operational flows (see the [parity table](../api/rest-v1.md#web-and-cli-parity)). |
 | `RF-CLI-03` | Outputs `table`, `json`, `csv`, `sarif`, `cyclonedx`; `--quiet`, `--no-color`; documented exit codes. |
 | `RF-CLI-04` | Local mode without a server: scan, severity/KEV gate and optional KEV/EPSS enrichment from a local cache. |
 | `RF-CLI-05` | Interactive TUI dashboard to browse and triage. |
