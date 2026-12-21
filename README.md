@@ -142,22 +142,7 @@ The [risk engine](docs/architecture/risk-engine.md) combines technical severity,
 
 ## Security model
 
-**Assets to protect:** credentials and sessions · the organization's map of weaknesses (findings, assets, exposure) · snapshots of analyzed code · integration tokens · the audit trail · the integrity of priorities and exceptions.
-
-**Trust boundaries:** 1. browser ↔ `web`/`api` · 2. CLI/CI ↔ `api` · 3. `api`/`worker` ↔ PostgreSQL/Redis · 4. `worker` ↔ `runner` · 5. `runner` ↔ scanner container · 6. scanner ↔ **analyzed code (assumed malicious)** · 7. server ↔ external intelligence sources and GitHub · 8. report uploads (untrusted) · 9. ZAP ↔ lab target · 10. webhook/SMTP egress.
-
-| Threat | Example in ARGUS | Controls |
-|---|---|---|
-| **S**poofing | Session theft; leaked CI token | HttpOnly/SameSite cookie, rotation, CSRF; hashed, scoped, expiring tokens; MFA |
-| **T**ampering | Silent priority change; repository with hooks/symlinks; forged report | Justified, audited overrides; `git archive` snapshot without hooks; hash and origin of every import; the server renormalizes CLI bundles |
-| **R**epudiation | “I never approved that risk” | Insert-only audit with actor, origin and diff |
-| **I**nformation disclosure | Detected secret displayed; IDOR on findings; report with source code | HMAC + mask; scope-based authorization; reports without secrets or code; redacted logs |
-| **D**enial of service | Zip bomb; huge scanner output; repository with millions of files | Upload, decompression, output, CPU, memory and time limits; bounded queue concurrency |
-| **E**levation of privilege | Scanner container escape; self-promotion; Semgrep rule with code | Container without network, read-only, non-root, cap-drop, runner without database; tested RBAC matrix; rule packs are validated YAML only |
-
-Abuse cases that become tests: repositories with a symlink to `/etc/passwd`, `.git/hooks/post-checkout`, a submodule pointing to the network, a `.gitattributes` filter, a 5 GB file or a `../` file name · a scanner that prints 2 GB, loops or tries to reach the network · Greenbone XML with an external entity or exponential expansion; CSV with `=HYPERLINK(...)` · webhooks or DAST targets pointing to `169.254.169.254`, `localhost`, internal networks, DNS rebinding or out-of-scope redirects · `<script>`/Markdown in finding messages · an Owner reading another owner's finding; a Viewer calling a write endpoint · tokens in GitHub clone logs; detected secrets in notifications · a tampered scanner image (digest and signature verified before use).
-
-**Accepted residual risks:** the `runner` controls the container engine, so a compromised runner compromises the host — mitigated by a rootless engine, a runner without ports or secrets, and explicit documentation. Lookups to NVD/EPSS/OSV reveal which public CVEs/packages interest the instance; offline operation with a snapshot is supported. Each residual risk is accepted by an ADR: the runner and container engine by ADR-008, the lookups by ADR-015. In `docs/`, each security commitment also appears next to the domain it affects and points back to the threat model.
+ARGUS treats analyzed repositories, scanner output and imported reports as untrusted. Its security model covers isolated scanner execution, scoped access, auditing and controlled outbound connections. The [STRIDE threat model](docs/security/threat-model.md) lists the protected assets, trust boundaries, controls, abuse cases and accepted residual risks.
 
 ## Architecture decisions
 

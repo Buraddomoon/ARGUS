@@ -15,3 +15,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - An [architecture overview](docs/architecture/overview.md) with system diagrams, module boundaries, execution flows and lifecycle states.
 - Dedicated references for the [conceptual data model](docs/architecture/data-model.md) and [risk engine](docs/architecture/risk-engine.md).
 - A [technology reference](docs/architecture/technology.md) for dependency versions and licenses, scanner integrations, intelligence sources and standards.
+- A [STRIDE threat model](docs/security/threat-model.md) with protected assets, trust boundaries, controls, abuse cases and accepted residual risks.
