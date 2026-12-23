@@ -32,7 +32,7 @@ Track two independent properties per source.
 - **Freshness** describes the last valid copy. Record its date and age against the source's freshness limit.
 - **Availability** describes whether the upstream source can be reached and read now.
 
-During an outage or offline operation, a valid copy within the freshness limit still supplies a known value with its date. An input is `unavailable` when its source cannot supply the datum and no valid copy within that limit can supply it. A datum that no source has provided is `unknown`. Preserve these gaps as explicit states. See the [risk input state contract](https://github.com/Buraddomoon/ARGUS/issues/198) and [ADR-014](0014-risk-engine.md).
+During an outage or offline operation, a valid copy within the freshness limit still supplies a known value with its date. For an input without a known value, use `unavailable` if a relevant source cannot be checked and no valid copy within the freshness limit exists. This includes an unreachable source that has never synced and a source for which only an expired copy is available. Use `unknown` when all relevant sources were checked, using live data or valid copies within the freshness limit, and none contains the datum. See [Risk prioritization](../risk-engine.md) and [ADR-014](0014-risk-engine.md).
 
 Record the edition of each intelligence input used in the immutable assessment. This includes the KEV catalog version, the EPSS score date and model version, and the CVSS source and modification date. Keep these details in the assessment's input snapshot as specified in [ADR-005](0005-domain-model.md).
 
@@ -46,4 +46,5 @@ Record the edition of each intelligence input used in the immutable assessment. 
 - ARGUS can operate offline with dated intelligence and report gaps when it lacks usable data.
 - Provider deliveries require sync jobs and freshness monitoring. Source status must expose availability and freshness independently.
 - External lookups send only public identifiers such as CVEs and PURLs. Keep code, secrets and findings inside ARGUS. Verification evidence must name `RNF-SEC-20` and enumerate which data can leave through each channel. [Non-functional requirements](../../product/non-functional-requirements.md)
+- ARGUS accepts the residual risk that lookups to NVD, EPSS and OSV can reveal which public CVEs and packages interest the instance. Offline operation with a dated local snapshot mitigates this risk by avoiding those external lookups. [Threat model](../../security/threat-model.md#accepted-residual-risks)
 - The deliveries that cite this decision implement it. Changes to the decision require a new ADR that supersedes this one.
