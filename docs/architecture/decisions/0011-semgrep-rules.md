@@ -1,4 +1,4 @@
-# ADR-011: Semgrep CE with ARGUS rules, no Registry redistribution, and Opengrep as an alternative
+# ADR-011: Semgrep CE as the SAST engine with own rules; the Registry is never redistributed; Opengrep as an alternative
 
 ## Status
 
@@ -14,9 +14,9 @@ ARGUS is a public project that requires static application security testing (SAS
 
 ## Decision
 
-- Use Semgrep CE as the supported SAST engine. [#119](https://github.com/Buraddomoon/ARGUS/issues/119) delivers the initial adapter. ARGUS maintains its own rule pack for Python, JavaScript and TypeScript, Java, and C# under the [repository license](../../../LICENSE). Version each pack and record its content hash.
-- Run Semgrep CE with local rule files, `--metrics=off`, and without logging in. Server scans follow the network isolation in [ADR-008](0008-scanner-isolation.md). See the [Semgrep metrics documentation](https://docs.semgrep.dev/metrics).
-- Make Registry packs available only through an optional sync that an operator triggers on their own ARGUS instance. The sync runs separately from scans and records each pack's version and origin. Keep these packs in instance storage for internal use. ARGUS never redistributes Registry rules through the repository, published images, exports, or bundles. [#348](https://github.com/Buraddomoon/ARGUS/issues/348) delivers the sync during hardening before the [v1.0 release candidate](https://github.com/Buraddomoon/ARGUS/issues/338). It is off by default and outside the first functional release.
+- Use Semgrep CE as the supported SAST engine. ARGUS maintains its own rule pack for Python, JavaScript and TypeScript, Java, and C# under the [repository license](../../../LICENSE). Version each pack and record its content hash.
+- Run Semgrep CE with local rule files, `--metrics=off`, `--disable-version-check`, and without logging in. Use both flags in server scans and in native CLI mode. Server scans follow the network isolation in [ADR-008](0008-scanner-isolation.md). [Semgrep metrics documentation](https://docs.semgrep.dev/metrics) · [Semgrep CLI reference](https://docs.semgrep.dev/cli-reference)
+- Make Registry packs available only through an optional sync that an operator triggers on their own ARGUS instance. The sync runs separately from scans and records each pack's version, origin, and content hash. Keep these packs in instance storage for internal use. ARGUS never redistributes Registry rules through the repository, published images, exports, or bundles. The sync is off by default, outside the first functional release, and arrives with hardening before the v1.0 release candidate.
 - Keep the adapter compatible with Opengrep as a future alternative. Opengrep remains untested for v1.0. Declare it supported only after an equivalence test shows that both engines produce the same findings on the lab sample using the same rule pack. [Opengrep license (LGPL-2.1)](https://github.com/opengrep/opengrep/blob/main/LICENSE)
 
 ## Alternatives considered
