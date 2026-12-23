@@ -26,7 +26,7 @@ ARGUS must explain why findings with the same technical severity can warrant dif
 | --- | --- |
 | Known value | A source provides a usable value, including zero. |
 | `unknown` | No source has the datum. |
-| `unavailable` | The datum can no longer be obtained from its source or a fresh copy. |
+| `unavailable` | A source exists but could not be read, or its copy is past the freshness limit. |
 | `not_applicable` | The factor does not apply to the finding. |
 
 Absence never becomes low risk. At the same evaluation moment, with the policy and all other inputs held constant, the priority with a factor `unknown` or `unavailable` must be at least as urgent as the priority with that factor omitted. If a datum disappears, such as when EPSS is no longer published or a source cannot be read and no fresh copy remains, the next assessment uses `unavailable` and the previous assessment stays in history. A subsequent assessment can have lower priority when a known input changes, for example when a fix becomes available or exposure drops.
