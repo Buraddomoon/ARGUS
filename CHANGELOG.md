@@ -28,3 +28,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-007](docs/architecture/decisions/0007-queues.md) records the Redis and RQ stack, queue ownership, job recovery, and scheduling with `rq cron`.
 - [ADR-008](docs/architecture/decisions/0008-scanner-isolation.md) records the isolated runner, ephemeral scanner container controls, and timeout and cleanup handling.
 - [ADR-009](docs/architecture/decisions/0009-untrusted-repository.md) records safe repository preparation and separate coverage for commit snapshots, Git history, and local working trees.
+- [ADR-010](docs/architecture/decisions/0010-scanner-databases.md) records dedicated database sync jobs, read-only mounts and version pinning for offline scans.
