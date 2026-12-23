@@ -30,3 +30,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-009](docs/architecture/decisions/0009-untrusted-repository.md) records safe repository preparation and separate coverage for commit snapshots, Git history, and local working trees.
 - [ADR-010](docs/architecture/decisions/0010-scanner-databases.md) records dedicated database sync jobs, read-only mounts and version pinning for offline scans.
 - [ADR-011](docs/architecture/decisions/0011-semgrep-rules.md) records Semgrep CE with ARGUS rules, the Registry redistribution policy, and Opengrep as a future alternative.
+- [ADR-012](docs/architecture/decisions/0012-fingerprints.md) records deterministic fingerprints per finding type and conservative correlation with human review.
