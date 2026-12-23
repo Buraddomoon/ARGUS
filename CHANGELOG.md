@@ -33,3 +33,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-012](docs/architecture/decisions/0012-fingerprints.md) records deterministic fingerprints per finding type and conservative correlation with human review.
 - [ADR-013](docs/architecture/decisions/0013-severity.md) records the shared severity scale, preservation of original values, and the source requirement for CVSS.
 - [ADR-014](docs/architecture/decisions/0014-risk-engine.md) records deterministic risk evaluation, versioned policies, and mandatory explanations.
+- [ADR-015](docs/architecture/decisions/0015-intelligence.md) records intelligence providers, per-value provenance, and offline use of dated data.
