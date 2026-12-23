@@ -32,3 +32,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-011](docs/architecture/decisions/0011-semgrep-rules.md) records Semgrep CE with ARGUS rules, the Registry redistribution policy, and Opengrep as a future alternative.
 - [ADR-012](docs/architecture/decisions/0012-fingerprints.md) records deterministic fingerprints per finding type and conservative correlation with human review.
 - [ADR-013](docs/architecture/decisions/0013-severity.md) records the shared severity scale, preservation of original values, and the source requirement for CVSS.
+- [ADR-014](docs/architecture/decisions/0014-risk-engine.md) records deterministic risk evaluation, versioned policies, and mandatory explanations.
