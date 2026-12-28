@@ -43,3 +43,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-022](docs/architecture/decisions/0022-reports.md) records the report formats, required metadata, and export safeguards.
 - [ADR-023](docs/architecture/decisions/0023-dast-scope.md) records the passive DAST policy for authorized targets in the isolated lab.
 - [ADR-024](docs/architecture/decisions/0024-demo-mode.md) records the isolated demo instance, marked data seeded through shared services, and the dated offline intelligence snapshot.
+- [ADR-025](docs/architecture/decisions/0025-git-workflow.md) records the `main`-only Git workflow, CI policy, and approval and publication of releases.
