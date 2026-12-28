@@ -38,3 +38,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-017](docs/architecture/decisions/0017-authentication.md) records server-side web sessions, scoped opaque tokens for the CLI and CI, and password hashing with Argon2id.
 - [ADR-018](docs/architecture/decisions/0018-authorization.md) records the four authorization roles, explicit risk approval, and ownership scope for shared remediations and reporting.
 - [ADR-019](docs/architecture/decisions/0019-secrets-handling.md) records how ARGUS redacts detected secrets and encrypts integration credentials with keys kept outside the database.
+- [ADR-020](docs/architecture/decisions/0020-frontend.md) records the frontend stack, shareable URL filters, and when the web app clears its query cache.
