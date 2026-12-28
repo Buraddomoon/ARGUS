@@ -2,7 +2,7 @@
 
 python_sources := apps packages scripts/server_imports.py tests
 
-.PHONY: check test fmt
+.PHONY: check test fmt install-hooks
 
 check:
 	PYTHONPATH=. uv run --locked lint-imports
@@ -21,5 +21,8 @@ test:
 fmt:
 	uv run --locked ruff format $(python_sources)
 	pnpm exec prettier --write package.json pnpm-workspace.yaml eslint.config.mjs apps/web
+
+install-hooks:
+	pre-commit install --install-hooks
 
 include infra/local.mk

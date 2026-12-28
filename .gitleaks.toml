@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+# No lab exceptions are active. Add one reviewed [[allowlists]] entry per
+# synthetic finding under demo/ or fixtures/. Use condition = "AND" with an
+# anchored path to the exact file and an anchored regex for the fake value.
