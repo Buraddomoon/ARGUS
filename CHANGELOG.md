@@ -42,3 +42,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-021](docs/architecture/decisions/0021-cli.md) records the CLI stack, token storage, output and exit code compatibility, and supported platforms.
 - [ADR-022](docs/architecture/decisions/0022-reports.md) records the report formats, required metadata, and export safeguards.
 - [ADR-023](docs/architecture/decisions/0023-dast-scope.md) records the passive DAST policy for authorized targets in the isolated lab.
+- [ADR-024](docs/architecture/decisions/0024-demo-mode.md) records the isolated demo instance, marked data seeded through shared services, and the dated offline intelligence snapshot.
