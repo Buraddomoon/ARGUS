@@ -6,9 +6,9 @@ ARGUS is a self-hosted, open source (AGPL-3.0) platform for **Application Securi
 
 ## Status
 
-> **Planning complete, implementation not started — nothing runs yet.** This page describes the product being built: what it does, how it is designed and why. Commands show the target interface.
+> **The monorepo and developer checks are available.** This page describes the product being built and its target interface.
 
-Today the repository holds documentation and contribution templates. The product specification spans this README and the linked guides. The work is planned in the [issues](https://github.com/Buraddomoon/ARGUS/issues), grouped in nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones) that lead to two versions: a first functional release and v1.0 (see [Scope](#scope)).
+The product specification spans this README and the linked guides. Nine [milestones](https://github.com/Buraddomoon/ARGUS/milestones) lead to a first functional release and v1.0. See [Scope](#scope).
 
 ## Getting started with the project
 
@@ -190,7 +190,7 @@ See the [web design guide](docs/product/web.md) for navigation, per-screen conte
 git clone https://github.com/Buraddomoon/ARGUS.git
 cd ARGUS
 cp .env.example .env               # fill local values; never commit .env
-make up                             # docker compose -f infra/compose.yml --profile core up -d
+make up                             # docker compose --project-directory . -f infra/compose.yml --profile core up -d
 make bootstrap-admin                # first admin; the temporary password is shown once
 ```
 
@@ -213,7 +213,7 @@ make demo                           # separate compose project, database and vol
 make demo-reset                     # drops and recreates only the demo instance
 ```
 
-**Developer commands (target):** `make check` (ruff, mypy, ESLint, tsc, fast tests), `make test`, `make fmt`, `make up`, `make down`.
+See [Local checks](CONTRIBUTING.md#local-checks) to install the workspaces and run the developer commands available today.
 
 ## Quality and testing
 

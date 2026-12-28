@@ -2,7 +2,7 @@
 
 How to work on ARGUS: choosing an issue, branches, commits, pull requests and issues.
 
-> **Project status:** planning complete, implementation not started. The `make` commands in this guide are **planned**. They arrive with the monorepo structure in the first milestone. [Local checks](#local-checks) says what can be run today.
+> **Project status:** the monorepo and developer checks are available. See [Local checks](#local-checks) for setup and local stack status.
 
 Agent sessions start with [AGENTS.md](AGENTS.md).
 
@@ -94,7 +94,7 @@ git status                                   # start from a clean checkout
 git switch -c feat/asset-resolver-issue-89 origin/main
 # ... change only the scope of the issue ...
 git diff --check                             # no whitespace errors
-make check                                   # planned: lint, types and fast tests (see Local checks)
+make check                                   # lint, types and fast tests (see Local checks)
 git add -N path/to/new_file.py               # new files: make them visible to git add -p
 git add -p                                   # review every change you stage
 git diff --staged                            # check exactly what the commit will contain
@@ -119,20 +119,25 @@ In the same pull request as a user- or contributor-visible change, add a short e
 
 ## Local checks
 
-**Available today.** Before asking for review:
+From the repository root, use Python 3.14.11 with uv 0.13.17 or later, Node.js 26 with pnpm 12.30.0, and Make. Install both workspaces on a fresh checkout:
 
-- run `git diff --check` to catch whitespace errors;
-- run the [documentation link check](README.md#documentation-link-check) to validate relative links in `README.md` and `docs/`;
-- open every changed Markdown file in the GitHub preview of your branch and confirm that tables, links and Mermaid diagrams render.
-
-**Planned.** These commands arrive with the monorepo structure in the first milestone; until then they do not exist.
+```bash
+uv sync
+pnpm install
+```
 
 | Command | What it does |
 |---|---|
-| `make check` | ruff, mypy, ESLint, tsc and the fast tests |
-| `make test` | the full local test suite |
-| `make fmt` | formatting |
-| `make up` / `make down` | start and stop the local stack |
+| `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest tests and the documentation link check. |
+| `make test` | Run the full local pytest suite. |
+| `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
+| `make up` / `make down` | Start and stop the local Compose stack using the `core` profile when `infra/compose.yml` is available. The targets currently report the pending stack. |
+
+Keep server domain packages under `argus_server.modules`. Every directory containing Python modules and its parent packages under `argus_server` need an `__init__.py` so the import checker can analyze the full package tree. A domain imports another domain through its `service` layer. Only code in the owning domain may import its `repository` layer.
+
+For local Compose overrides, copy `.env.example` to `.env` in the repository root and set the documented values. Compose loads that file when present, and Git ignores it.
+
+Before asking for review, run `git diff --check` and check the GitHub preview of changed Markdown files for tables, links and diagrams. The [documentation link check](README.md#documentation-link-check) also runs by itself.
 
 Suites that share PostgreSQL or Redis run one at a time, never in parallel. CI will run the fast checks on every pull request to `main`; integration, scanner and end-to-end suites run manually or on a schedule.
 

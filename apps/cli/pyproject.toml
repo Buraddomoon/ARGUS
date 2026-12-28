@@ -1,0 +1,13 @@
+[project]
+name = "argus-cli"
+version = "0.0.0"
+description = "ARGUS command-line interface"
+requires-python = ">=3.14,<3.16"
+dependencies = ["argus-core", "argus-scanners"]
+
+[build-system]
+requires = ["uv_build==0.13.17"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

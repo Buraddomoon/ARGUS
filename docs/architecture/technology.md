@@ -14,7 +14,7 @@ The tables record upstream licensing for the named releases. The final inventory
 
 | Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Python | 3.14.11 |  | not distributed yet | [PSF](https://docs.python.org/3.14/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-31411/) | Mature ecosystem on Python 3.14. |
+| Python | 3.14.11 | 3.14.11 | not distributed yet | [PSF](https://docs.python.org/3.14/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-31411/) | Mature ecosystem on Python 3.14. |
 | Python (scheduled CI) | 3.15.3 |  | not distributed yet | [PSF](https://docs.python.org/3.15/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-3153/) | Exercise Python 3.15 in a scheduled job. |
 | FastAPI | 0.168.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/fastapi/0.168.1/) | Native OpenAPI, Pydantic and async. |
 | Pydantic | 2.14.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic/2.14.4/) | Strict validation. |
@@ -35,10 +35,11 @@ The tables record upstream licensing for the named releases. The final inventory
 | Jinja2 | 3.1.6 |  | not distributed yet | [BSD-3-Clause](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) | 2026-12-21 | [Upstream](https://pypi.org/project/jinja2/3.1.6/) | HTML reports. |
 | WeasyPrint | 70.0 |  | not distributed yet | [BSD-3-Clause](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) | 2026-12-21 | [Upstream](https://pypi.org/project/weasyprint/70.0/) | PDF reports. |
 | python-gvm | 27.11.0 |  | not distributed yet | GPL-3.0-or-later | 2026-12-21 | [Upstream](https://pypi.org/project/python-gvm/27.11.0/) | Greenbone GMP read access. |
-| uv | 0.13.17 |  | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/uv/0.13.17/) | Workspace. |
-| ruff | 0.17.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/ruff/0.17.7/) | Linting and formatting. |
-| mypy | 2.4.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/mypy/2.4.1/) | Type checking. |
-| pytest | 9.2.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pytest/9.2.0/) | Tests. |
+| uv | 0.13.17 | 0.13.17 | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/uv/0.13.17/) | Workspace. |
+| ruff | 0.17.7 | 0.17.7 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/ruff/0.17.7/) | Linting and formatting. |
+| mypy | 2.4.1 | 2.4.1 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/mypy/2.4.1/) | Type checking. |
+| pytest | 9.2.0 | 9.2.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pytest/9.2.0/) | Tests. |
+| import-linter | 2.18 | 2.18 | not distributed yet | BSD-2-Clause | 2026-12-28 | [Upstream](https://pypi.org/project/import-linter/2.18/) | Server module import boundaries. |
 | Hypothesis | 6.177.0 |  | not distributed yet | MPL-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/hypothesis/6.177.0/) | Property-based tests. |
 | RESPX | 0.23.1 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/respx/0.23.1/) | HTTP mocking. |
 
@@ -56,9 +57,9 @@ The tables record upstream licensing for the named releases. The final inventory
 
 | Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Node.js | 26.15.0 LTS |  | not distributed yet | [MIT](https://github.com/nodejs/node/blob/v26.15.0/LICENSE) (core) | 2026-12-21 | [Upstream](https://nodejs.org/en/blog/release/v26.15.0) | Build. |
-| pnpm | 12.30.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/pnpm/12.30.0) | JavaScript workspace. |
-| TypeScript | 7.0.2 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/typescript/7.0.2) | Types in strict mode. |
+| Node.js | 26.15.0 LTS | 26.15.0 | not distributed yet | [MIT](https://github.com/nodejs/node/blob/v26.15.0/LICENSE) (core) | 2026-12-21 | [Upstream](https://nodejs.org/en/blog/release/v26.15.0) | Build. |
+| pnpm | 12.30.0 | 12.30.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/pnpm/12.30.0) | JavaScript workspace. |
+| TypeScript | 7.0.2 | 7.0.2 | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/typescript/7.0.2) | Types in strict mode. |
 | React | 19.3.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react/19.3.1) | User interface. |
 | Vite | 8.4.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/vite/8.4.4) | Build and development server. |
 | Tailwind CSS | 4.3.5 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/tailwindcss/4.3.5) | Styling with design tokens. |
@@ -76,8 +77,8 @@ The tables record upstream licensing for the named releases. The final inventory
 | Testing Library (React) | 16.3.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@testing-library/react/16.3.3) | Component tests. |
 | MSW | 3.0.11 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/msw/3.0.11) | Network mocking in tests. |
 | Playwright | 1.66.0 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/playwright/1.66.0) | End-to-end tests. |
-| ESLint | 10.17.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/eslint/10.17.0) | Linting. |
-| Prettier | 3.10.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/prettier/3.10.3) | Formatting. |
+| ESLint | 10.17.0 | 10.17.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/eslint/10.17.0) | Linting. |
+| Prettier | 3.10.3 | 3.10.3 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/prettier/3.10.3) | Formatting. |
 
 ## Infrastructure
 

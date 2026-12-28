@@ -91,6 +91,7 @@ argus/
 ├── fixtures/     real scanner outputs (with tool version) for parser tests
 ├── infra/        compose, Caddy, Postgres/Redis configuration
 ├── scripts/      development and maintenance scripts
+├── tests/        workspace smoke tests and cross-package architecture checks
 ├── docs/         documentation
 └── .github/      CI workflows and templates
 ```
