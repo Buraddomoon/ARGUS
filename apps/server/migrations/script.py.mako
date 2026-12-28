@@ -21,4 +21,18 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    ${downgrades if downgrades else "pass"}
+<%
+    # An empty autogenerate result contains comments and a pass statement.
+    lines = (downgrades or "").splitlines()
+    has_operations = any(
+        line not in ("", "pass") and not line.startswith("#")
+        for line in map(str.strip, lines)
+    )
+%>
+% if has_operations:
+    ${downgrades}
+% else:
+    raise NotImplementedError(
+        "Implement the reverse operations or explain why this migration is irreversible."
+    )
+% endif

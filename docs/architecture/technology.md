@@ -19,9 +19,9 @@ The tables record upstream licensing for the named releases. The final inventory
 | FastAPI | 0.168.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/fastapi/0.168.1/) | Native OpenAPI, Pydantic and async. |
 | Pydantic | 2.14.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic/2.14.4/) | Strict validation. |
 | pydantic-settings | 2.14.2 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic-settings/2.14.2/) | Environment settings. |
-| SQLAlchemy | 2.1.10 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/sqlalchemy/2.1.10/) | Typed ORM and parameterized queries. |
-| Alembic | 1.20.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/alembic/1.20.1/) | Versioned migrations. |
-| psycopg | 3.3.10 |  | not distributed yet | LGPL-3.0-only | 2026-12-21 | [Upstream](https://pypi.org/project/psycopg/3.3.10/) | Modern PostgreSQL driver. |
+| SQLAlchemy | 2.1.10 | 2.1.10 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/sqlalchemy/2.1.10/) | Typed ORM and parameterized queries. |
+| Alembic | 1.20.1 | 1.20.1 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/alembic/1.20.1/) | Versioned migrations. |
+| psycopg | 3.3.10 | 3.3.10 | not distributed yet | LGPL-3.0-only | 2026-12-21 | [Upstream](https://pypi.org/project/psycopg/3.3.10/) | Modern PostgreSQL driver. |
 | PostgreSQL | 18.7 | 18.7 | not distributed yet | [PostgreSQL](https://www.postgresql.org/about/licence/) | 2026-12-21 | [Upstream](https://www.postgresql.org/docs/release/18.7/) | JSONB, partial indexes and maturity. Re-evaluate PostgreSQL 19 before v1.0. |
 | Redis | 8.12.2 | 8.12.2 | not distributed yet | [AGPL-3.0, RSALv2 or SSPLv1](https://github.com/redis/redis/blob/8.12.2/LICENSE.txt) | 2026-12-21 | [Upstream](https://github.com/redis/redis/releases/tag/8.12.2) | Queues, sessions and cache. |
 | Valkey (alternative) | 9.2.2 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://github.com/valkey-io/valkey/releases/tag/9.2.2) | Compatible alternative for queues, sessions and cache. |

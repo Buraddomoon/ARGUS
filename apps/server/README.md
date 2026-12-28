@@ -4,7 +4,8 @@ Installable server package shared by the API, workers, runner and scheduler.
 
 Use PostgreSQL 18 and set `ARGUS_DATABASE_URL` in the process environment to a
 `postgresql+psycopg://` connection URL. Percent-encode special characters in the
-URL's credentials. Run these commands from the repository root after `uv sync --locked`.
+URL's credentials. Alembic reads the process environment and does not load
+`.env`. Run these commands from the repository root after `uv sync --locked`.
 
 ```bash
 uv run --locked alembic upgrade head
@@ -35,6 +36,8 @@ table in a revision, call `create_insert_only_trigger` from
 trigger. If a downgrade keeps the table, use `drop_insert_only_trigger`.
 Give every revision a downgrade where possible. For an irreversible change,
 raise in `downgrade()` with an explanation and describe the recovery path.
+A generated downgrade without operations raises until you supply the reversal
+or replace the placeholder with the reason it is irreversible.
 
 ### Verify against Compose PostgreSQL
 
