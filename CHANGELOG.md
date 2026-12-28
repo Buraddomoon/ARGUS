@@ -53,3 +53,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 ### Changed
 
 - The architecture decision index now lists all 30 accepted records, and the documentation check verifies that every ADR contains the six template sections.
+- The documentation index lists the published guides and the ADR index. The documentation check now fails when a document is missing its index row.

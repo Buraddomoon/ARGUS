@@ -3,7 +3,7 @@
 # dependencies = ["markdown-it-py==4.0.0"]
 # ///
 
-"""Check documentation links, Markdown anchors and required ADR sections."""
+"""Check documentation links, index coverage and required ADR sections."""
 
 import re
 from functools import cache
@@ -12,13 +12,15 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from markdown_it import MarkdownIt
+from markdown_it.tree import SyntaxTreeNode
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ADR_DIRECTORY = DOCS / "architecture/decisions"
-INDEXES = (DOCS / "README.md", ADR_DIRECTORY / "README.md")
-PLANNED_ROW = re.compile(r"\| *\[`([^`\n]+)`\]\([^)\n]+\) *\| *Planned *\| *$", re.MULTILINE)
+DOCS_INDEX = DOCS / "README.md"
+ADR_INDEX = ADR_DIRECTORY / "README.md"
+ADR_TEMPLATE = ADR_DIRECTORY / "0000-template.md"
 MARKDOWN = MarkdownIt("commonmark").enable(["table", "strikethrough"])
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 ADR_SECTIONS = ("Status", "Date", "Context", "Decision", "Alternatives considered", "Consequences")
@@ -70,15 +72,34 @@ def read_document(path):
     return document
 
 
+def indexed_files(index):
+    tree = SyntaxTreeNode(MARKDOWN.parse(index.read_text(encoding="utf-8")))
+    files = set()
+    for table in (node for node in tree.children if node.type == "table"):
+        head, *bodies = table.children
+        header = head.children[0]
+        columns = [cell.children[0].content for cell in header.children]
+        if "Path" not in columns:
+            continue
+
+        path_column = columns.index("Path")
+        for body in bodies:
+            for row in body.children:
+                cell = row.children[path_column].children[0]
+                for link in (node for node in cell.children if node.type == "link"):
+                    url = urlsplit(link.attrs["href"])
+                    path = unquote(url.path)
+                    if path and not (url.scheme or url.netloc or path.startswith("/")):
+                        files.add((index.parent / path).resolve())
+    return files
+
+
 def main():
-    planned = {
-        (index.parent / match[1]).resolve()
-        for index in INDEXES
-        for match in PLANNED_ROW.finditer(index.read_text(encoding="utf-8"))
-    }
-    pending = set()
+    documents = set(DOCS.rglob("*.md"))
+    adrs = set(ADR_DIRECTORY.glob("*.md")) - {ADR_INDEX, ADR_TEMPLATE}
+
     checked = broken = 0
-    for source in (ROOT / "README.md", *sorted(DOCS.rglob("*.md"))):
+    for source in (ROOT / "README.md", *sorted(documents)):
         for link in read_document(source).links:
             url = urlsplit(link)
             if url.scheme:
@@ -93,9 +114,6 @@ def main():
                 if not target.is_relative_to(ROOT):
                     reason = "target is outside the repository"
                 elif not target.exists():
-                    if target in planned:
-                        pending.add(target)
-                        continue
                     reason = "target does not exist"
                 elif fragment and target.is_file() and target.suffix.lower() == ".md" and (
                     fragment not in read_document(target).anchors
@@ -108,15 +126,18 @@ def main():
             broken += 1
             print(f"BROKEN {source.relative_to(ROOT)}: {link} ({reason})")
 
-    for target in sorted(pending):
-        print(f"PENDING {target.relative_to(ROOT)}")
-    print(f"Valid relative links: {checked} | Pending files: {len(pending)} | Broken links: {broken}")
+    print(f"Valid relative links: {checked} | Broken links: {broken}")
 
-    adr_count = invalid_adrs = 0
-    for source in sorted(ADR_DIRECTORY.glob("*.md")):
-        if source.name in {"README.md", "0000-template.md"}:
-            continue
-        adr_count += 1
+    missing_rows = 0
+    for index, expected in ((DOCS_INDEX, documents - adrs - {DOCS_INDEX}), (ADR_INDEX, adrs)):
+        unindexed = expected - indexed_files(index)
+        missing_rows += len(unindexed)
+        for source in sorted(unindexed):
+            print(f"UNINDEXED {source.relative_to(ROOT)}: add a Path row in {index.relative_to(ROOT)}")
+    print(f"Documentation files missing index rows: {missing_rows}")
+
+    invalid_adrs = 0
+    for source in sorted(adrs):
         tokens = MARKDOWN.parse(source.read_text(encoding="utf-8"))
         sections = {
             tokens[index + 1].content
@@ -128,8 +149,8 @@ def main():
             invalid_adrs += 1
             print(f"ADR {source.relative_to(ROOT)}: missing sections: {', '.join(missing)}")
 
-    print(f"ADR files checked: {adr_count} | ADRs missing required sections: {invalid_adrs}")
-    return int(broken > 0 or invalid_adrs > 0)
+    print(f"ADR files checked: {len(adrs)} | ADRs missing required sections: {invalid_adrs}")
+    return int(broken > 0 or missing_rows > 0 or invalid_adrs > 0)
 
 
 if __name__ == "__main__":
