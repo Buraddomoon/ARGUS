@@ -1,0 +1,25 @@
+.DEFAULT_GOAL := check
+
+python_sources := apps packages scripts/server_imports.py tests
+
+.PHONY: check test fmt
+
+check:
+	PYTHONPATH=. uv run --locked lint-imports
+	uv run --locked ruff check $(python_sources)
+	uv run --locked ruff format --check $(python_sources)
+	uv run --locked mypy $(python_sources)
+	pnpm exec eslint --no-error-on-unmatched-pattern eslint.config.mjs 'apps/web/**/*.{js,mjs,cjs}'
+	pnpm exec tsc -p apps/web/tsconfig.json
+	pnpm exec prettier --check package.json pnpm-workspace.yaml eslint.config.mjs apps/web
+	uv run --locked pytest -m 'not integration and not scanner and not e2e'
+	uv run scripts/docs_check.py
+
+test:
+	uv run --locked pytest
+
+fmt:
+	uv run --locked ruff format $(python_sources)
+	pnpm exec prettier --write package.json pnpm-workspace.yaml eslint.config.mjs apps/web
+
+include infra/local.mk

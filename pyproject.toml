@@ -1,0 +1,48 @@
+[project]
+name = "argus-workspace"
+version = "0.0.0"
+requires-python = ">=3.14,<3.16"
+dependencies = ["argus-server", "argus-cli", "argus-core", "argus-scanners"]
+
+[dependency-groups]
+dev = ["import-linter==2.18", "mypy==2.4.1", "pytest==9.2.0", "ruff==0.17.7"]
+
+[tool.uv]
+package = false
+required-version = ">=0.13.17"
+
+[tool.uv.workspace]
+members = ["apps/server", "apps/cli", "packages/core", "packages/scanners"]
+
+[tool.uv.sources]
+argus-server = { workspace = true }
+argus-cli = { workspace = true }
+argus-core = { workspace = true }
+argus-scanners = { workspace = true }
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["apps/server", "apps/cli", "packages/core", "packages/scanners"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps", "packages", "tests"]
+markers = [
+    "integration: tests that exercise real services",
+    "scanner: tests that execute real scanners",
+    "e2e: end-to-end tests",
+]
+
+[tool.importlinter]
+root_package = "argus_server"
+contract_types = ["server_modules: scripts.server_imports.ServerModules"]
+
+[[tool.importlinter.contracts]]
+name = "Server modules communicate through services"
+type = "server_modules"
