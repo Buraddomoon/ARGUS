@@ -3,7 +3,10 @@ compose := docker compose --project-directory . -f $(compose_file) --profile cor
 
 .PHONY: up down compose-ready
 
+# Use Compose's environment resolution while requiring a password only for startup.
 up: compose-ready
+	@printf '%s\n' 'x-required-postgres-password: "$${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or export it in your shell.}"' | \
+		$(compose) -f - config --quiet
 	$(compose) up -d
 
 down: compose-ready

@@ -6,6 +6,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- A local Compose stack with healthy PostgreSQL and Redis, persistent volumes, and separate edge, backend, and scanner networks.
 - Local pre-commit checks for lint, types, formatting, staged secrets, environment files and large files, installed with `make install-hooks`.
 - Installable Python and pnpm workspaces, shared Make targets with optional root `.env` support for Compose, and a server module import check.
 - Agent session instructions, a vulnerability disclosure policy, and GitHub pull request and issue templates.
