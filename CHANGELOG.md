@@ -46,3 +46,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-025](docs/architecture/decisions/0025-git-workflow.md) records the `main`-only Git workflow, CI policy, and approval and publication of releases.
 - [ADR-026](docs/architecture/decisions/0026-supply-chain.md) records dependency locking, artifact verification, and ARGUS's weekly repository selfscan.
 - [ADR-027](docs/architecture/decisions/0027-github-integration.md) records read-only GitHub access, optional SARIF publication from the user's workflow, and a future GitHub App.
+- [ADR-028](docs/architecture/decisions/0028-observability.md) records structured logs, Prometheus metrics, and health checks that work without an external monitoring stack.
