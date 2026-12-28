@@ -13,16 +13,22 @@ def database_url_from_env() -> str:
     return url
 
 
-def create_database_engine(url: str | URL) -> Engine:
+def create_database_engine(
+    url: str | URL, *, connect_timeout: int | None = None
+) -> Engine:
     database_url = make_url(url)
     if database_url.drivername == "postgresql":
         database_url = database_url.set(drivername="postgresql+psycopg")
     if database_url.drivername != "postgresql+psycopg":
         raise ValueError("ARGUS requires a postgresql+psycopg connection URL.")
 
+    connect_args: dict[str, str | int] = {"options": "-c timezone=UTC"}
+    if connect_timeout is not None:
+        connect_args["connect_timeout"] = connect_timeout
+
     return create_engine(
         database_url,
-        connect_args={"options": "-c timezone=UTC"},
+        connect_args=connect_args,
         pool_pre_ping=True,
         hide_parameters=True,
     )

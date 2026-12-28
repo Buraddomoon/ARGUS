@@ -10,15 +10,27 @@ docker compose --project-directory . -f infra/compose.yml --profile core ps
 make down
 ```
 
-`make up` requires a non-empty `POSTGRES_PASSWORD` from the shell or the root `.env` before running `docker compose --project-directory . -f infra/compose.yml --profile core up -d`. PostgreSQL and Redis should reach `healthy`, with no host ports published. PostgreSQL reads its initialization variables when its data volume is empty. `make down` works without the password and preserves named volumes.
+`make up` requires a non-empty `POSTGRES_PASSWORD` from the shell or the root `.env`. Caddy, the API, PostgreSQL and Redis should reach `healthy`, with no host ports published. PostgreSQL reads its initialization variables when its data volume is empty. `make down` works without the password and preserves named volumes.
 
 | Profile | Status |
 | --- | --- |
-| `core` | Runs PostgreSQL and Redis. `web` (Caddy), `api`, `worker` and `cron` are zero-replica placeholders while their application entrypoints are developed. |
-| `scan` | Planned. Reserves `runner` on `sandbox`. Scanner execution is tracked in [#112](https://github.com/Buraddomoon/ARGUS/issues/112). |
-| `dast` | Planned. The isolated DAST lab is tracked in [#317](https://github.com/Buraddomoon/ARGUS/issues/317). |
-| `dev` | Planned. Local notification helpers are tracked in [#257](https://github.com/Buraddomoon/ARGUS/issues/257). |
+| `core` | Runs `web` (Caddy), `api`, PostgreSQL and Redis. `worker` and `cron` are zero-replica placeholders. |
+| `scan` | Reserves `runner` on `sandbox` for scanner execution. |
+| `dast` | Reserves a profile for the isolated DAST lab. |
+| `dev` | Reserves a profile for local notification helpers. |
 
 `edge` contains `web`. `backend` connects `web`, `api`, `worker`, `cron`, `postgres` and `redis`. The internal `sandbox` contains only `redis` and the `runner` placeholder. No service mounts the container engine socket.
 
 `postgres-data` and `redis-data` persist service state. `workspaces` is reserved for the worker and runner to share scan workspaces. `scanner-db` reserves the name for scanner database data that later scanner containers will mount read-only.
+
+## API health and metrics
+
+Caddy serves HTTP within `edge` at `http://web:8080` and proxies `/api/*` and `/health/*` to the API. `/health/live` returns `200` while the API is serving. `/health/ready` checks PostgreSQL, Redis and the `argus:worker:heartbeat` Redis key. It returns `503` with Problem Details until the worker heartbeat is present. Optional components report `disabled` without affecting readiness. `/api/v1/meta` reports the API and server versions and the results-bundle format version for this API contract.
+
+Scrape Prometheus at `http://api:8000/metrics` from `backend`. Caddy returns `404` for `/metrics` on `edge`. The API exports request counts and latency with route templates as labels.
+
+Compose uses the PostgreSQL initialization settings to connect to `postgres` and defaults to `redis://redis:6379/0`. Set `ARGUS_DATABASE_URL` or `ARGUS_REDIS_URL` to override those connections. `ARGUS_WEB_ORIGIN` optionally grants CORS access to one exact origin for a separately served web client. The API sends HSTS when served over HTTPS. The local Caddy listener uses HTTP inside the Compose networks.
+
+For a server run outside Compose, export the API settings before launching `uv run --locked uvicorn argus_server.app:create_app --factory --no-access-log`. Set `ARGUS_SECRETS_DIR` to a directory with files named after their variables, such as `ARGUS_DATABASE_URL` or `ARGUS_POSTGRES_PASSWORD`, to load API secrets from files. Environment variables take precedence over those files. Compose reads the root `.env` for interpolation.
+
+Run the integration check with `ARGUS_TEST_API_COMPOSE=1 uv run --locked pytest -m integration -s tests/integration/test_api_edge.py`. It builds a disposable project and verifies the routes from both Docker networks.

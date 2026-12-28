@@ -1,0 +1,13 @@
+{
+	admin off
+}
+
+:8080 {
+	@server path /api/* /health/*
+	handle @server {
+		reverse_proxy api:8000
+	}
+	handle {
+		respond 404
+	}
+}
