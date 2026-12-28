@@ -1,0 +1,6 @@
+# Use only with a disposable Compose project for migration tests.
+services:
+  postgres:
+    ports:
+      - target: 5432
+        host_ip: 127.0.0.1
