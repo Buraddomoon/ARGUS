@@ -41,3 +41,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-020](docs/architecture/decisions/0020-frontend.md) records the frontend stack, shareable URL filters, and when the web app clears its query cache.
 - [ADR-021](docs/architecture/decisions/0021-cli.md) records the CLI stack, token storage, output and exit code compatibility, and supported platforms.
 - [ADR-022](docs/architecture/decisions/0022-reports.md) records the report formats, required metadata, and export safeguards.
+- [ADR-023](docs/architecture/decisions/0023-dast-scope.md) records the passive DAST policy for authorized targets in the isolated lab.
