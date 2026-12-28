@@ -3,7 +3,7 @@
 # dependencies = ["markdown-it-py==4.0.0"]
 # ///
 
-"""Check relative links and Markdown anchors in the project documentation."""
+"""Check documentation links, Markdown anchors and required ADR sections."""
 
 import re
 from functools import cache
@@ -16,10 +16,12 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-INDEXES = (DOCS / "README.md", DOCS / "architecture/decisions/README.md")
+ADR_DIRECTORY = DOCS / "architecture/decisions"
+INDEXES = (DOCS / "README.md", ADR_DIRECTORY / "README.md")
 PLANNED_ROW = re.compile(r"\| *\[`([^`\n]+)`\]\([^)\n]+\) *\| *Planned *\| *$", re.MULTILINE)
 MARKDOWN = MarkdownIt("commonmark").enable(["table", "strikethrough"])
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+ADR_SECTIONS = ("Status", "Date", "Context", "Decision", "Alternatives considered", "Consequences")
 
 
 class Document(HTMLParser):
@@ -109,7 +111,25 @@ def main():
     for target in sorted(pending):
         print(f"PENDING {target.relative_to(ROOT)}")
     print(f"Valid relative links: {checked} | Pending files: {len(pending)} | Broken links: {broken}")
-    return int(broken > 0)
+
+    adr_count = invalid_adrs = 0
+    for source in sorted(ADR_DIRECTORY.glob("*.md")):
+        if source.name in {"README.md", "0000-template.md"}:
+            continue
+        adr_count += 1
+        tokens = MARKDOWN.parse(source.read_text(encoding="utf-8"))
+        sections = {
+            tokens[index + 1].content
+            for index, token in enumerate(tokens)
+            if token.type == "heading_open" and token.tag == "h2" and token.level == 0
+        }
+        missing = [section for section in ADR_SECTIONS if section not in sections]
+        if missing:
+            invalid_adrs += 1
+            print(f"ADR {source.relative_to(ROOT)}: missing sections: {', '.join(missing)}")
+
+    print(f"ADR files checked: {adr_count} | ADRs missing required sections: {invalid_adrs}")
+    return int(broken > 0 or invalid_adrs > 0)
 
 
 if __name__ == "__main__":

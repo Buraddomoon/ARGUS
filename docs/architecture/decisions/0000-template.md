@@ -2,7 +2,7 @@
 
 ## Status
 
-<!-- Use the current status. Link to a superseding ADR when applicable. -->
+<!-- Use the current status. Record successor links in the ADR index (README.md). -->
 
 ## Date
 
