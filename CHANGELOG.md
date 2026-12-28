@@ -48,3 +48,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-027](docs/architecture/decisions/0027-github-integration.md) records read-only GitHub access, optional SARIF publication from the user's workflow, and a future GitHub App.
 - [ADR-028](docs/architecture/decisions/0028-observability.md) records structured logs, Prometheus metrics, and health checks that work without an external monitoring stack.
 - [ADR-029](docs/architecture/decisions/0029-notifications.md) records notification delivery through the shared outbox, with in-app notices, signed webhooks, optional SMTP, deduplication, and digests.
+- [ADR-030](docs/architecture/decisions/0030-greenbone.md) records the XML-first Greenbone integration, read-only report retrieval over GMP, and the real-lab acceptance requirement.
