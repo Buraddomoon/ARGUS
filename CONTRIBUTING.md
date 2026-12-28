@@ -109,8 +109,8 @@ Use a separate worktree (`git worktree add`) if you need to keep other local wor
 ## Documentation
 
 - The README is the reference until each part moves into its own file under `docs/`.
-- `docs/README.md` indexes those files. It is created first, with one row already reserved for every planned document, so a pull request that writes a planned document adds only its own file and leaves the index alone.
-- Once the planned set is complete and its links are checked, a pull request that creates a **new** document adds its own row to `docs/README.md` in the same pull request and edits no other row.
+- A pull request that creates a Markdown document under `docs/` adds its row to [the documentation index](docs/README.md) in the same pull request. Add rows for individual decision records to the [architecture decision index](docs/architecture/decisions/README.md).
+- Keep the index change to the new document's row and put the relative file link in the `Path` column. The [documentation link check](README.md#documentation-link-check) requires each file to have a row in its index.
 - Keep existing headings and anchors when you edit a README section; issues and other documents link to them.
 
 ## Changelog

@@ -223,7 +223,7 @@ Completing an integration requires a real test. Record missing evidence as pendi
 
 ## Documentation
 
-The [documentation index](docs/README.md) lists the detailed references under `docs/`. The README summarizes published sections and holds the remaining specification as it moves into those files.
+The [documentation index](docs/README.md) lists the detailed references under `docs/`.
 
 Nobody needs to read everything before starting. Follow the path for your profile:
 
@@ -247,7 +247,9 @@ With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, ru
 uv run scripts/docs_check.py
 ```
 
-The checker scans this README and Markdown files under `docs/` for relative links, images and Markdown anchors. It skips external URLs and reports missing targets listed as `Planned` in the indexes as pending. Links that start with `/`, missing targets outside the planned set, and missing Markdown anchors cause a nonzero exit.
+The checker scans this README and Markdown files under `docs/` for relative links, images and Markdown anchors. It skips external URLs. Links that start with `/`, missing targets, and missing Markdown anchors cause a nonzero exit.
+
+The documentation index must have a row for each Markdown file under `docs/`. Individual architecture decision records have their rows in the architecture decision index. Both indexes use relative file links in the `Path` column.
 
 The same command checks that each architecture decision record has the six level-two headings from the [ADR template](docs/architecture/decisions/0000-template.md). Missing headings are reported by file and cause a nonzero exit.
 
