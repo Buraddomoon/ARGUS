@@ -124,10 +124,13 @@ From the repository root, use Python 3.14.11 with uv 0.13.17 or later, Node.js 2
 ```bash
 uv sync
 pnpm install
+uv tool install pre-commit==4.7.0
+make install-hooks
 ```
 
 | Command | What it does |
 |---|---|
+| `make install-hooks` | Install the local Git pre-commit hook and prepare its pinned dependencies. The first installation needs network access. |
 | `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest tests and the documentation link check. |
 | `make test` | Run the full local pytest suite. |
 | `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
@@ -136,6 +139,10 @@ pnpm install
 Keep server domain packages under `argus_server.modules`. Every directory containing Python modules and its parent packages under `argus_server` need an `__init__.py` so the import checker can analyze the full package tree. A domain imports another domain through its `service` layer. Only code in the owning domain may import its `repository` layer.
 
 For local Compose overrides, copy `.env.example` to `.env` in the repository root and set the documented values. Compose loads that file when present, and Git ignores it.
+
+The hook checks staged Python files under `apps/`, `packages/`, `scripts/` and `tests/` with Ruff and mypy, and staged web files and workspace configuration with ESLint or Prettier where supported. It scans the staged diff with Gitleaks and blocks files over 500 KiB and forcibly staged `.env` or `.env.*` files. The root `.env.example` template may be committed. Run `pre-commit run` to check staged changes before committing and `make check` for workspace-wide validation.
+
+For an intentionally synthetic lab finding, get a reviewed exception in [`.gitleaks.toml`](.gitleaks.toml) that matches both the exact path under `demo/` or `fixtures/` and the exact fake value. Keep inline suppressions and `.gitleaksignore` out of the repository.
 
 Before asking for review, run `git diff --check` and check the GitHub preview of changed Markdown files for tables, links and diagrams. The [documentation link check](README.md#documentation-link-check) also runs by itself.
 

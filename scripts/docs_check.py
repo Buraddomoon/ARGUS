@@ -9,11 +9,11 @@ import re
 from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import cast
 from urllib.parse import unquote, urlsplit
 
 from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -23,33 +23,43 @@ ADR_INDEX = ADR_DIRECTORY / "README.md"
 ADR_TEMPLATE = ADR_DIRECTORY / "0000-template.md"
 MARKDOWN = MarkdownIt("commonmark").enable(["table", "strikethrough"])
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
-ADR_SECTIONS = ("Status", "Date", "Context", "Decision", "Alternatives considered", "Consequences")
+ADR_SECTIONS = (
+    "Status",
+    "Date",
+    "Context",
+    "Decision",
+    "Alternatives considered",
+    "Consequences",
+)
 
 
 class Document(HTMLParser):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
-        self.links = []
-        self.anchors = set()
-        self.heading_ids = set()
-        self.heading_text = None
+        self.links: list[str] = []
+        self.anchors: set[str] = set()
+        self.heading_ids: set[str] = set()
+        self.heading_text: list[str] | None = None
 
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
         destination = {"a": "href", "img": "src"}.get(tag)
-        if destination in attrs and attrs[destination] is not None:
-            self.links.append(attrs[destination])
-        anchor = attrs.get("id") or (attrs.get("name") if tag == "a" else None)
+        target = attributes.get(destination) if destination is not None else None
+        if target is not None:
+            self.links.append(target)
+        anchor = attributes.get("id") or (
+            attributes.get("name") if tag == "a" else None
+        )
         if anchor:
             self.anchors.add(anchor)
         if tag in HEADINGS:
             self.heading_text = []
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         if self.heading_text is not None:
             self.heading_text.append(data)
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         if tag not in HEADINGS or self.heading_text is None:
             return
         title = "".join(self.heading_text).strip().lower()
@@ -65,14 +75,14 @@ class Document(HTMLParser):
 
 
 @cache
-def read_document(path):
+def read_document(path: Path) -> Document:
     document = Document()
     document.feed(MARKDOWN.render(path.read_text(encoding="utf-8")))
     document.close()
     return document
 
 
-def indexed_files(index):
+def indexed_files(index: Path) -> set[Path]:
     tree = SyntaxTreeNode(MARKDOWN.parse(index.read_text(encoding="utf-8")))
     files = set()
     for table in (node for node in tree.children if node.type == "table"):
@@ -87,14 +97,14 @@ def indexed_files(index):
             for row in body.children:
                 cell = row.children[path_column].children[0]
                 for link in (node for node in cell.children if node.type == "link"):
-                    url = urlsplit(link.attrs["href"])
+                    url = urlsplit(cast(str, link.attrs["href"]))
                     path = unquote(url.path)
                     if path and not (url.scheme or url.netloc or path.startswith("/")):
                         files.add((index.parent / path).resolve())
     return files
 
 
-def main():
+def main() -> int:
     documents = set(DOCS.rglob("*.md"))
     adrs = set(ADR_DIRECTORY.glob("*.md")) - {ADR_INDEX, ADR_TEMPLATE}
 
@@ -115,8 +125,11 @@ def main():
                     reason = "target is outside the repository"
                 elif not target.exists():
                     reason = "target does not exist"
-                elif fragment and target.is_file() and target.suffix.lower() == ".md" and (
-                    fragment not in read_document(target).anchors
+                elif (
+                    fragment
+                    and target.is_file()
+                    and target.suffix.lower() == ".md"
+                    and (fragment not in read_document(target).anchors)
                 ):
                     reason = "Markdown anchor does not exist"
                 else:
@@ -129,11 +142,16 @@ def main():
     print(f"Valid relative links: {checked} | Broken links: {broken}")
 
     missing_rows = 0
-    for index, expected in ((DOCS_INDEX, documents - adrs - {DOCS_INDEX}), (ADR_INDEX, adrs)):
+    for index, expected in (
+        (DOCS_INDEX, documents - adrs - {DOCS_INDEX}),
+        (ADR_INDEX, adrs),
+    ):
         unindexed = expected - indexed_files(index)
         missing_rows += len(unindexed)
         for source in sorted(unindexed):
-            print(f"UNINDEXED {source.relative_to(ROOT)}: add a Path row in {index.relative_to(ROOT)}")
+            print(
+                f"UNINDEXED {source.relative_to(ROOT)}: add a Path row in {index.relative_to(ROOT)}"
+            )
     print(f"Documentation files missing index rows: {missing_rows}")
 
     invalid_adrs = 0
@@ -147,9 +165,13 @@ def main():
         missing = [section for section in ADR_SECTIONS if section not in sections]
         if missing:
             invalid_adrs += 1
-            print(f"ADR {source.relative_to(ROOT)}: missing sections: {', '.join(missing)}")
+            print(
+                f"ADR {source.relative_to(ROOT)}: missing sections: {', '.join(missing)}"
+            )
 
-    print(f"ADR files checked: {len(adrs)} | ADRs missing required sections: {invalid_adrs}")
+    print(
+        f"ADR files checked: {len(adrs)} | ADRs missing required sections: {invalid_adrs}"
+    )
     return int(broken > 0 or missing_rows > 0 or invalid_adrs > 0)
 
 

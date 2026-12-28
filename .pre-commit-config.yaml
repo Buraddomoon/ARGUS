@@ -1,0 +1,69 @@
+minimum_pre_commit_version: "4.7.0"
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: forbid-env-files
+        name: Block staged environment files
+        entry: Commit only the root .env.example template. Keep local environment files out of Git.
+        language: fail
+        files: '(^|/)\.env($|\.)'
+        exclude: '^\.env\.example$'
+        types: []
+      - id: forbid-gitleaks-ignore
+        name: Require reviewed Gitleaks allowlist entries
+        # Gitleaks reads the root ignore file even when it is untracked.
+        entry: >-
+          sh -c 'if [ -e .gitleaksignore ] || [ -L .gitleaksignore ]; then
+          echo "Remove .gitleaksignore and record reviewed synthetic findings in .gitleaks.toml." >&2;
+          exit 1;
+          fi'
+        language: unsupported
+        always_run: true
+        pass_filenames: false
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        name: Block staged files larger than 500 KiB
+        args: [--enforce-all, --maxkb=500]
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        entry: gitleaks git --staged --redact=100 --ignore-gitleaks-allow --config=.gitleaks.toml
+        always_run: true
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint
+        entry: uv run --locked ruff check --
+        language: unsupported
+        # Match python_sources in Makefile.
+        files: &python_sources '^(apps|packages|scripts|tests)/'
+        types: [python]
+      - id: ruff-format
+        name: Ruff format check
+        entry: uv run --locked ruff format --check --
+        language: unsupported
+        files: *python_sources
+        types: [python]
+      - id: mypy
+        name: mypy type check
+        entry: uv run --locked mypy --
+        language: unsupported
+        files: *python_sources
+        types: [python]
+        require_serial: true
+      - id: eslint
+        name: ESLint
+        entry: pnpm --config.verify-deps-before-run=false exec eslint --
+        language: unsupported
+        files: '^(eslint\.config\.mjs|apps/web/.*\.[cm]?js)$'
+      - id: prettier
+        name: Prettier format check
+        entry: pnpm --config.verify-deps-before-run=false exec prettier --check --ignore-unknown --
+        language: unsupported
+        files: '^(package\.json$|pnpm-workspace\.yaml$|eslint\.config\.mjs$|apps/web/)'
