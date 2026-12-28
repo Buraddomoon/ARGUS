@@ -1,5 +1,5 @@
 compose_file := infra/compose.yml
-compose := docker compose -f $(compose_file) --profile core
+compose := docker compose --project-directory . -f $(compose_file) --profile core
 
 .PHONY: up down compose-ready
 

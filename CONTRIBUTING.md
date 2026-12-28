@@ -133,9 +133,9 @@ pnpm install
 | `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
 | `make up` / `make down` | Start and stop the local Compose stack using the `core` profile when `infra/compose.yml` is available. The targets currently report the pending stack. |
 
-Keep server domain packages under `argus_server.modules`. A domain imports another domain through its `service` layer. Only code in the owning domain may import its `repository` layer.
+Keep server domain packages under `argus_server.modules`. Every directory containing Python modules and its parent packages under `argus_server` need an `__init__.py` so the import checker can analyze the full package tree. A domain imports another domain through its `service` layer. Only code in the owning domain may import its `repository` layer.
 
-For local Compose overrides, copy `.env.example` to `.env` and set the documented values. Git ignores the local file.
+For local Compose overrides, copy `.env.example` to `.env` in the repository root and set the documented values. Compose loads that file when present, and Git ignores it.
 
 Before asking for review, run `git diff --check` and check the GitHub preview of changed Markdown files for tables, links and diagrams. The [documentation link check](README.md#documentation-link-check) also runs by itself.
 
