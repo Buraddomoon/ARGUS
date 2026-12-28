@@ -49,3 +49,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-028](docs/architecture/decisions/0028-observability.md) records structured logs, Prometheus metrics, and health checks that work without an external monitoring stack.
 - [ADR-029](docs/architecture/decisions/0029-notifications.md) records notification delivery through the shared outbox, with in-app notices, signed webhooks, optional SMTP, deduplication, and digests.
 - [ADR-030](docs/architecture/decisions/0030-greenbone.md) records the XML-first Greenbone integration, read-only report retrieval over GMP, and the real-lab acceptance requirement.
+
+### Changed
+
+- The architecture decision index now lists all 30 accepted records, and the documentation check verifies that every ADR contains the six template sections.
