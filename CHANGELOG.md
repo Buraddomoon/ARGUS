@@ -40,3 +40,4 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - [ADR-019](docs/architecture/decisions/0019-secrets-handling.md) records how ARGUS redacts detected secrets and encrypts integration credentials with keys kept outside the database.
 - [ADR-020](docs/architecture/decisions/0020-frontend.md) records the frontend stack, shareable URL filters, and when the web app clears its query cache.
 - [ADR-021](docs/architecture/decisions/0021-cli.md) records the CLI stack, token storage, output and exit code compatibility, and supported platforms.
+- [ADR-022](docs/architecture/decisions/0022-reports.md) records the report formats, required metadata, and export safeguards.
