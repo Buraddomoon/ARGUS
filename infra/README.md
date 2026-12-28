@@ -10,7 +10,7 @@ docker compose --project-directory . -f infra/compose.yml --profile core ps
 make down
 ```
 
-`make up` runs `docker compose --project-directory . -f infra/compose.yml --profile core up -d`. Compose uses the repository root as its project directory and reads the root `.env`. PostgreSQL and Redis should reach `healthy`, with no host ports published. PostgreSQL reads its initialization variables when its data volume is empty. `make down` preserves named volumes.
+`make up` requires a non-empty `POSTGRES_PASSWORD` from the shell or the root `.env` before running `docker compose --project-directory . -f infra/compose.yml --profile core up -d`. PostgreSQL and Redis should reach `healthy`, with no host ports published. PostgreSQL reads its initialization variables when its data volume is empty. `make down` works without the password and preserves named volumes.
 
 | Profile | Status |
 | --- | --- |
