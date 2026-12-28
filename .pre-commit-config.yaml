@@ -41,16 +41,20 @@ repos:
         name: Ruff lint
         entry: uv run --locked ruff check --
         language: unsupported
+        # Match python_sources in Makefile.
+        files: &python_sources '^(apps|packages|scripts|tests)/'
         types: [python]
       - id: ruff-format
         name: Ruff format check
         entry: uv run --locked ruff format --check --
         language: unsupported
+        files: *python_sources
         types: [python]
       - id: mypy
         name: mypy type check
         entry: uv run --locked mypy --
         language: unsupported
+        files: *python_sources
         types: [python]
         require_serial: true
       - id: eslint

@@ -140,7 +140,7 @@ Keep server domain packages under `argus_server.modules`. Every directory contai
 
 For local Compose overrides, copy `.env.example` to `.env` in the repository root and set the documented values. Compose loads that file when present, and Git ignores it.
 
-The hook checks staged Python files with Ruff and mypy, and staged web files and workspace configuration with ESLint or Prettier where supported. It scans the staged diff with Gitleaks and blocks files over 500 KiB and forcibly staged `.env` or `.env.*` files. The root `.env.example` template may be committed. Run `pre-commit run` to check staged changes before committing and `make check` for workspace-wide validation.
+The hook checks staged Python files under `apps/`, `packages/`, `scripts/` and `tests/` with Ruff and mypy, and staged web files and workspace configuration with ESLint or Prettier where supported. It scans the staged diff with Gitleaks and blocks files over 500 KiB and forcibly staged `.env` or `.env.*` files. The root `.env.example` template may be committed. Run `pre-commit run` to check staged changes before committing and `make check` for workspace-wide validation.
 
 For an intentionally synthetic lab finding, get a reviewed exception in [`.gitleaks.toml`](.gitleaks.toml) that matches both the exact path under `demo/` or `fixtures/` and the exact fake value. Keep inline suppressions and `.gitleaksignore` out of the repository.
 

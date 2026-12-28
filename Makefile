@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := check
 
-python_sources := apps packages scripts/server_imports.py tests
+python_sources := apps packages scripts tests
 
 .PHONY: check test fmt install-hooks
 
