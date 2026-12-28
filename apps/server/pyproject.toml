@@ -3,7 +3,13 @@ name = "argus-server"
 version = "0.0.0"
 description = "ARGUS server"
 requires-python = ">=3.14,<3.16"
-dependencies = ["argus-core", "argus-scanners"]
+dependencies = [
+    "alembic==1.20.1",
+    "argus-core",
+    "argus-scanners",
+    "psycopg[binary]==3.3.10",
+    "sqlalchemy==2.1.10",
+]
 
 [build-system]
 requires = ["uv_build==0.13.17"]
