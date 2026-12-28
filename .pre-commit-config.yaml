@@ -13,10 +13,15 @@ repos:
         types: []
       - id: forbid-gitleaks-ignore
         name: Require reviewed Gitleaks allowlist entries
-        entry: Record reviewed synthetic findings in .gitleaks.toml.
-        language: fail
-        files: '^\.gitleaksignore$'
-        types: []
+        # Gitleaks reads the root ignore file even when it is untracked.
+        entry: >-
+          sh -c 'if [ -e .gitleaksignore ] || [ -L .gitleaksignore ]; then
+          echo "Remove .gitleaksignore and record reviewed synthetic findings in .gitleaks.toml." >&2;
+          exit 1;
+          fi'
+        language: unsupported
+        always_run: true
+        pass_filenames: false
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
