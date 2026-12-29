@@ -4,6 +4,21 @@ x-placeholder: &placeholder
   scale: 0
   entrypoint: ["/bin/false"]
 
+x-server: &server
+  image: ${COMPOSE_PROJECT_NAME:-argus}-api
+  build:
+    context: .
+    dockerfile: infra/server.Dockerfile
+  pull_policy: build
+
+x-server-environment: &server-environment
+  ARGUS_DATABASE_URL: ${ARGUS_DATABASE_URL:-}
+  ARGUS_POSTGRES_HOST: postgres
+  ARGUS_POSTGRES_DB: ${POSTGRES_DB:-argus}
+  ARGUS_POSTGRES_USER: ${POSTGRES_USER:-argus}
+  ARGUS_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+  ARGUS_REDIS_URL: ${ARGUS_REDIS_URL:-redis://redis:6379/0}
+
 services:
   web:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -21,18 +36,11 @@ services:
       retries: 5
 
   api:
-    build:
-      context: .
-      dockerfile: infra/server.Dockerfile
+    <<: *server
     profiles: [core]
     networks: [backend]
     environment:
-      ARGUS_DATABASE_URL: ${ARGUS_DATABASE_URL:-}
-      ARGUS_POSTGRES_HOST: postgres
-      ARGUS_POSTGRES_DB: ${POSTGRES_DB:-argus}
-      ARGUS_POSTGRES_USER: ${POSTGRES_USER:-argus}
-      ARGUS_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
-      ARGUS_REDIS_URL: ${ARGUS_REDIS_URL:-redis://redis:6379/0}
+      <<: *server-environment
       ARGUS_WEB_ORIGIN: ${ARGUS_WEB_ORIGIN:-}
     depends_on:
       postgres:
@@ -46,16 +54,27 @@ services:
       retries: 5
 
   worker:
-    <<: *placeholder
+    <<: *server
+    command: [argus-worker]
     profiles: [core]
     networks: [backend]
+    environment: *server-environment
+    depends_on:
+      redis:
+        condition: service_healthy
     volumes:
       - workspaces:/workspaces
 
   cron:
-    <<: *placeholder
+    <<: *server
+    command: [argus-cron]
     profiles: [core]
     networks: [backend]
+    environment:
+      ARGUS_REDIS_URL: ${ARGUS_REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      redis:
+        condition: service_healthy
 
   postgres:
     image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc

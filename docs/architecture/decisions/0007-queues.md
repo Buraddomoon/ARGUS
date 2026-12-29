@@ -21,6 +21,7 @@ Use RQ 3.1 with Redis 8 from the [official Redis image](https://hub.docker.com/_
 | `worker` | `scans`, `imports`, `intel`, `risk`, `notify`, `reports`, `default` |
 | `runner` | `sandbox` only |
 
+- The worker parent refreshes `argus:worker:heartbeat` with a 30-second Redis TTL. Its idle dequeue and active job monitoring intervals are 10 seconds. The key expires once no worker refreshes it, and readiness reports the worker as down. The cron queue heartbeat records job execution through RQ and does not refresh this key.
 - Support job timeouts, retries and cancellation. Use `RateLimit` to cap the number of concurrent scans at two by default, with a configurable limit.
 - Make jobs idempotent by key. After a restart, requeue jobs left in the RQ started registry and resume them from the last committed stage.
 - Schedule recurring jobs with native `rq cron`, which supports cron expressions since RQ 2.5. [RQ 2.5 release notes](https://github.com/rq/rq/releases/tag/v2.5)

@@ -6,12 +6,14 @@ from os import environ
 from pathlib import Path
 from secrets import token_urlsafe
 from subprocess import check_output
+from time import time
 from uuid import uuid4
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.integration
+READY_URL = "http://web:8080/health/ready"
 
 HTTP_PROBE = """
 import json
@@ -88,6 +90,52 @@ class Stack:
             timeout=30,
         ).strip()
 
+    def wait_for_worker(self, expected: str, timeout: float) -> float:
+        started = time()
+        result = self.compose(
+            "exec",
+            "-T",
+            "api",
+            "python",
+            "-c",
+            """
+import json
+import sys
+from time import monotonic, sleep, time
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+expected = sys.argv[1]
+deadline = monotonic() + float(sys.argv[2])
+while monotonic() < deadline:
+    try:
+        response = urlopen("http://127.0.0.1:8000/health/ready", timeout=3)
+    except HTTPError as error:
+        response = error
+    with response:
+        body = json.load(response)
+        components = body["components"]
+        assert all(components[name] == "ok" for name in ("api", "postgres", "redis"))
+        if components["worker"] == expected:
+            print(json.dumps([time(), response.status, response.headers.get_content_type(), body]))
+            break
+    sleep(0.1)
+else:
+    raise AssertionError(f"Worker never became {expected}")
+""",
+            expected,
+            str(timeout),
+        )
+        observed, status, media_type, body = json.loads(result)
+        if expected == "down":
+            assert (status, media_type) == (503, "application/problem+json")
+            assert body["type"] == "urn:uuid:03f4343a-438a-4774-ad2f-341423a6c73c"
+        else:
+            assert (status, media_type) == (200, "application/json")
+        elapsed: float = observed - started
+        assert 0 <= elapsed <= timeout
+        return elapsed
+
 
 @pytest.fixture(scope="module")
 def stack() -> Iterator[Stack]:
@@ -98,9 +146,14 @@ def stack() -> Iterator[Stack]:
     stack = Stack()
     try:
         stack.compose("up", "--build", "--wait", "--wait-timeout", "90")
+        stack.wait_for_worker("ok", 15)
         yield stack
     finally:
-        stack.compose("down", "--volumes", "--rmi", "local")
+        stack.compose("down", "--volumes")
+        # The shared server image has a project-specific tag. Remove just that tag.
+        image = f"{stack.project}-api"
+        if check_output(["docker", "image", "ls", "-q", image], timeout=30).strip():
+            check_output(["docker", "image", "rm", image], timeout=30)
 
 
 def test_caddy_routes_and_internal_metrics(stack: Stack) -> None:
@@ -111,46 +164,18 @@ def test_caddy_routes_and_internal_metrics(stack: Stack) -> None:
             "edge",
             HTTP_PROBE,
             f"{web}/health/live",
-            f"{web}/health/ready",
+            READY_URL,
             f"{web}/metrics",
             f"{web}/api/v1/meta",
         ).splitlines(),
     )
     assert live[:2] == [200, "application/json"]
-    assert ready[:2] == [503, "application/problem+json"]
-    problem = json.loads(ready[2])
-    assert problem["type"] == "urn:uuid:03f4343a-438a-4774-ad2f-341423a6c73c"
-    assert {
-        key: problem["components"][key]
-        for key in ("api", "postgres", "redis", "worker")
-    } == {
-        "api": "ok",
-        "postgres": "ok",
-        "redis": "ok",
-        "worker": "down",
-    }
-    assert metrics[0] == 404
-    assert meta[:2] == [200, "application/json"]
-
-    assert (
-        stack.compose(
-            "exec",
-            "-T",
-            "redis",
-            "redis-cli",
-            "SET",
-            "argus:worker:heartbeat",
-            "test",
-            "EX",
-            "30",
-        )
-        == "OK"
-    )
-    ready = json.loads(stack.probe("edge", HTTP_PROBE, f"{web}/health/ready"))
-    assert ready[0] == 200
+    assert ready[:2] == [200, "application/json"]
     components = json.loads(ready[2])["components"]
     assert components["worker"] == "ok"
     assert all(components[name] == "disabled" for name in ("runner", "dast", "smtp"))
+    assert metrics[0] == 404
+    assert meta[:2] == [200, "application/json"]
 
     status, _, metrics_body = json.loads(
         stack.probe("backend", HTTP_PROBE, "http://api:8000/metrics")
@@ -189,9 +214,7 @@ for host in ('api', sys.argv[1]):
 """,
         backend_ip,
     )
-    print(
-        "Caddy live 200, ready 503 without heartbeat and 200 with heartbeat, meta 200"
-    )
+    print("Caddy live 200, ready 200 with the running worker, meta 200.")
     print("Edge metrics 404 and direct API connection blocked. Backend metrics 200.")
 
 
@@ -221,4 +244,95 @@ for scheme, port, forwarded in (('https', 8443, 'http'), ('http', 8080, 'https')
     assert plain == [200, None]
     print(
         "Caddy served HSTS over verified TLS and omitted it over HTTP despite forwarded headers."
+    )
+
+
+def test_rq_worker_and_cron(stack: Stack) -> None:
+    print(
+        stack.compose(
+            "exec",
+            "-T",
+            "api",
+            "python",
+            "-c",
+            """
+from datetime import datetime
+from operator import add
+from time import monotonic, sleep
+from urllib.request import urlopen
+
+from prometheus_client.parser import text_string_to_metric_families
+from redis import Redis
+from rq import Queue, Worker
+from rq.cron import get_cron_job_ids
+from rq.job import Job, JobStatus
+
+from argus_server.cron import QUEUE_HEARTBEAT_JOB
+from argus_server.queues import WORKER_HEARTBEAT_KEY
+from argus_server.settings import Settings
+
+def wait_until(check, timeout):
+    deadline = monotonic() + timeout
+    while monotonic() < deadline:
+        if value := check():
+            return value
+        sleep(0.2)
+    raise AssertionError(f"Condition failed after {timeout} s")
+
+with Redis.from_url(str(Settings().redis_url)) as redis:
+    workers = Worker.all(connection=redis)
+    assert len(workers) == 1
+    assert workers[0].queue_names() == [
+        "scans", "imports", "intel", "risk", "notify", "reports", "default",
+    ]
+    cron_ids = wait_until(lambda: get_cron_job_ids(QUEUE_HEARTBEAT_JOB, redis), 10)
+    probe = Job.fetch(cron_ids[0], connection=redis)
+    assert probe.origin == "default"
+    wait_until(lambda: probe.get_status() == JobStatus.FINISHED, 10)
+    assert datetime.fromisoformat(probe.return_value()).utcoffset().total_seconds() == 0
+    print("rq cron scheduled the default-queue heartbeat job and RQ stored its UTC result.")
+
+    queue = Queue("default", connection=redis)
+    busy = queue.enqueue(sleep, 22, job_timeout=35)
+    wait_until(lambda: busy.get_status() == JobStatus.STARTED, 5)
+    queued = queue.enqueue(add, 20, 22)
+    before = redis.get(WORKER_HEARTBEAT_KEY)
+    assert before is not None
+    assert 0 < redis.pttl(WORKER_HEARTBEAT_KEY) <= 30_000
+
+    def check_busy_heartbeat():
+        assert busy.get_status() == JobStatus.STARTED
+        with urlopen("http://api:8000/health/ready", timeout=3) as response:
+            assert response.status == 200
+        pulse = redis.get(WORKER_HEARTBEAT_KEY)
+        assert pulse is not None
+        return pulse != before
+
+    started = monotonic()
+    wait_until(check_busy_heartbeat, 15)
+    refreshed_after = monotonic() - started
+    with urlopen("http://api:8000/metrics", timeout=3) as response:
+        samples = text_string_to_metric_families(response.read().decode())
+        lag = next(s.value for m in samples for s in m.samples
+                   if s.name == "argus_queue_wait_seconds" and s.labels == {"queue": "default"})
+    assert queued.get_status() == JobStatus.QUEUED
+    assert lag > 0
+    print(f"Busy worker refreshed after {refreshed_after:.1f} s. Readiness stayed 200 "
+          f"with a queued job waiting {lag:.1f} s.")
+
+    wait_until(lambda: queued.get_status() == JobStatus.FINISHED, 20)
+    assert busy.get_status() == JobStatus.FINISHED
+    assert queued.return_value() == 42
+    print("RQ recorded both jobs as finished and stored the queued test result 42.")
+""",
+        )
+    )
+
+    stack.compose("kill", "-s", "SIGKILL", "worker")
+    down_after = stack.wait_for_worker("down", 30)
+    stack.compose("start", "worker")
+    recovered_after = stack.wait_for_worker("ok", 15)
+    print(
+        f"After worker kill, readiness returned 503 with worker down in {down_after:.1f} s. "
+        f"After restart, readiness returned 200 in {recovered_after:.1f} s."
     )
