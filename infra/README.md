@@ -23,6 +23,19 @@ make down
 
 `postgres-data` and `redis-data` persist service state. `workspaces` is reserved for the worker and runner to share scan workspaces. `scanner-db` reserves the name for scanner database data that later scanner containers will mount read-only.
 
+## Open the web application
+
+Compose builds the Vite application and serves it through Caddy at `http://web:8080` on `edge`. For browser access from the host, add a local Compose override that binds only Caddy to loopback:
+
+```yaml
+services:
+  web:
+    ports:
+      - "127.0.0.1:8080:8080"
+```
+
+With that override saved outside the repository, pass it to Compose after `infra/compose.yml` using a second `-f` flag. Open `http://127.0.0.1:8080/status` to view live readiness. Use the same override when stopping the stack.
+
 ## API health and metrics
 
 Caddy serves HTTP within `edge` at `http://web:8080` and proxies `/api/*` and `/health/*` to the API. `/health/live` returns `200` while the API is serving. `/health/ready` checks PostgreSQL, Redis and the `argus:worker:heartbeat` Redis key. The worker refreshes the key every 10 seconds while idle or monitoring a job. With no active worker, the key expires within 30 seconds of the last refresh and readiness returns `503` with the worker `down`. Optional components report `disabled` without affecting readiness. `/api/v1/meta` reports the API and server versions and the results-bundle format version for this API contract.

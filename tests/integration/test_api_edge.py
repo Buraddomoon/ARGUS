@@ -149,10 +149,10 @@ def stack() -> Iterator[Stack]:
         yield stack
     finally:
         stack.compose("down", "--volumes")
-        # The shared server image has a project-specific tag. Remove just that tag.
-        image = f"{stack.project}-api"
-        if check_output(["docker", "image", "ls", "-q", image], timeout=30).strip():
-            check_output(["docker", "image", "rm", image], timeout=30)
+        for service in ("api", "web"):
+            image = f"{stack.project}-{service}"
+            if check_output(["docker", "image", "ls", "-q", image], timeout=30).strip():
+                check_output(["docker", "image", "rm", image], timeout=30)
 
 
 def test_caddy_routes_and_internal_metrics(stack: Stack) -> None:
@@ -215,6 +215,46 @@ for host in ('api', sys.argv[1]):
     )
     print("Caddy live 200, ready 200 with the running worker, meta 200.")
     print("Edge metrics 404 and direct API connection blocked. Backend metrics 200.")
+
+
+def test_caddy_sets_security_headers_on_its_own_responses(stack: Stack) -> None:
+    observed = stack.probe(
+        "edge",
+        """
+import json
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, Request, build_opener
+
+client = build_opener(ProxyHandler({}))
+for path in ("/status", "/_assets/inter-OFL.txt", "/_assets/missing.woff2", "/metrics", "/health/live", "/api/v1/meta"):
+    try:
+        response = client.open(Request(f"http://web:8080{path}", method="HEAD" if path == "/status" else "GET"), timeout=5)
+    except HTTPError as error:
+        response = error
+    with response:
+        print(json.dumps([response.status, response.headers.get_all("Content-Security-Policy"),
+                          response.headers.get_all("X-Content-Type-Options"),
+                          response.headers.get_all("Referrer-Policy")]))
+""",
+    )
+    web_csp = (
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+    )
+    api_csp = "default-src 'none'; frame-ancestors 'none'"
+    assert list(map(json.loads, observed.splitlines())) == [
+        [status, [policy], ["nosniff"], ["no-referrer"]]
+        for status, policy in (
+            (200, web_csp),
+            (200, web_csp),
+            (404, web_csp),
+            (404, web_csp),
+            (200, api_csp),
+            (200, api_csp),
+        )
+    ]
+    print(
+        "Caddy HTML, asset and 404 headers matched policy; API headers appeared once."
+    )
 
 
 def test_caddy_hsts_uses_tls_connection(stack: Stack) -> None:

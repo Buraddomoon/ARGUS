@@ -6,6 +6,8 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- A web shell with grouped navigation, dark and light themes, Brazilian Portuguese by default, and a live status page with accessible explanations for unavailable components. Caddy serves the application with a same-origin Content Security Policy.
+
 - RQ worker and cron entrypoints in the local stack, with worker readiness, separate queue wait metrics, delayed retries, Redis reconnects for cron, and redacted JSON job logs.
 - A FastAPI baseline with version metadata, redacted JSON request logs, Problem Details, health checks through Caddy, HSTS for TLS connections, and internal Prometheus metrics.
 - Shared PostgreSQL models and sessions, Alembic migrations, and database triggers for insert-only history.

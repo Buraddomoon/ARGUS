@@ -1,0 +1,48 @@
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --font-sans: "Inter Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-primary: var(--primary-fill);
+  --color-primary-foreground: var(--white);
+  --color-accent: var(--accent-fill);
+  --color-accent-foreground: var(--white);
+  --color-accent-text: var(--accent-text);
+  --color-muted-accent: var(--muted-accent-fill);
+  --color-muted-accent-foreground: var(--white);
+  --color-muted-accent-text: var(--muted-accent-text);
+  --color-critical: var(--critical-fill);
+  --color-critical-foreground: var(--white);
+  --color-critical-text: var(--critical-text);
+  --color-high: var(--high-fill);
+  --color-high-foreground: var(--on-dark-fill);
+  --color-high-text: var(--high-text);
+  --color-medium: var(--medium-fill);
+  --color-medium-foreground: var(--on-dark-fill);
+  --color-medium-text: var(--medium-text);
+  --color-low: var(--low-fill);
+  --color-low-foreground: var(--white);
+  --color-low-text: var(--low-text);
+  --color-info: var(--info-fill);
+  --color-info-foreground: var(--white);
+  --color-info-text: var(--info-text);
+  --color-border: color-mix(in srgb, var(--info-text) 27%, transparent);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+}
