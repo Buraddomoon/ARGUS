@@ -3,6 +3,7 @@
 from alembic import context
 from argus_server.database.base import Base
 from argus_server.database.session import create_database_engine, database_url_from_env
+from argus_server.modules.outbox import repository  # noqa: F401 (register model metadata)
 from sqlalchemy import Connection
 
 

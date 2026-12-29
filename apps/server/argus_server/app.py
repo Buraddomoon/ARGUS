@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 
 from argus_server.database.session import create_database_engine
 from argus_server.health import router as health_router
+from argus_server.modules.outbox.metrics import OutboxMetrics
 from argus_server.observability import (
     RequestMetrics,
     RequestMiddleware,
@@ -58,10 +59,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 app.state.database = database
                 app.state.redis = redis
                 queue_lag = QueueLag(redis)
+                outbox = OutboxMetrics(database)
                 metrics.registry.register(queue_lag)
+                metrics.registry.register(outbox)
                 try:
                     yield
                 finally:
+                    metrics.registry.unregister(outbox)
                     metrics.registry.unregister(queue_lag)
         finally:
             database.dispose()

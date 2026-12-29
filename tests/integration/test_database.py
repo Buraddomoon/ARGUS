@@ -63,7 +63,7 @@ def test_migration_from_empty_and_previous_revision(
         assert not inspect(connection).has_table("alembic_version")
         connection.rollback()
 
-        command.upgrade(migration_config, "head")
+        command.upgrade(migration_config, INITIAL_REVISION)
         with connection.begin():
             assert (
                 MigrationContext.configure(connection).get_current_revision()
@@ -85,7 +85,7 @@ def test_migration_from_empty_and_previous_revision(
                 )
             )
 
-        command.upgrade(migration_config, "head")
+        command.upgrade(migration_config, INITIAL_REVISION)
         with connection.begin():
             assert (
                 MigrationContext.configure(connection).get_current_revision()

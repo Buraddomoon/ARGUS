@@ -1,0 +1,6 @@
+# Use with compose.postgres.yml in a disposable integration project.
+services:
+  redis:
+    ports:
+      - target: 6379
+        host_ip: 127.0.0.1

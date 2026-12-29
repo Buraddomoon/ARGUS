@@ -15,6 +15,7 @@ from rq.cron import CronScheduler
 from rq.exceptions import SchedulerNotFound, StopRequested
 from rq.scheduler import RQScheduler
 
+from argus_server.modules.outbox.jobs import OUTBOX_DISPATCH_JOB, dispatch_outbox
 from argus_server.observability import configure_rq_logging
 from argus_server.queues import DEFAULT_QUEUE, WORKER_QUEUES
 from argus_server.settings import Settings
@@ -98,6 +99,16 @@ def main() -> None:
             result_ttl=300,
             failure_ttl=300,
             name=QUEUE_HEARTBEAT_JOB,
+        )
+        scheduler.register(
+            dispatch_outbox,
+            DEFAULT_QUEUE,
+            interval=5,
+            job_timeout=30,
+            ttl=30,
+            result_ttl=0,
+            failure_ttl=300,
+            name=OUTBOX_DISPATCH_JOB,
         )
         # RQ has separate schedulers for recurring jobs and delayed retries.
         # Drive both in one process so a Redis reconnect restores both.
