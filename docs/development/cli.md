@@ -4,7 +4,14 @@ This guide describes the target command-line interface for ARGUS. See the [REST 
 
 ## Installation and profiles
 
-Until the package is published, build and install the local wheels.
+From a workspace checkout, run the available commands with uv.
+
+```sh
+uv run --locked argus version
+uv run --locked argus status --output json
+```
+
+The planned standalone installation uses local wheels until the package is published.
 
 ```sh
 make cli-wheels
@@ -13,12 +20,14 @@ uv tool install dist/argus_cli-*.whl --find-links dist/
 
 The installed command is `argus`. Distribution targets include `uv tool` and `pipx`, and a container image for CI. Linux and macOS are supported, with best-effort support for Windows in connected mode.
 
-Profiles live in `~/.config/argus/config.toml`. Select one with `--profile` or `ARGUS_PROFILE`.
+Profiles live in `~/.config/argus/config.toml`. The CLI selects `--profile` first, then `ARGUS_PROFILE`, then `default`. Set `ARGUS_SERVER` to use a server URL directly. With no configuration file or overrides, `status` uses `http://127.0.0.1:8080`.
 
 ```toml
 [profiles.default]
 server = "https://argus.local"
 ```
+
+To connect to a local Compose stack from the host, [publish Caddy on loopback](../../infra/README.md#open-the-web-application). The CLI queries `/health/ready` through Caddy.
 
 The system keyring stores the token. If no keyring is available, ARGUS warns and falls back to a file with permissions `0600`. `ARGUS_TOKEN` is used in CI and is never printed.
 
@@ -83,6 +92,8 @@ argus
 Using `--output` and `--format` together requires `--out FILE`. The document goes to that file and the result summary goes to stdout. Without `--out FILE` this combination is a usage error (exit code 2).
 
 The CLI supports `--quiet` and `--no-color`/`NO_COLOR`. It renders API errors from Problem Details. Within `argus.cli/v1`, exit codes and table columns change only with a deprecation note in the [CHANGELOG](../../CHANGELOG.md), as specified by [ADR-021](../architecture/decisions/README.md#adr-021).
+
+The baseline `version` and `status` commands support `table` and `json`. The version table uses `Name` and `Version`. The status table uses `Component` and `Status`. JSON includes `pagination: null` and an empty `warnings` list for both commands. When readiness returns an HTTP 503 health report, `status` still displays it and exits with code 5. If there is no usable health report, it prints an error on stderr.
 
 ## Exit codes
 
