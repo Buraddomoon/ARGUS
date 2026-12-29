@@ -26,6 +26,7 @@ from argus_server.problems import (
     http_problem,
     invalid_request_problem,
 )
+from argus_server.queues import QueueLag
 from argus_server.settings import Settings
 
 API_VERSION = "v1"
@@ -56,7 +57,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ) as redis:
                 app.state.database = database
                 app.state.redis = redis
-                yield
+                queue_lag = QueueLag(redis)
+                metrics.registry.register(queue_lag)
+                try:
+                    yield
+                finally:
+                    metrics.registry.unregister(queue_lag)
         finally:
             database.dispose()
 

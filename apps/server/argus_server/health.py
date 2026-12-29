@@ -15,8 +15,8 @@ from argus_server.problems import (
     ProblemResponse,
     problem_response,
 )
+from argus_server.queues import WORKER_HEARTBEAT_KEY
 
-WORKER_HEARTBEAT_KEY = "argus:worker:heartbeat"
 DISABLED_COMPONENTS = (
     "runner",
     "scanners",

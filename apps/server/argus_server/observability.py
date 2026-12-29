@@ -7,6 +7,7 @@ from json import JSONDecoder
 from os.path import basename
 from time import perf_counter
 from traceback import walk_tb
+from types import TracebackType
 from uuid import uuid4
 
 import structlog
@@ -137,6 +138,52 @@ def configure_logging() -> None:
     )
 
 
+def exception_details(
+    exception_type: type[BaseException], traceback: TracebackType | None
+) -> dict[str, object]:
+    return {
+        "exception_type": exception_type.__name__,
+        "stack": [
+            {
+                "file": basename(frame.f_code.co_filename),
+                "line": line,
+                "function": frame.f_code.co_name,
+            }
+            for frame, line in walk_tb(traceback)
+        ],
+    }
+
+
+class RQLogHandler(logging.Handler):
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.name == "rq.cron" and record.funcName == "enqueue":
+            # The cron process emits this enqueue event with the RQ job ID.
+            return
+        fields: dict[str, object] = {"logger": record.name, "pid": record.process}
+        if (
+            record.name == "rq.worker"
+            and record.funcName == "dequeue_job_and_maintain_ttl"
+            and record.msg == "Worker %s: %s: %s"
+            and isinstance(record.args, tuple)
+        ):
+            # RQ carries the ID in positional arguments before execution begins.
+            _, fields["queue"], fields["job_id"] = record.args
+        if record.exc_info is not None and record.exc_info[0] is not None:
+            fields.update(exception_details(record.exc_info[0], record.exc_info[2]))
+        for name in ("job_id", "queue"):
+            if name in record.__dict__:
+                fields[name] = record.__dict__[name]
+        logger.log(record.levelno, record.getMessage(), **fields)
+
+
+def configure_rq_logging() -> None:
+    configure_logging()
+    rq_logger = logging.getLogger("rq")
+    rq_logger.handlers[:] = [RQLogHandler()]
+    rq_logger.setLevel(logging.INFO)
+    rq_logger.propagate = False
+
+
 class RequestMetrics:
     def __init__(self) -> None:
         self.registry = CollectorRegistry()
@@ -185,15 +232,7 @@ class RequestMiddleware:
         except Exception as exc:  # noqa: BLE001
             logger.error(
                 "unhandled_http_exception",
-                exception_type=type(exc).__name__,
-                stack=[
-                    {
-                        "file": basename(frame.f_code.co_filename),
-                        "line": line,
-                        "function": frame.f_code.co_name,
-                    }
-                    for frame, line in walk_tb(exc.__traceback__)
-                ],
+                **exception_details(type(exc), exc.__traceback__),
             )
             if response_started:
                 # The server must terminate an incomplete response without logging the original exception.

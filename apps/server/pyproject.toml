@@ -13,10 +13,15 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.14.2",
     "redis==8.2.1",
+    "rq==3.1.0",
     "sqlalchemy==2.1.10",
     "structlog==26.1.0",
     "uvicorn==0.58.0",
 ]
+
+[project.scripts]
+argus-worker = "argus_server.worker:main"
+argus-cron = "argus_server.cron:main"
 
 [build-system]
 requires = ["uv_build==0.13.17"]

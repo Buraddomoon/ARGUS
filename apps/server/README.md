@@ -1,5 +1,22 @@
 Installable server package shared by the API, workers, runner and scheduler.
 
+## Worker and cron
+
+With Redis running, use `uv run --locked argus-worker` and
+`uv run --locked argus-cron` in separate processes. Set `ARGUS_REDIS_URL` in
+their environments to the same Redis database the API uses. Outside Compose,
+the default is `redis://localhost:6379/0`.
+
+The worker consumes `scans`, `imports`, `intel`, `risk`, `notify`, `reports`
+and `default`. The `sandbox` queue is reserved for the runner, as described in
+[ADR-007](../../docs/architecture/decisions/0007-queues.md). Run one cron
+process per stack. It enqueues `argus-queue-heartbeat` on `default` at startup
+and every 60 seconds, with a 45-second queue TTL. A completed probe stores
+its UTC execution timestamp in its RQ result for five minutes. The cron
+process also promotes due delayed retries on every worker queue. Both
+schedulers resume when Redis returns after a connection outage. Worker and
+cron emit JSON logs with redaction through the shared server logging setup.
+
 ## Database and migrations
 
 Use PostgreSQL 18 and set `ARGUS_DATABASE_URL` in the process environment to a

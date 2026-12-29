@@ -134,7 +134,7 @@ make install-hooks
 | `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest tests and the documentation link check. |
 | `make test` | Run the full local pytest suite. |
 | `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
-| `make up` / `make down` | Start and stop Caddy, the API, PostgreSQL and Redis in the `core` profile. See the [local Compose setup](infra/README.md) for configuration and profile status. |
+| `make up` / `make down` | Start and stop Caddy, the API, the RQ worker and cron, PostgreSQL and Redis in the `core` profile. See the [local Compose setup](infra/README.md) for configuration and profile status. |
 
 Keep server domain packages under `argus_server.modules`. Every directory containing Python modules and its parent packages under `argus_server` need an `__init__.py` so the import checker can analyze the full package tree. A domain imports another domain through its `service` layer. Only code in the owning domain may import its `repository` layer.
 

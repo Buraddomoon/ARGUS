@@ -6,6 +6,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- RQ worker and cron entrypoints in the local stack, with worker readiness, separate queue wait metrics, delayed retries, Redis reconnects for cron, and redacted JSON job logs.
 - A FastAPI baseline with version metadata, redacted JSON request logs, Problem Details, health checks through Caddy, HSTS for TLS connections, and internal Prometheus metrics.
 - Shared PostgreSQL models and sessions, Alembic migrations, and database triggers for insert-only history.
 - A local Compose stack with healthy PostgreSQL and Redis, persistent volumes, and separate edge, backend, and scanner networks.
