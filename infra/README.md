@@ -29,8 +29,10 @@ Caddy serves HTTP within `edge` at `http://web:8080` and proxies `/api/*` and `/
 
 Scrape Prometheus at `http://api:8000/metrics` from `backend`. Caddy returns `404` for `/metrics` on `edge`. The API exports request counts and latency with route templates as labels.
 
-Compose uses the PostgreSQL initialization settings to connect to `postgres` and defaults to `redis://redis:6379/0`. Set `ARGUS_DATABASE_URL` or `ARGUS_REDIS_URL` to override those connections. `ARGUS_WEB_ORIGIN` optionally grants CORS access to one exact origin for a separately served web client. The API sends HSTS when served over HTTPS. The local Caddy listener uses HTTP inside the Compose networks.
+Compose uses the PostgreSQL initialization settings to connect to `postgres` and defaults to `redis://redis:6379/0`. Set `ARGUS_DATABASE_URL` or `ARGUS_REDIS_URL` to override those connections. `ARGUS_WEB_ORIGIN` optionally grants CORS access to one exact origin for a separately served web client.
+
+The default Caddy listener uses HTTP inside the Compose networks. To add a TLS listener, mount a Caddy site file under `/etc/caddy/sites/` with a `.caddy` extension and use `import argus_api` inside its site block. The shared configuration sets HSTS when Caddy terminates TLS and removes it from plain HTTP responses. It bases this decision on the connection to Caddy. The standalone API sets HSTS when it serves HTTPS directly.
 
 For a server run outside Compose, export the API settings before launching `uv run --locked uvicorn argus_server.app:create_app --factory --no-access-log`. Set `ARGUS_SECRETS_DIR` to a directory with files named after their variables, such as `ARGUS_DATABASE_URL` or `ARGUS_POSTGRES_PASSWORD`, to load API secrets from files. Environment variables take precedence over those files. Compose reads the root `.env` for interpolation.
 
-Run the integration check with `ARGUS_TEST_API_COMPOSE=1 uv run --locked pytest -m integration -s tests/integration/test_api_edge.py`. It builds a disposable project and verifies the routes from both Docker networks.
+Run the integration check with `ARGUS_TEST_API_COMPOSE=1 uv run --locked pytest -m integration -s tests/integration/test_api_edge.py`. It builds a disposable project, verifies routes from both Docker networks, and tests HSTS over HTTP and certificate-verified HTTPS through Caddy.

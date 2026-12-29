@@ -19,7 +19,7 @@ def test_unhandled_error_is_safe_and_correlated(
 
     @app.get("/error/{value}")
     def fail(value: str) -> None:
-        raise RuntimeError(value)
+        raise RuntimeError(f"private-exception-message: {value}")
 
     with TestClient(app) as client:
         response = client.get(
@@ -44,29 +44,90 @@ def test_unhandled_error_is_safe_and_correlated(
         "request_id": request_id,
     }
     stdout, stderr = capsys.readouterr()
+    assert "private-exception-message" not in response.text
+    assert "private-path" not in response.text
     assert all(
-        value not in stdout.lower() for value in ("cookie", "authorization", "private-")
+        value not in stdout.lower()
+        for value in (
+            "cookie",
+            "authorization",
+            "private-",
+            "untrusted-request-id",
+        )
     )
     assert stderr == ""
-    log = json.loads(stdout)
+    diagnostic, log = map(json.loads, stdout.splitlines())
+    assert diagnostic["event"] == "unhandled_http_exception"
+    assert diagnostic["request_id"] == request_id
+    assert diagnostic["exception_type"] == "RuntimeError"
+    assert diagnostic["stack"][-1] == {
+        "file": Path(__file__).name,
+        "line": fail.__code__.co_firstlineno + 2,
+        "function": "fail",
+    }
     assert log["request_id"] == request_id
     assert log["route"] == "/error/{value}"
     assert log["status"] == 500
 
 
-def test_log_processor_redacts_nested_keys_and_credential_patterns() -> None:
+def test_log_processor_redacts_sensitive_key_parts_and_keeps_correlation() -> None:
     event = {
         "headers": {
             "Authorization": "synthetic-header",
             "Set-Cookie": "synthetic-cookie",
         },
-        "records": ["Bearer synthetic-token", "Cookie: session=synthetic-cookie"],
+        "records": [
+            {
+                "client_secret": "synthetic",
+                "session_id": "synthetic",
+                "csrf_token": "synthetic",
+                "user_password": "synthetic",
+                "x_api_key": "synthetic",
+                "email": "synthetic",
+                "clientSecret": "synthetic",
+            }
+        ],
+        "request_id": "req-1",
+        "job_id": "job-2",
+        "scan_id": "scan-3",
         "status": 200,
     }
     assert redact_event(None, "info", event) == {
         "headers": {"Authorization": "[redacted]", "Set-Cookie": "[redacted]"},
-        "records": ["[redacted]", "[redacted]"],
+        "records": [
+            {
+                "client_secret": "[redacted]",
+                "session_id": "[redacted]",
+                "csrf_token": "[redacted]",
+                "user_password": "[redacted]",
+                "x_api_key": "[redacted]",
+                "email": "[redacted]",
+                "clientSecret": "[redacted]",
+            }
+        ],
+        "request_id": "req-1",
+        "job_id": "job-2",
+        "scan_id": "scan-3",
         "status": 200,
+    }
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Bearer synthetic-token",
+        "Cookie: session=synthetic-cookie",
+        "password=synthetic-password",
+        'csrf_token="synthetic value"',
+        "postgresql+psycopg://synthetic-user:synthetic-password@postgres/argus",
+        "ghp_redactionCanary",
+        "glpat-redactionCanary",
+        "someone@example.test",
+    ],
+)
+def test_log_processor_redacts_credential_and_pii_patterns(text: str) -> None:
+    assert redact_event(None, "info", {"event": f"Received {text}"}) == {
+        "event": "Received [redacted]"
     }
 
 

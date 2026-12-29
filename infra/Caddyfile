@@ -2,7 +2,12 @@
 	admin off
 }
 
-:8080 {
+(argus_api) {
+	@tls protocol https
+	header @tls >Strict-Transport-Security "max-age=31536000"
+	@plain protocol http
+	header @plain -Strict-Transport-Security
+
 	@server path /api/* /health/*
 	handle @server {
 		reverse_proxy api:8000
@@ -11,3 +16,9 @@
 		respond 404
 	}
 }
+
+:8080 {
+	import argus_api
+}
+
+import sites/*.caddy

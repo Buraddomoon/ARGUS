@@ -3,7 +3,9 @@
 import logging
 import re
 from collections.abc import Mapping
+from os.path import basename
 from time import perf_counter
+from traceback import walk_tb
 from uuid import uuid4
 
 import structlog
@@ -33,48 +35,54 @@ METHODS = {
     "TRACE",
     "CONNECT",
 }
-SENSITIVE_KEYS = {
-    "authorization",
-    "proxy_authorization",
-    "cookie",
-    "set_cookie",
-    "password",
-    "postgres_password",
-    "token",
-    "access_token",
-    "refresh_token",
-    "api_key",
-    "secret",
-    "database_url",
-    "redis_url",
-}
+REDACTED = "[redacted]"
+CAMEL_CASE_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+SENSITIVE_KEY_PART = re.compile(
+    r"(?<![a-z0-9])(?:authorization|cookie|password|passwd|token|secret|credentials?"
+    r"|session|csrf|email|api[_-]?key|(?:database|redis)[_-]?url)(?![a-z0-9])",
+    re.IGNORECASE,
+)
+KEY_VALUE_PATTERN = re.compile(
+    r"(?P<key>[a-zA-Z][\w.-]*)\s*=\s*"
+    r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s&,;]+)"""
+)
 CREDENTIAL_PATTERN = re.compile(
-    r"(?i)\b(?:bearer|basic)\s+[\w./+~=-]+"
-    r"|\b(?:authorization|proxy-authorization|cookie|set-cookie)\s*[:=][^\r\n]*"
+    r"\b(?:bearer|basic)[ \t]+[\w./+~=-]+"
+    r"|\b(?:authorization|proxy-authorization|cookie|set-cookie)[ \t]*[:=][^\r\n]*"
+    r"|\b[a-z][a-z0-9+.-]*://[^\s/@]+@[^\s<>\"']+"
+    r"|\b(?:gh[pousr]_|github_pat_|glpat-|xox[baprs]-|sk_(?:live|test)_)[a-z0-9_-]+"
+    r"|[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(?:\.[\w-]+)+",
+    re.IGNORECASE,
 )
 logger = structlog.get_logger()
+
+
+def sensitive_key(key: str) -> bool:
+    return SENSITIVE_KEY_PART.search(CAMEL_CASE_BOUNDARY.sub("_", key)) is not None
+
+
+def redact_assignment(match: re.Match[str]) -> str:
+    return REDACTED if sensitive_key(match["key"]) else match[0]
 
 
 def redact(value: object) -> object:
     if isinstance(value, Mapping):
         return {
-            key: "[redacted]"
-            if str(key).lower().replace("-", "_") in SENSITIVE_KEYS
-            else redact(item)
+            key: REDACTED if sensitive_key(str(key)) else redact(item)
             for key, item in value.items()
         }
     if isinstance(value, (list, tuple)):
         return [redact(item) for item in value]
     if isinstance(value, str):
-        return CREDENTIAL_PATTERN.sub("[redacted]", value)
+        # Strip headers and URL userinfo before interpreting text as assignments.
+        value = CREDENTIAL_PATTERN.sub(REDACTED, value)
+        return KEY_VALUE_PATTERN.sub(redact_assignment, value)
     return value
 
 
 def redact_event(logger: WrappedLogger, method: str, event: EventDict) -> EventDict:
     return {
-        key: "[redacted]"
-        if key.lower().replace("-", "_") in SENSITIVE_KEYS
-        else redact(value)
+        key: REDACTED if sensitive_key(key) else redact(value)
         for key, value in event.items()
     }
 
@@ -136,9 +144,23 @@ class RequestMiddleware:
 
         try:
             await self.app(scope, receive, track_start)
-        except Exception:
+        # Catch application failures at the HTTP boundary to log metadata only.
+        except Exception as exc:  # noqa: BLE001
+            logger.error(
+                "unhandled_http_exception",
+                exception_type=type(exc).__name__,
+                stack=[
+                    {
+                        "file": basename(frame.f_code.co_filename),
+                        "line": line,
+                        "function": frame.f_code.co_name,
+                    }
+                    for frame, line in walk_tb(exc.__traceback__)
+                ],
+            )
             if response_started:
-                raise
+                # The server must terminate an incomplete response without logging the original exception.
+                raise RuntimeError("HTTP response interrupted.") from None
             response = problem_response(Request(scope), 500)
             await response(scope, receive, send)
 

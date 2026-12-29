@@ -1,0 +1,5 @@
+# Add a listener with a disposable CA for the Caddy HTTPS probe.
+services:
+  web:
+    volumes:
+      - ./tests/integration/Caddyfile.tls:/etc/caddy/sites/test.caddy:ro

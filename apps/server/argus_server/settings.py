@@ -42,7 +42,7 @@ class Settings(BaseSettings):
             init_settings,
             env_settings,
             SecretsSettingsSource(
-                settings_cls, secrets_dir=getenv("ARGUS_SECRETS_DIR")
+                settings_cls, secrets_dir=getenv("ARGUS_SECRETS_DIR") or None
             ),
         )
 

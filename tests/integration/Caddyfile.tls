@@ -1,0 +1,4 @@
+https://web:8443 {
+	tls internal
+	import argus_api
+}

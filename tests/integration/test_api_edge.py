@@ -54,6 +54,8 @@ class Stack:
                 ".env.example",
                 "-f",
                 "infra/compose.yml",
+                "-f",
+                "tests/integration/compose.api-tls.yml",
                 "--profile",
                 "core",
                 "-p",
@@ -87,7 +89,7 @@ class Stack:
         ).strip()
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def stack() -> Iterator[Stack]:
     if environ.get("ARGUS_TEST_API_COMPOSE") != "1":
         pytest.skip(
@@ -191,3 +193,32 @@ for host in ('api', sys.argv[1]):
         "Caddy live 200, ready 503 without heartbeat and 200 with heartbeat, meta 200"
     )
     print("Edge metrics 404 and direct API connection blocked. Backend metrics 200.")
+
+
+def test_caddy_hsts_uses_tls_connection(stack: Stack) -> None:
+    root_certificate = stack.compose(
+        "exec", "-T", "web", "cat", "/data/caddy/pki/authorities/local/root.crt"
+    )
+    observed = stack.probe(
+        "edge",
+        """
+import json
+import ssl
+import sys
+from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
+
+context = ssl.create_default_context(cadata=sys.argv[1])
+client = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
+for scheme, port, forwarded in (('https', 8443, 'http'), ('http', 8080, 'https')):
+    request = Request(f'{scheme}://web:{port}/health/live', headers={'X-Forwarded-Proto': forwarded})
+    with client.open(request, timeout=5) as response:
+        print(json.dumps([response.status, response.headers.get_all('Strict-Transport-Security')]))
+""",
+        root_certificate,
+    )
+    tls, plain = map(json.loads, observed.splitlines())
+    assert tls == [200, ["max-age=31536000"]]
+    assert plain == [200, None]
+    print(
+        "Caddy served HSTS over verified TLS and omitted it over HTTP despite forwarded headers."
+    )
