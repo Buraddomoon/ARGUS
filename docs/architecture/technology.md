@@ -16,22 +16,25 @@ The tables record upstream licensing for the named releases. The final inventory
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Python | 3.14.11 | 3.14.11 | not distributed yet | [PSF](https://docs.python.org/3.14/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-31411/) | Mature ecosystem on Python 3.14. |
 | Python (scheduled CI) | 3.15.3 |  | not distributed yet | [PSF](https://docs.python.org/3.15/license.html) | 2026-12-21 | [Upstream](https://www.python.org/downloads/release/python-3153/) | Exercise Python 3.15 in a scheduled job. |
-| FastAPI | 0.168.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/fastapi/0.168.1/) | Native OpenAPI, Pydantic and async. |
-| Pydantic | 2.14.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic/2.14.4/) | Strict validation. |
-| pydantic-settings | 2.14.2 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic-settings/2.14.2/) | Environment settings. |
+| FastAPI | 0.168.1 | 0.168.1 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/fastapi/0.168.1/) | Native OpenAPI, Pydantic and async. |
+| Uvicorn | 0.58.0 | 0.58.0 | not distributed yet | BSD-3-Clause | 2026-12-29 | [Upstream](https://pypi.org/project/uvicorn/0.58.0/) | ASGI server for the API. |
+| Pydantic | 2.14.4 | 2.14.4 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic/2.14.4/) | Strict validation. |
+| pydantic-settings | 2.14.2 | 2.14.2 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/pydantic-settings/2.14.2/) | Environment settings. |
 | SQLAlchemy | 2.1.10 | 2.1.10 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/sqlalchemy/2.1.10/) | Typed ORM and parameterized queries. |
 | Alembic | 1.20.1 | 1.20.1 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/alembic/1.20.1/) | Versioned migrations. |
 | psycopg | 3.3.10 | 3.3.10 | not distributed yet | LGPL-3.0-only | 2026-12-21 | [Upstream](https://pypi.org/project/psycopg/3.3.10/) | Modern PostgreSQL driver. |
 | PostgreSQL | 18.7 | 18.7 | not distributed yet | [PostgreSQL](https://www.postgresql.org/about/licence/) | 2026-12-21 | [Upstream](https://www.postgresql.org/docs/release/18.7/) | JSONB, partial indexes and maturity. Re-evaluate PostgreSQL 19 before v1.0. |
 | Redis | 8.12.2 | 8.12.2 | not distributed yet | [AGPL-3.0, RSALv2 or SSPLv1](https://github.com/redis/redis/blob/8.12.2/LICENSE.txt) | 2026-12-21 | [Upstream](https://github.com/redis/redis/releases/tag/8.12.2) | Queues, sessions and cache. |
+| redis (Python client) | 8.2.1 | 8.2.1 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://pypi.org/project/redis/8.2.1/) | Redis connection and worker heartbeat checks. |
 | Valkey (alternative) | 9.2.2 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://github.com/valkey-io/valkey/releases/tag/9.2.2) | Compatible alternative for queues, sessions and cache. |
 | RQ | 3.1.0 |  | not distributed yet | BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/rq/3.1.0/) | Queues, timeouts, retries, scheduling with native `rq cron` and concurrency control with `RateLimit`. |
-| structlog | 26.1.0 |  | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/structlog/26.1.0/) | JSON logs. |
-| prometheus-client | 0.27.0 |  | not distributed yet | Apache-2.0 AND BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/prometheus-client/0.27.0/) | Metrics. |
+| structlog | 26.1.0 | 26.1.0 | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/structlog/26.1.0/) | JSON logs. |
+| prometheus-client | 0.27.0 | 0.27.0 | not distributed yet | Apache-2.0 AND BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/prometheus-client/0.27.0/) | Metrics. |
 | argon2-cffi | 25.1.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/argon2-cffi/25.1.0/) | Argon2id. |
 | cryptography | 51.0.1 |  | not distributed yet | Apache-2.0 OR BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/cryptography/51.0.1/) | AES-GCM. |
 | defusedxml | 0.7.1 |  | not distributed yet | PSF | 2026-12-21 | [Upstream](https://pypi.org/project/defusedxml/0.7.1/) | Safe XML parsing for Greenbone. |
 | httpx | 0.29.0 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/httpx/0.29.0/) | HTTP with timeouts. |
+| httpx2 | 2.18.4 | 2.18.4 | not distributed yet | BSD-3-Clause AND MIT | 2026-12-29 | [Upstream](https://pypi.org/project/httpx2/2.18.4/) | Test-only transport for the FastAPI test client. |
 | Jinja2 | 3.1.6 |  | not distributed yet | [BSD-3-Clause](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) | 2026-12-21 | [Upstream](https://pypi.org/project/jinja2/3.1.6/) | HTML reports. |
 | WeasyPrint | 70.0 |  | not distributed yet | [BSD-3-Clause](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) | 2026-12-21 | [Upstream](https://pypi.org/project/weasyprint/70.0/) | PDF reports. |
 | python-gvm | 27.11.0 |  | not distributed yet | GPL-3.0-or-later | 2026-12-21 | [Upstream](https://pypi.org/project/python-gvm/27.11.0/) | Greenbone GMP read access. |
@@ -87,7 +90,7 @@ The tables record upstream licensing for the named releases. The final inventory
 | Docker Engine | 29.10.2 |  | not distributed yet | [Apache-2.0](https://github.com/moby/moby/blob/docker-v29.10.2/LICENSE) | 2026-12-21 | [Upstream](https://docs.docker.com/engine/release-notes/29/#29102) | Local environment and sandbox. |
 | Docker Compose | 5.8.1 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Release](https://github.com/docker/compose/releases/tag/v5.8.1), [Docker CLI history](https://docs.docker.com/compose/intro/history/) | Local environment and sandbox. Compose v5 continues the `docker compose` CLI introduced in v2. |
 | Podman (rootless alternative) | 6.2.1 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/podman-container-tools/podman/releases/tag/v6.2.1) | Best-effort support for the local environment and sandbox. |
-| Caddy | 2.11.9 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/caddyserver/caddy/releases/tag/v2.11.9) | Static SPA, proxy, headers and local TLS. |
+| Caddy | 2.11.9 | 2.11.9 | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://github.com/caddyserver/caddy/releases/tag/v2.11.9) | Static SPA, proxy, headers and local TLS. |
 | pre-commit | 4.7.0 | 4.7.0 | not distributed yet | [MIT](https://github.com/pre-commit/pre-commit/blob/v4.7.0/LICENSE) | 2026-12-28 | [Upstream](https://pypi.org/project/pre-commit/4.7.0/) | Installs and runs the local Git hooks. |
 | pre-commit-hooks | 6.0.0 | 6.0.0 | not distributed yet | [MIT](https://github.com/pre-commit/pre-commit-hooks/blob/v6.0.0/LICENSE) | 2026-12-28 | [Upstream](https://github.com/pre-commit/pre-commit-hooks/releases/tag/v6.0.0) | Checks the size of staged files. |
 | GitHub Actions | Managed service, action SHAs `to verify` |  | not distributed yet | — | 2026-12-21 | [GitHub Actions documentation](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions) | Economical CI. Pin each action by full commit SHA when its workflow is delivered. |

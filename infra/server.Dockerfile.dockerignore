@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!uv.lock
+!apps/*/pyproject.toml
+!apps/server/argus_server/**
+!apps/cli/argus_cli/**
+!packages/*/pyproject.toml
+!packages/core/argus_core/**
+!packages/scanners/argus_scanners/**
+**/.env*
+**/__pycache__
