@@ -1,6 +1,8 @@
 import json
 from importlib.metadata import version
 from pathlib import Path
+from subprocess import run
+from sys import executable
 from uuid import UUID
 
 import pytest
@@ -116,11 +118,17 @@ def test_log_processor_redacts_sensitive_key_parts_and_keeps_correlation() -> No
     "text",
     [
         "Bearer synthetic-token",
+        "token=Bearer synthetic-token",
+        "request.Authorization: Bearer synthetic-token",
         "Cookie: session=synthetic-cookie",
+        "request.Cookie: preference=synthetic-cookie; theme=synthetic-cookie",
         "password=synthetic-password",
+        "password: synthetic-password",
         'csrf_token="synthetic value"',
         "postgresql+psycopg://synthetic-user:synthetic-password@postgres/argus",
+        "database_url=postgresql+psycopg://synthetic-user:synthetic&password@postgres/argus",
         "ghp_redactionCanary",
+        "password=ghp_redactionCanary+synthetic-suffix",
         "glpat-redactionCanary",
         "someone@example.test",
     ],
@@ -129,6 +137,59 @@ def test_log_processor_redacts_credential_and_pii_patterns(text: str) -> None:
     assert redact_event(None, "info", {"event": f"Received {text}"}) == {
         "event": "Received [redacted]"
     }
+
+
+def test_log_processor_keeps_nonsensitive_colon_assignments() -> None:
+    assert redact_event(
+        None,
+        "info",
+        {
+            "event": 'status: 200, password: "synthetic \\"secret\\" value", request_id: req-1',
+        },
+    ) == {"event": "status: 200, [redacted], request_id: req-1"}
+
+
+def test_log_processor_redacts_json_assignments_and_keeps_safe_fields() -> None:
+    text = json.dumps(
+        {
+            "status": 200,
+            "password": "synthetic-first",
+            "clientSecret": 'a "quoted" secret\\',
+            "session_id": {"value": "synthetic-object", "list": ["synthetic-list"]},
+            "request_id": "req-1",
+        }
+    )
+    redacted = redact_event(None, "info", {"event": f"Received {text}"})["event"]
+    assert json.loads(redacted.removeprefix("Received ")) == {
+        "status": 200,
+        "password": "[redacted]",
+        "clientSecret": "[redacted]",
+        "session_id": "[redacted]",
+        "request_id": "req-1",
+    }
+
+
+def test_log_processor_redacts_long_text_with_a_secret_at_the_end() -> None:
+    # Isolate a performance regression so it cannot hang the suite. The generous
+    # deadline catches quadratic matching without comparing machine timings.
+    run(
+        [
+            executable,
+            "-c",
+            """
+from argus_server.observability import redact_event
+
+for shape in ('a', 'aB', 'Token-', 'a.b-', 'a=', 'a@', 'a://'):
+    long_text = shape * (50_000 // len(shape) + 1)
+    assert redact_event(None, 'info', {'event': long_text}) == {'event': long_text}, shape
+    text = f'{long_text} status: 200 password: "synthetic-final-value"'
+    expected = f'{long_text} status: 200 [redacted]'
+    assert redact_event(None, 'info', {'event': text}) == {'event': expected}, shape
+""",
+        ],
+        check=True,
+        timeout=20,
+    )
 
 
 def test_http_errors_preserve_protocol_headers_and_hide_input() -> None:

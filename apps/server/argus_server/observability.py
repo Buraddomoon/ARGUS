@@ -3,6 +3,7 @@
 import logging
 import re
 from collections.abc import Mapping
+from json import JSONDecoder
 from os.path import basename
 from time import perf_counter
 from traceback import walk_tb
@@ -42,16 +43,24 @@ SENSITIVE_KEY_PART = re.compile(
     r"|session|csrf|email|api[_-]?key|(?:database|redis)[_-]?url)(?![a-z0-9])",
     re.IGNORECASE,
 )
-KEY_VALUE_PATTERN = re.compile(
-    r"(?P<key>[a-zA-Z][\w.-]*)\s*=\s*"
-    r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s&,;]+)"""
+# Start only at the edge of a candidate and never backtrack across its characters.
+ASSIGNMENT_START = re.compile(
+    r"""(?<![\w.-])(?P<quote>["'])?(?P<key>[\w.-]++)(?(quote)(?P=quote))\s*+[:=]\s*+"""
 )
+ASSIGNMENT_VALUE = re.compile(
+    r'"(?:\\[\s\S]?|[^"\\])*+"?'
+    r"|'(?:\\[\s\S]?|[^'\\])*+'?"
+    rf"|{re.escape(REDACTED)}[^\s&,;}}\]]*+"
+    r"|[^\s&,;}\]]++"
+)
+TEXT_HEADER_NAME = re.compile(r"(?:^|[._-])(?:authorization|cookie)$", re.IGNORECASE)
+LINE_END = re.compile(r"[\r\n]")
+JSON_DECODER = JSONDecoder(parse_int=str, parse_float=str)
 CREDENTIAL_PATTERN = re.compile(
     r"\b(?:bearer|basic)[ \t]+[\w./+~=-]+"
-    r"|\b(?:authorization|proxy-authorization|cookie|set-cookie)[ \t]*[:=][^\r\n]*"
-    r"|\b[a-z][a-z0-9+.-]*://[^\s/@]+@[^\s<>\"']+"
+    r"|(?<![\w+.-])[a-z][a-z0-9+.-]*+://[^\s/@<>\"']++@[^\s<>\"']++"
     r"|\b(?:gh[pousr]_|github_pat_|glpat-|xox[baprs]-|sk_(?:live|test)_)[a-z0-9_-]+"
-    r"|[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(?:\.[\w-]+)+",
+    r"|(?<![\w.!#$%&'*+/=?^`{|}~-])[\w.!#$%&'*+/=?^`{|}~-]++@[\w-]++(?:\.[\w-]++)++",
     re.IGNORECASE,
 )
 logger = structlog.get_logger()
@@ -61,8 +70,37 @@ def sensitive_key(key: str) -> bool:
     return SENSITIVE_KEY_PART.search(CAMEL_CASE_BOUNDARY.sub("_", key)) is not None
 
 
-def redact_assignment(match: re.Match[str]) -> str:
-    return REDACTED if sensitive_key(match["key"]) else match[0]
+def redact_assignments(text: str) -> str:
+    parts: list[str] = []
+    copied_until = 0
+    for match in ASSIGNMENT_START.finditer(text):
+        if match.start() < copied_until or not sensitive_key(match["key"]):
+            continue
+
+        start = match.end()
+        quote = match["quote"]
+        if quote is None and TEXT_HEADER_NAME.search(match["key"]):
+            line_end = LINE_END.search(text, start)
+            end = line_end.start() if line_end else len(text)
+        elif text[start : start + 1] in ("{", "[") and not text.startswith(
+            REDACTED, start
+        ):
+            try:
+                _, end = JSON_DECODER.raw_decode(text, start)
+            except ValueError, RecursionError:
+                # The end of a malformed compound value is ambiguous.
+                end = len(text)
+        else:
+            value = ASSIGNMENT_VALUE.match(text, start)
+            if value is None:
+                continue
+            end = value.end()
+
+        parts.append(text[copied_until : match.start()])
+        parts.append(f"{match[0]}{quote}{REDACTED}{quote}" if quote else REDACTED)
+        copied_until = end
+    parts.append(text[copied_until:])
+    return "".join(parts)
 
 
 def redact(value: object) -> object:
@@ -74,9 +112,8 @@ def redact(value: object) -> object:
     if isinstance(value, (list, tuple)):
         return [redact(item) for item in value]
     if isinstance(value, str):
-        # Strip headers and URL userinfo before interpreting text as assignments.
-        value = CREDENTIAL_PATTERN.sub(REDACTED, value)
-        return KEY_VALUE_PATTERN.sub(redact_assignment, value)
+        # Mask credentials first so a scheme or token prefix cannot be split by an assignment.
+        return redact_assignments(CREDENTIAL_PATTERN.sub(REDACTED, value))
     return value
 
 
