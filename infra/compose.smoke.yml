@@ -1,0 +1,19 @@
+services:
+  web:
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/health/ready]
+      start_period: 180s
+
+  smoke:
+    profiles: [smoke]
+    image: ${COMPOSE_PROJECT_NAME}-smoke
+    build:
+      context: .
+      dockerfile: infra/smoke.Dockerfile
+    # Use Caddy's loopback listener for Chromium's local HTTP navigation.
+    network_mode: service:web
+    environment:
+      ARGUS_SERVER: http://127.0.0.1:8080
+      ARGUS_WEB_URL: http://127.0.0.1:8080
+    init: true
+    shm_size: 256m

@@ -1,7 +1,7 @@
 compose_file := infra/compose.yml
 compose := docker compose --project-directory . -f $(compose_file) --profile core
 
-.PHONY: up down compose-ready
+.PHONY: up down compose-ready smoke
 
 # Use Compose's environment resolution while requiring a password only for startup.
 up: compose-ready
@@ -11,6 +11,9 @@ up: compose-ready
 
 down: compose-ready
 	$(compose) down
+
+smoke: compose-ready
+	./scripts/smoke.sh
 
 compose-ready:
 	@test -f "$(compose_file)" || { echo "The local stack is pending $(compose_file)." >&2; exit 1; }
