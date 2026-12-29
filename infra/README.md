@@ -23,6 +23,12 @@ make down
 
 `postgres-data` and `redis-data` persist service state. `workspaces` is reserved for the worker and runner to share scan workspaces. `scanner-db` reserves the name for scanner database data that later scanner containers will mount read-only.
 
+## Run the smoke test
+
+Run `make smoke` from the repository root with Docker Engine and Compose, Bash, Make, and GNU `timeout` (`gtimeout` also works). The first run downloads the pinned images and workspace dependencies. The script supplies its own Compose configuration and runs the CLI and browser in a container.
+
+After image preparation, the `core` stack has 180 seconds to become ready. The CLI and headless Chromium check the live API through Caddy on the Compose network. Failures print service names, recent logs, and the API readiness report when available. Each run tears down its own containers, networks and volumes, so `make smoke && make smoke` starts with fresh volumes both times.
+
 ## Open the web application
 
 Compose builds the Vite application and serves it through Caddy at `http://web:8080` on `edge`. For browser access from the host, add a local Compose override that binds only Caddy to loopback:
