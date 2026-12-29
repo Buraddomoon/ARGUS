@@ -54,7 +54,7 @@
     "refreshing": "Refreshing system status…",
     "error": "System status could not be retrieved.",
     "stale": "The last available reading is shown below.",
-    "partial": "Some components were not reported by the API.",
+    "partial": "Some component states are missing or invalid.",
     "empty": "The API did not report any component details.",
     "readiness": "API readiness",
     "ready": "Ready",
@@ -63,10 +63,17 @@
     "essential": "Essential services",
     "optional": "Optional components",
     "states": {
+      "degraded": "Degraded",
       "ok": "Operational",
       "down": "Down",
       "disabled": "Disabled",
       "unavailable": "Unavailable"
+    },
+    "unavailableComponent": "{{component}}: Unavailable",
+    "unavailableReasons": {
+      "missing": "The API did not report a state for this component.",
+      "invalid": "The API reported a state that could not be interpreted.",
+      "reported": "The API reported that this component is unavailable."
     },
     "components": {
       "api": "API",

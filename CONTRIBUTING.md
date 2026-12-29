@@ -131,7 +131,7 @@ make install-hooks
 | Command | What it does |
 |---|---|
 | `make install-hooks` | Install the local Git pre-commit hook and prepare its pinned dependencies. The first installation needs network access. |
-| `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest tests and the documentation link check. |
+| `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest and Vitest tests, and the documentation link check. |
 | `make test` | Run the full local pytest suite. |
 | `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
 | `make up` / `make down` | Start and stop Caddy, the API, the RQ worker and cron, PostgreSQL and Redis in the `core` profile. See the [local Compose setup](infra/README.md) for configuration and profile status. |

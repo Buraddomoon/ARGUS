@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Link,
   type RouterHistory,
 } from "@tanstack/react-router";
@@ -10,7 +11,6 @@ import { useTranslation } from "react-i18next";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { pages, type Page } from "@/navigation";
-import { StatusPage } from "@/status/status-page";
 
 function FoundationPage({ page }: { page: Page["key"] }) {
   const { t } = useTranslation();
@@ -50,6 +50,10 @@ const rootRoute = createRootRoute({
   component: Shell,
   notFoundComponent: NotFound,
 });
+const StatusPage = lazyRouteComponent(
+  () => import("@/status/status-page"),
+  "StatusPage",
+);
 const routeTree = rootRoute.addChildren(
   pages.map(({ path, key }) =>
     createRoute({

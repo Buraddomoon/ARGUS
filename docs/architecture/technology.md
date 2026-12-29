@@ -63,23 +63,39 @@ The tables record upstream licensing for the named releases. The final inventory
 | Node.js | 26.15.0 LTS | 26.15.0 | not distributed yet | [MIT](https://github.com/nodejs/node/blob/v26.15.0/LICENSE) (core) | 2026-12-21 | [Upstream](https://nodejs.org/en/blog/release/v26.15.0) | Build. |
 | pnpm | 12.30.0 | 12.30.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/pnpm/12.30.0) | JavaScript workspace. |
 | TypeScript | 7.0.2 | 7.0.2 | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/typescript/7.0.2) | Types in strict mode. |
-| React | 19.3.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react/19.3.1) | User interface. |
-| Vite | 8.4.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/vite/8.4.4) | Build and development server. |
-| Tailwind CSS | 4.3.5 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/tailwindcss/4.3.5) | Styling with design tokens. |
+| Node.js type definitions | 26.6.12 | 26.6.12 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@types/node/26.6.12) | Types for build and test configuration. |
+| React | 19.3.1 | 19.3.1 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/react/19.3.1) | User interface. |
+| React DOM type definitions | 19.3.0 | 19.3.0 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@types/react-dom/19.3.0) | Strict browser rendering types. |
+| React type definitions | 19.3.4 | 19.3.4 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@types/react/19.3.4) | Strict UI types. |
+| React DOM | 19.3.1 | 19.3.1 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/react-dom/19.3.1) | Browser rendering. |
+| Vite | 8.4.4 | 8.4.4 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/vite/8.4.4) | Build and development server. |
+| Vite React plugin | 6.4.0 | 6.4.0 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@vitejs/plugin-react/6.4.0) | React compilation and development refresh. |
+| Tailwind CSS | 4.3.5 | 4.3.5 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/tailwindcss/4.3.5) | Styling with design tokens. |
+| Tailwind CSS Vite plugin | 4.3.5 | 4.3.5 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@tailwindcss/vite/4.3.5) | Compiles Tailwind styles for Vite. |
+| tailwind-merge | 3.7.3 | 3.7.3 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/tailwind-merge/3.7.3) | Merges Tailwind component classes. |
 | shadcn/ui CLI | 4.24.1 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/shadcn/4.24.1) | Accessible components maintained in the project. |
-| Radix UI | 1.9.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/radix-ui/1.9.0) | Accessible primitives for shadcn/ui. |
-| TanStack Query | 5.108.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@tanstack/react-query/5.108.7) | Data fetching and caching. |
-| TanStack Router | 1.171.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@tanstack/react-router/1.171.0) | Typed routes with search parameters. |
+| Radix UI | 1.9.0 | 1.9.0 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/radix-ui/1.9.0) | Accessible primitives for shadcn/ui. |
+| Lucide React | 1.96.0 | 1.96.0 | not distributed yet | ISC | 2026-12-29 | [Upstream](https://registry.npmjs.org/lucide-react/1.96.0) | Interface and status icons. |
+| clsx | 2.1.1 | 2.1.1 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/clsx/2.1.1) | Conditional class composition. |
+| Class Variance Authority | 0.7.1 | 0.7.1 | not distributed yet | Apache-2.0 | 2026-12-29 | [Upstream](https://registry.npmjs.org/class-variance-authority/0.7.1) | Component style variants. |
+| Fontsource JetBrains Mono | 6.0.1 | 6.0.1 | not distributed yet | OFL-1.1 | 2026-12-29 | [Upstream](https://registry.npmjs.org/@fontsource-variable/jetbrains-mono/6.0.1) | Self-hosted monospace font. |
+| Fontsource Inter | 6.0.1 | 6.0.1 | not distributed yet | OFL-1.1 | 2026-12-29 | [Upstream](https://registry.npmjs.org/@fontsource-variable/inter/6.0.1) | Self-hosted interface font. |
+| TanStack Query | 5.108.7 | 5.108.7 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@tanstack/react-query/5.108.7) | Data fetching and caching. |
+| TanStack Router | 1.171.0 | 1.171.0 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@tanstack/react-router/1.171.0) | Typed routes with search parameters. |
 | TanStack Table | 8.21.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@tanstack/react-table/8.21.3) | Tables. |
 | Recharts | 3.11.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/recharts/3.11.3) | Charts. |
 | React Hook Form | 7.93.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react-hook-form/7.93.0) | Forms. |
 | Zod | 4.6.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/zod/4.6.7) | Form validation. |
-| react-i18next | 18.0.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/react-i18next/18.0.3) | Brazilian Portuguese and English. |
+| i18next | 27.2.17 | 27.2.17 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/i18next/27.2.17) | Translation resources and language selection. |
+| react-i18next | 18.0.3 | 18.0.3 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/react-i18next/18.0.3) | Brazilian Portuguese and English. |
 | openapi-typescript | 7.13.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/openapi-typescript/7.13.0) | Typed client. |
-| Vitest | 5.1.2 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/vitest/5.1.2) | Unit tests. |
-| Testing Library (React) | 16.3.3 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/@testing-library/react/16.3.3) | Component tests. |
+| Vitest | 5.1.2 | 5.1.2 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/vitest/5.1.2) | Unit tests. |
+| jsdom | 31.3.0 | 31.3.0 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/jsdom/31.3.0) | DOM environment for component tests. |
+| Testing Library (React) | 16.3.3 | 16.3.3 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@testing-library/react/16.3.3) | Component tests. |
+| Testing Library user-event | 14.6.15 | 14.6.15 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@testing-library/user-event/14.6.15) | Keyboard and pointer input in component tests. |
 | MSW | 3.0.11 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/msw/3.0.11) | Network mocking in tests. |
-| Playwright | 1.66.0 |  | not distributed yet | Apache-2.0 | 2026-12-21 | [Upstream](https://registry.npmjs.org/playwright/1.66.0) | End-to-end tests. |
+| Playwright Test | 1.66.0 | 1.66.0 | not distributed yet | Apache-2.0 | 2026-12-29 | [Upstream](https://registry.npmjs.org/@playwright/test/1.66.0) | Chromium keyboard, contrast, and CSP checks. |
+| Lighthouse | 13.9.1 | 13.9.1 | not distributed yet | Apache-2.0 | 2026-12-29 | [Upstream](https://registry.npmjs.org/lighthouse/13.9.1) | Browser accessibility audit. |
 | ESLint | 10.17.0 | 10.17.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/eslint/10.17.0) | Linting. |
 | Prettier | 3.10.3 | 3.10.3 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/prettier/3.10.3) | Formatting. |
 

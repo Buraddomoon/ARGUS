@@ -14,7 +14,10 @@ const components = Object.fromEntries([
   ...optionalComponents.map((key) => [key, "disabled"]),
 ]);
 
-function response(status = 200, services = components) {
+function response(
+  status = 200,
+  services: Record<string, unknown> = components,
+) {
   return new Response(
     JSON.stringify({
       status: status === 200 ? "ok" : status,
@@ -84,6 +87,9 @@ test("both shell locales supply the same translation keys", () => {
   expect(Object.keys(en.status.states)).toEqual(
     Object.keys(ptBR.status.states),
   );
+  expect(Object.keys(en.status.unavailableReasons)).toEqual(
+    Object.keys(ptBR.status.unavailableReasons),
+  );
   expect(Object.keys(en.status.components)).toEqual(
     Object.keys(ptBR.status.components),
   );
@@ -134,9 +140,72 @@ test("shows a 503 health report as down with unavailable components called out",
   expect(within(essential).getByText("Inativo", { exact: true })).toBeTruthy();
   expect(within(essential).getAllByText("Indisponível")).toHaveLength(2);
   expect(
-    screen.getByText("Alguns componentes não foram informados pela API."),
+    screen.getByText(
+      "Alguns estados de componentes estão ausentes ou são inválidos.",
+    ),
   ).toBeTruthy();
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("shows degraded and reported-unavailable components without marking a complete report partial", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      response(200, {
+        ...components,
+        runner: "degraded",
+        scanners: "unavailable",
+      }),
+    ),
+  );
+  const { user } = await renderApp();
+  const optional = await screen.findByRole("region", {
+    name: "Componentes opcionais",
+  });
+  expect(within(optional).getByText("Degradado")).toBeTruthy();
+  expect(screen.getByText("Pronta", { exact: true })).toBeTruthy();
+  expect(
+    screen.queryByText(
+      "Alguns estados de componentes estão ausentes ou são inválidos.",
+    ),
+  ).toBeNull();
+
+  const scannerState = within(optional).getByRole("button", {
+    name: "Scanners: Indisponível",
+  });
+  scannerState.focus();
+  expect((await screen.findByRole("tooltip")).textContent).toBe(
+    ptBR.status.unavailableReasons.reported,
+  );
+  expect(scannerState.getAttribute("aria-describedby")).toBe(
+    screen.getByRole("tooltip").id,
+  );
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  expect(document.activeElement).toBe(scannerState);
+});
+
+test("explains omitted and malformed component states in a partial report", async () => {
+  const report: Record<string, unknown> = { ...components, scanners: null };
+  delete report.runner;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(200, report)));
+  const { user } = await renderApp();
+  expect(
+    await screen.findByText(
+      "Alguns estados de componentes estão ausentes ou são inválidos.",
+    ),
+  ).toBeTruthy();
+  screen.getByRole("button", { name: "Executor: Indisponível" }).focus();
+  expect((await screen.findByRole("tooltip")).textContent).toBe(
+    ptBR.status.unavailableReasons.missing,
+  );
+  await user.tab();
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Scanners: Indisponível" }),
+  );
+  expect((await screen.findByRole("tooltip")).textContent).toBe(
+    ptBR.status.unavailableReasons.invalid,
+  );
 });
 
 test("shows an empty response without fabricated component states", async () => {

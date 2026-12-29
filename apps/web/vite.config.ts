@@ -23,7 +23,11 @@ export default defineConfig({
       },
     },
   ],
-  build: { assetsDir: "_assets", license: { fileName: "licenses.md" } },
+  build: {
+    assetsDir: "_assets",
+    assetsInlineLimit: 0,
+    license: { fileName: "licenses.md" },
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

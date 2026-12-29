@@ -2,6 +2,14 @@
 	admin off
 }
 
+(argus_web_headers) {
+	header {
+		Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+	}
+}
+
 (argus_api) {
 	@tls protocol https
 	header @tls >Strict-Transport-Security "max-age=31536000"
@@ -14,13 +22,16 @@
 	}
 	@metrics path /metrics /metrics/*
 	handle @metrics {
+		import argus_web_headers
 		respond 404
 	}
 	handle /_assets/* {
+		import argus_web_headers
 		root * /srv/argus
 		file_server
 	}
 	handle {
+		import argus_web_headers
 		root * /srv/argus
 		try_files {path} /index.html
 		file_server

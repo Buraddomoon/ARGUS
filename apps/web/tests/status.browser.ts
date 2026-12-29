@@ -1,5 +1,40 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { contrast } from "./contrast";
+
+const test = base.extend<{ cspGuard: void }>({
+  cspGuard: [
+    async ({ page }, use) => {
+      const violations: string[] = [];
+      await page.exposeFunction(
+        "recordCspViolation",
+        (directive: string, uri: string) => {
+          violations.push(`${directive}: ${uri}`);
+        },
+      );
+      await page.addInitScript(() => {
+        const record = (
+          window as typeof window & {
+            recordCspViolation: (directive: string, uri: string) => void;
+          }
+        ).recordCspViolation;
+        document.addEventListener("securitypolicyviolation", (event) => {
+          record(event.violatedDirective, event.blockedURI);
+        });
+      });
+      await use(undefined);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      expect(violations).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 async function tabTo(page: Page, target: Locator) {
   for (let attempt = 0; attempt < 35; attempt++) {
@@ -71,7 +106,10 @@ const palettes = [
 test("live readiness, keyboard navigation, and rendered contrast at desktop width", async ({
   page,
 }) => {
-  await page.goto("/");
+  const response = await page.goto("/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
   const nav = page.getByRole("navigation");
   const statusLink = nav.getByRole("link", { name: "Status do sistema" });
   await tabTo(page, statusLink);
@@ -87,11 +125,11 @@ test("live readiness, keyboard navigation, and rendered contrast at desktop widt
 
   const refresh = page.getByRole("button", { name: "Atualizar status" });
   await tabTo(page, refresh);
-  const response = page.waitForResponse((item) =>
+  const refreshed = page.waitForResponse((item) =>
     item.url().endsWith("/health/ready"),
   );
   await page.keyboard.press("Enter");
-  expect((await response).status()).toBe(200);
+  expect((await refreshed).status()).toBe(200);
   await expect(refresh).toBeFocused();
 
   for (const theme of palettes) {
@@ -235,3 +273,63 @@ test("360px keyboard disclosure, skip link and rendered degraded state", async (
     360,
   );
 });
+
+test("component tooltips explain reported and omitted states from the keyboard", async ({
+  page,
+}) => {
+  await page.route("**/health/ready", async (route) => {
+    const upstream = await route.fetch();
+    const body = await upstream.json();
+    body.components.runner = "degraded";
+    body.components.scanners = "unavailable";
+    delete body.components.smtp;
+    await route.fulfill({ response: upstream, json: body });
+  });
+  await page.goto("/status");
+  const main = page.getByRole("main");
+  await expect(main.getByText("Degradado", { exact: true })).toBeVisible();
+  await expect(
+    main.getByText(
+      "Alguns estados de componentes estão ausentes ou são inválidos.",
+    ),
+  ).toBeVisible();
+  const reported = main.getByRole("button", { name: "Scanners: Indisponível" });
+  await tabTo(page, reported);
+  await expect(reported).toHaveAccessibleDescription(
+    "A API informou que este componente está indisponível.",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await expect(reported).toBeFocused();
+  const omitted = main.getByRole("button", { name: "SMTP: Indisponível" });
+  await tabTo(page, omitted);
+  await expect(omitted).toHaveAccessibleDescription(
+    "A API não informou o estado deste componente.",
+  );
+});
+
+for (const blocked of ["getter", "write"] as const) {
+  test(`theme stays usable with local storage blocked at ${blocked}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((blockedAccess) => {
+      const deny = () => {
+        throw new DOMException("Storage is blocked", "SecurityError");
+      };
+      if (blockedAccess === "getter") {
+        Object.defineProperty(window, "localStorage", { get: deny });
+      } else {
+        Storage.prototype.setItem = deny;
+      }
+    }, blocked);
+    await page.goto("/status");
+    await expect(
+      page.getByRole("heading", { name: "Status do sistema" }),
+    ).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("button", { name: "Ativar tema claro" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+}

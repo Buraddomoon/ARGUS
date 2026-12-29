@@ -54,7 +54,7 @@
     "refreshing": "Atualizando o status do sistema…",
     "error": "Não foi possível consultar o status do sistema.",
     "stale": "A última leitura disponível é exibida abaixo.",
-    "partial": "Alguns componentes não foram informados pela API.",
+    "partial": "Alguns estados de componentes estão ausentes ou são inválidos.",
     "empty": "A API não informou detalhes dos componentes.",
     "readiness": "Prontidão da API",
     "ready": "Pronta",
@@ -63,10 +63,17 @@
     "essential": "Serviços essenciais",
     "optional": "Componentes opcionais",
     "states": {
+      "degraded": "Degradado",
       "ok": "Operacional",
       "down": "Inativo",
       "disabled": "Desativado",
       "unavailable": "Indisponível"
+    },
+    "unavailableComponent": "{{component}}: Indisponível",
+    "unavailableReasons": {
+      "missing": "A API não informou o estado deste componente.",
+      "invalid": "A API informou um estado que não pôde ser interpretado.",
+      "reported": "A API informou que este componente está indisponível."
     },
     "components": {
       "api": "API",

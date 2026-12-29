@@ -4,7 +4,7 @@
 
 | Group | Pages |
 |---|---|
-| Overview | Overview |
+| Overview | Overview · Status |
 | Inventory | Assets · Projects |
 | Analysis | Scans · Imports · DAST Lab |
 | Findings | Findings · Dependencies · Secrets · SBOM |

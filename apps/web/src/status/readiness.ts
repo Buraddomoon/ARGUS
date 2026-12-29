@@ -18,16 +18,21 @@ export const optionalComponents = [
   "cwe",
 ] as const;
 
-export type HealthState = "ok" | "down" | "disabled" | "unavailable";
+const healthStates = [
+  "ok",
+  "down",
+  "degraded",
+  "disabled",
+  "unavailable",
+] as const;
+export type HealthState = (typeof healthStates)[number];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readHealth(value: unknown): HealthState {
-  return value === "ok" || value === "down" || value === "disabled"
-    ? value
-    : "unavailable";
+function readHealth(value: unknown): HealthState | null {
+  return healthStates.find((state) => state === value) ?? null;
 }
 
 export async function fetchReadiness(signal: AbortSignal) {

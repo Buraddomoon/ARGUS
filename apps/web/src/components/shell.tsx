@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { languages } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { navigation, pages } from "@/navigation";
-
-export const themeStorageKey = "argus-theme";
+import { storeTheme } from "@/theme";
 
 export function Shell() {
   const { t, i18n } = useTranslation();
@@ -41,8 +40,8 @@ export function Shell() {
   function toggleTheme() {
     const nextTheme = light ? "dark" : "light";
     document.documentElement.dataset.theme = nextTheme;
-    localStorage.setItem(themeStorageKey, nextTheme);
     setLight(!light);
+    storeTheme(nextTheme);
   }
 
   return (

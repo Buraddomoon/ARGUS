@@ -2,14 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { themeStorageKey } from "@/components/shell";
 import { i18nReady } from "@/i18n";
 import { createAppRouter } from "@/router";
+import { readStoredTheme } from "@/theme";
 import "./styles.css";
 
-if (localStorage.getItem(themeStorageKey) === "light") {
-  document.documentElement.dataset.theme = "light";
-}
+document.documentElement.dataset.theme = readStoredTheme();
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing application root");

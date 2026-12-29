@@ -10,6 +10,7 @@ import {
   Server,
   TriangleAlert,
 } from "lucide-react";
+import { Tooltip } from "radix-ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ import {
 const healthAppearance = {
   ok: { variant: "success", icon: CircleCheck },
   down: { variant: "warning", icon: CircleAlert },
+  degraded: { variant: "warning", icon: TriangleAlert },
   disabled: { variant: "default", icon: CircleMinus },
   unavailable: { variant: "default", icon: CircleAlert },
 } as const;
@@ -35,7 +37,7 @@ function ComponentGroup({
 }: {
   group: "essential" | "optional";
   names: readonly string[];
-  components: ReadonlyMap<string, HealthState>;
+  components: ReadonlyMap<string, HealthState | null>;
 }) {
   const { t } = useTranslation();
   const heading = useId();
@@ -59,11 +61,24 @@ function ComponentGroup({
       </h2>
       <dl className="divide-y divide-border">
         {names.map((name) => {
-          const state = components.get(name) ?? "unavailable";
+          const reported = components.get(name);
+          const state = reported ?? "unavailable";
           const { variant, icon: Icon } = healthAppearance[state];
+          const unavailableReason =
+            reported === undefined
+              ? "missing"
+              : reported === null
+                ? "invalid"
+                : "reported";
           const label = Object.hasOwn(knownComponents, name)
             ? knownComponents[name as keyof typeof knownComponents]
             : name;
+          const badge = (
+            <Badge variant={variant}>
+              <Icon aria-hidden="true" />
+              {t(`status.states.${state}`)}
+            </Badge>
+          );
           return (
             <div
               key={name}
@@ -73,10 +88,31 @@ function ComponentGroup({
                 {label}
               </dt>
               <dd className="shrink-0">
-                <Badge variant={variant}>
-                  <Icon aria-hidden="true" />
-                  {t(`status.states.${state}`)}
-                </Badge>
+                {state === "unavailable" ? (
+                  <Tooltip.Root>
+                    <Tooltip.Trigger asChild>
+                      <button
+                        type="button"
+                        className="cursor-help rounded-md"
+                        aria-label={t("status.unavailableComponent", {
+                          component: label,
+                        })}
+                      >
+                        {badge}
+                      </button>
+                    </Tooltip.Trigger>
+                    <Tooltip.Portal>
+                      <Tooltip.Content
+                        sideOffset={6}
+                        className="z-20 max-w-64 rounded-md border border-info-text bg-card px-3 py-2 text-sm text-card-foreground"
+                      >
+                        {t(`status.unavailableReasons.${unavailableReason}`)}
+                      </Tooltip.Content>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
+                ) : (
+                  badge
+                )}
               </dd>
             </div>
           );
@@ -114,7 +150,7 @@ export function StatusPage() {
     data &&
     data.components.size > 0 &&
     [...essentialComponents, ...optionalNames].some(
-      (name) => (data.components.get(name) ?? "unavailable") === "unavailable",
+      (name) => data.components.get(name) == null,
     );
 
   return (
@@ -227,18 +263,20 @@ export function StatusPage() {
               {hasPartialData && (
                 <p className="text-sm text-info-text">{t("status.partial")}</p>
               )}
-              <div className="grid items-start gap-4 md:grid-cols-2">
-                <ComponentGroup
-                  group="essential"
-                  names={essentialComponents}
-                  components={data.components}
-                />
-                <ComponentGroup
-                  group="optional"
-                  names={optionalNames}
-                  components={data.components}
-                />
-              </div>
+              <Tooltip.Provider>
+                <div className="grid items-start gap-4 md:grid-cols-2">
+                  <ComponentGroup
+                    group="essential"
+                    names={essentialComponents}
+                    components={data.components}
+                  />
+                  <ComponentGroup
+                    group="optional"
+                    names={optionalNames}
+                    components={data.components}
+                  />
+                </div>
+              </Tooltip.Provider>
             </>
           )}
         </>
