@@ -60,6 +60,7 @@ services:
   worker:
     <<: *server
     command: [argus-worker]
+    restart: unless-stopped
     profiles: [core]
     networks: [backend]
     environment: *server-environment

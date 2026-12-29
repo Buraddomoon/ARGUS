@@ -100,8 +100,9 @@ late events in history when the domain records history. External effects need
 their own idempotency keyed by event ID.
 
 Cron submits the dispatcher and the worker sends initial deliveries in recorded
-order. Queues and retries can change when each consumer runs. The internal
-`/metrics` endpoint reports `argus_outbox_pending_events`,
+order. Compose restarts the worker after an unexpected exit so persisted
+deliveries can resume. Queues and retries can change when each consumer runs.
+The internal `/metrics` endpoint reports `argus_outbox_pending_events`,
 `argus_outbox_oldest_event_age_seconds`, `argus_outbox_retries_total`, and
 `argus_outbox_dead_letters_total`. Pending includes events awaiting initial
 dispatch or at least one consumer. Retry and dead-letter counts are per event
