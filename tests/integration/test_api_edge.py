@@ -2,11 +2,12 @@
 
 import json
 from collections.abc import Iterator
+from datetime import datetime
 from os import environ
 from pathlib import Path
 from secrets import token_urlsafe
 from subprocess import check_output
-from time import time
+from time import monotonic, sleep, time
 from uuid import uuid4
 
 import pytest
@@ -90,14 +91,12 @@ class Stack:
             timeout=30,
         ).strip()
 
+    def api_python(self, code: str, *args: str) -> str:
+        return self.compose("exec", "-T", "api", "python", "-c", code, *args)
+
     def wait_for_worker(self, expected: str, timeout: float) -> float:
         started = time()
-        result = self.compose(
-            "exec",
-            "-T",
-            "api",
-            "python",
-            "-c",
+        result = self.api_python(
             """
 import json
 import sys
@@ -249,12 +248,7 @@ for scheme, port, forwarded in (('https', 8443, 'http'), ('http', 8080, 'https')
 
 def test_rq_worker_and_cron(stack: Stack) -> None:
     print(
-        stack.compose(
-            "exec",
-            "-T",
-            "api",
-            "python",
-            "-c",
+        stack.api_python(
             """
 from datetime import datetime
 from operator import add
@@ -336,3 +330,160 @@ with Redis.from_url(str(Settings().redis_url)) as redis:
         f"After worker kill, readiness returned 503 with worker down in {down_after:.1f} s. "
         f"After restart, readiness returned 200 in {recovered_after:.1f} s."
     )
+
+
+def test_cron_recovers_after_redis_outage(stack: Stack) -> None:
+    cron_id = stack.compose("ps", "-q", "cron")
+    assert cron_id
+    stack.compose("stop", "redis")
+    # Keep Redis down past the real 60-second probe interval.
+    sleep(63)
+    started = time()
+    stack.compose("start", "--wait", "--wait-timeout", "25", "redis")
+    restored = stack.api_python(
+        """
+import sys
+from time import monotonic, sleep, time
+
+from redis import Redis
+from rq.cron import get_cron_job_ids
+from rq.job import Job, JobStatus
+
+from argus_server.cron import QUEUE_HEARTBEAT_JOB
+from argus_server.settings import Settings
+
+since = float(sys.argv[1])
+with Redis.from_url(str(Settings().redis_url)) as redis:
+    deadline = monotonic() + 70
+    while monotonic() < deadline:
+        ids = get_cron_job_ids(QUEUE_HEARTBEAT_JOB, redis, end=0)
+        if ids:
+            probe = Job.fetch(ids[0], connection=redis)
+            if (probe.enqueued_at.timestamp() >= since
+                    and probe.get_status() == JobStatus.FINISHED):
+                print(probe.id, f"{time() - since:.1f}")
+                break
+        sleep(0.2)
+    else:
+        raise AssertionError("No new cron probe finished after Redis returned")
+""",
+        str(started),
+    )
+    assert stack.compose("ps", "-q", "cron") == cron_id
+    state, restarts = check_output(
+        ["docker", "inspect", "-f", "{{.State.Running}} {{.RestartCount}}", cron_id],
+        text=True,
+        timeout=10,
+    ).split()
+    assert (state, restarts) == ("true", "0")
+    probe_id, elapsed = restored.split()
+    events = [
+        json.loads(line)
+        for line in stack.compose(
+            "logs", "--no-log-prefix", "--no-color", "cron"
+        ).splitlines()
+    ]
+    assert any(
+        event["event"] == "cron_job_enqueued" and event.get("job_id") == probe_id
+        for event in events
+    )
+    print(
+        "Cron stayed running through a 63 s Redis outage. "
+        f"A new cron probe completed {elapsed} s after Redis start."
+    )
+
+
+def test_delayed_retry_logs_redacted_child_failures(stack: Stack) -> None:
+    canary = f"rq-child-{uuid4().hex}"
+    job_id = stack.api_python(
+        """
+import sys
+from time import monotonic, sleep
+
+from redis import Redis
+from rq import Queue, Retry
+from rq.job import JobStatus
+
+from argus_server.settings import Settings
+
+with Redis.from_url(str(Settings().redis_url)) as redis:
+    job = Queue("reports", connection=redis).enqueue(
+        "builtins.int", f"private failure marker password={sys.argv[1]}",
+        retry=Retry(max=1, interval=3),
+    )
+    seen = set()
+    deadline = monotonic() + 25
+    while monotonic() < deadline:
+        status = job.get_status()
+        seen.add(status)
+        if status == JobStatus.FAILED:
+            assert JobStatus.SCHEDULED in seen
+            job.refresh()
+            assert job.retries_left == 0
+            print(job.id)
+            break
+        sleep(0.1)
+    else:
+        raise AssertionError("Job did not finish its delayed retry")
+""",
+        canary,
+    )
+    logs = stack.compose("logs", "--no-log-prefix", "--no-color", "worker", "cron")
+    assert canary not in logs
+    assert "private failure marker" not in logs
+    assert "Traceback (most recent call last)" not in logs
+    events = [json.loads(line) for line in logs.splitlines()]
+    assert any(event.get("logger") == "rq.cron" for event in events)
+    assert any(
+        event.get("job_id") == job_id and event.get("pid") == 1 for event in events
+    )
+    failures = [
+        event
+        for event in events
+        if event.get("job_id") == job_id and event["event"] == "rq_job_failed"
+    ]
+    assert len(failures) == 2
+    assert len({event["pid"] for event in failures}) == 2
+    for event in failures:
+        assert event["pid"] > 1  # The worker is PID 1 in its container.
+        assert event["queue"] == "reports"
+        assert event["exception_type"] == "ValueError"
+        assert event["stack"][-1]["function"] == "_execute"
+        assert all(
+            frame.keys() == {"file", "line", "function"} for frame in event["stack"]
+        )
+    first, second = (datetime.fromisoformat(event["timestamp"]) for event in failures)
+    print(
+        f"Reports job ran again {(second - first).total_seconds():.1f} s after its first failure. "
+        "Both child failures logged a job ID, exception type and stack locations as JSON."
+    )
+
+
+def test_cron_sigterm_while_redis_is_down(stack: Stack) -> None:
+    cron_id = stack.compose("ps", "-q", "cron")
+    log_args = ("logs", "--no-log-prefix", "--no-color", "cron")
+    unavailable = '"event": "cron_redis_unavailable"'
+    previous = stack.compose(*log_args).count(unavailable)
+    stack.compose("stop", "redis")
+    try:
+        deadline = monotonic() + 15
+        while monotonic() < deadline:
+            if stack.compose(*log_args).count(unavailable) > previous:
+                break
+            sleep(0.2)
+        else:
+            pytest.fail("Cron did not enter the Redis reconnect loop")
+        stack.compose("stop", "-t", "5", "cron")
+        assert (
+            check_output(
+                ["docker", "inspect", "-f", "{{.State.ExitCode}}", cron_id],
+                text=True,
+                timeout=10,
+            ).strip()
+            == "0"
+        )
+        assert '"event": "cron_shutdown"' in stack.compose(*log_args)
+        print("Cron caught SIGTERM while waiting for Redis and exited with status 0.")
+    finally:
+        stack.compose("start", "--wait", "--wait-timeout", "25", "redis")
+        stack.compose("start", "cron")

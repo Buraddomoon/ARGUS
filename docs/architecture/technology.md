@@ -27,7 +27,7 @@ The tables record upstream licensing for the named releases. The final inventory
 | Redis | 8.12.2 | 8.12.2 | not distributed yet | [AGPL-3.0, RSALv2 or SSPLv1](https://github.com/redis/redis/blob/8.12.2/LICENSE.txt) | 2026-12-21 | [Upstream](https://github.com/redis/redis/releases/tag/8.12.2) | Queues, sessions and cache. |
 | redis (Python client) | 8.2.1 | 8.2.1 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://pypi.org/project/redis/8.2.1/) | Redis connection and worker heartbeat checks. |
 | Valkey (alternative) | 9.2.2 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://github.com/valkey-io/valkey/releases/tag/9.2.2) | Compatible alternative for queues, sessions and cache. |
-| RQ | 3.1.0 |  | not distributed yet | BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/rq/3.1.0/) | Queues, timeouts, retries, scheduling with native `rq cron` and concurrency control with `RateLimit`. |
+| RQ | 3.1.0 | 3.1.0 | not distributed yet | BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/rq/3.1.0/) | Queues, timeouts, retries, scheduling with native `rq cron` and concurrency control with `RateLimit`. |
 | structlog | 26.1.0 | 26.1.0 | not distributed yet | MIT OR Apache-2.0 | 2026-12-21 | [Upstream](https://pypi.org/project/structlog/26.1.0/) | JSON logs. |
 | prometheus-client | 0.27.0 | 0.27.0 | not distributed yet | Apache-2.0 AND BSD-2-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/prometheus-client/0.27.0/) | Metrics. |
 | argon2-cffi | 25.1.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/argon2-cffi/25.1.0/) | Argon2id. |

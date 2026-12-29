@@ -12,7 +12,10 @@ and `default`. The `sandbox` queue is reserved for the runner, as described in
 [ADR-007](../../docs/architecture/decisions/0007-queues.md). Run one cron
 process per stack. It enqueues `argus-queue-heartbeat` on `default` at startup
 and every 60 seconds, with a 45-second queue TTL. A completed probe stores
-its UTC execution timestamp in its RQ result for five minutes.
+its UTC execution timestamp in its RQ result for five minutes. The cron
+process also promotes due delayed retries on every worker queue. Both
+schedulers resume when Redis returns after a connection outage. Worker and
+cron emit JSON logs with redaction through the shared server logging setup.
 
 ## Database and migrations
 

@@ -1,9 +1,15 @@
 """Run the RQ consumer for the server queues."""
 
+from types import TracebackType
+
+import structlog
 from redis import Redis
 from redis.client import Pipeline
-from rq import Worker
+from rq import Queue, Worker
+from rq.job import Job
+from rq.job_lifecycle import call_exception_handlers
 
+from argus_server.observability import configure_rq_logging
 from argus_server.queues import (
     WORKER_HEARTBEAT_INTERVAL,
     WORKER_HEARTBEAT_KEY,
@@ -32,8 +38,35 @@ class ArgusWorker(Worker):
                 ex=WORKER_HEARTBEAT_TTL,
             )
 
+    def execute_job(self, job: Job, queue: Queue) -> None:
+        # The forked work horse inherits the job context for its own logs.
+        with structlog.contextvars.bound_contextvars(job_id=job.id, queue=queue.name):
+            super().execute_job(job, queue)
+
+    def handle_exception(
+        self,
+        job: Job,
+        exception_type: type[BaseException] | None,
+        exception: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        # RQ's default handler embeds the exception and arguments in a text log.
+        self.log.error(
+            "rq_job_failed",
+            extra={"job_id": job.id, "queue": job.origin},
+            exc_info=(
+                (exception_type, exception, traceback)
+                if exception_type is not None and exception is not None
+                else None
+            ),
+        )
+        call_exception_handlers(
+            self._exc_handlers, job, exception_type, exception, traceback
+        )
+
 
 def main() -> None:
+    configure_rq_logging()
     with Redis.from_url(str(Settings().redis_url), socket_connect_timeout=2) as redis:
         worker = ArgusWorker(
             WORKER_QUEUES,
