@@ -6,6 +6,8 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- An accessible web shell with grouped navigation, dark and light themes, Brazilian Portuguese by default, and a system status page backed by live API readiness.
+
 - RQ worker and cron entrypoints in the local stack, with worker readiness, separate queue wait metrics, delayed retries, Redis reconnects for cron, and redacted JSON job logs.
 - A FastAPI baseline with version metadata, redacted JSON request logs, Problem Details, health checks through Caddy, HSTS for TLS connections, and internal Prometheus metrics.
 - Shared PostgreSQL models and sessions, Alembic migrations, and database triggers for insert-only history.

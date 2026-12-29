@@ -8,12 +8,22 @@
 	@plain protocol http
 	header @plain -Strict-Transport-Security
 
-	@server path /api/* /health/*
+	@server path /api /api/* /health /health/*
 	handle @server {
 		reverse_proxy api:8000
 	}
-	handle {
+	@metrics path /metrics /metrics/*
+	handle @metrics {
 		respond 404
+	}
+	handle /_assets/* {
+		root * /srv/argus
+		file_server
+	}
+	handle {
+		root * /srv/argus
+		try_files {path} /index.html
+		file_server
 	}
 }
 

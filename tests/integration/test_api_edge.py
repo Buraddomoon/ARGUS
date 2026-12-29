@@ -149,10 +149,10 @@ def stack() -> Iterator[Stack]:
         yield stack
     finally:
         stack.compose("down", "--volumes")
-        # The shared server image has a project-specific tag. Remove just that tag.
-        image = f"{stack.project}-api"
-        if check_output(["docker", "image", "ls", "-q", image], timeout=30).strip():
-            check_output(["docker", "image", "rm", image], timeout=30)
+        for service in ("api", "web"):
+            image = f"{stack.project}-{service}"
+            if check_output(["docker", "image", "ls", "-q", image], timeout=30).strip():
+                check_output(["docker", "image", "rm", image], timeout=30)
 
 
 def test_caddy_routes_and_internal_metrics(stack: Stack) -> None:
