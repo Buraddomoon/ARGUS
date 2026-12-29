@@ -162,6 +162,8 @@ See the [web and CLI parity table](docs/api/rest-v1.md#web-and-cli-parity) for s
 
 ## CLI
 
+From a workspace checkout, run `uv run --locked argus version` or `uv run --locked argus status --output json`. See [CLI installation and profiles](docs/development/cli.md#installation-and-profiles) for connecting to your local stack or another ARGUS server.
+
 The `argus` CLI supports connected operations and an interactive terminal dashboard. Use `argus scan` for a local severity or KEV gate without a server, and `argus ci` for the server risk policy. See the [CLI design guide](docs/development/cli.md) for installation and profiles, modes, the command tree, outputs, exit codes, results bundles and a CI example.
 
 ## Web application
