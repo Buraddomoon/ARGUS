@@ -28,6 +28,7 @@ class ExitCode(IntEnum):
     INVALID_INPUT = 6
     PENDING = 7
     PARTIAL = 8
+    INTERNAL_ERROR = 70
 
 
 class Output(StrEnum):
@@ -42,7 +43,7 @@ NoColorOption = Annotated[bool, typer.Option("--no-color", help="Disable color."
 
 @dataclass(frozen=True)
 class Options:
-    profile: str
+    profile: str | None
     output: Output | None
     no_color: bool
 
@@ -50,9 +51,7 @@ class Options:
 @app.callback()
 def main(
     ctx: typer.Context,
-    profile: Annotated[
-        str, typer.Option(envvar="ARGUS_PROFILE", help="Server profile.")
-    ] = "default",
+    profile: ProfileOption = None,
     output: OutputOption = None,
     no_color: NoColorOption = False,
 ) -> None:
@@ -74,7 +73,8 @@ def render(
                     "data": data,
                     "pagination": None,
                     "warnings": [],
-                }
+                },
+                allow_nan=False,
             )
         )
         return
@@ -90,6 +90,28 @@ def render(
 def fail(message: str, code: ExitCode) -> Never:
     typer.echo(message, err=True)
     raise typer.Exit(code)
+
+
+def terminal_text(value: str) -> str:
+    return "".join(character for character in value if character.isprintable())
+
+
+def response_body(response: httpx.Response) -> dict[str, object] | None:
+    try:
+        data: object = response.json()
+    except ValueError, RecursionError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def report_problem(response: httpx.Response, data: dict[str, object] | None) -> None:
+    media_type = response.headers.get("content-type", "").partition(";")[0].strip()
+    if media_type.lower() != "application/problem+json" or data is None:
+        return
+    for field in ("title", "detail", "request_id"):
+        value = data.get(field)
+        if isinstance(value, str):
+            typer.echo(f"{field}={terminal_text(value)}", err=True)
 
 
 @app.command()
@@ -121,7 +143,7 @@ def status(
     """Show readiness and component health from the ARGUS server."""
     options = cast(Options, ctx.obj)
     try:
-        url = readiness_url(profile or options.profile)
+        url = readiness_url(profile if profile is not None else options.profile)
     except UnknownProfile as error:
         fail(str(error), ExitCode.USAGE)
     except ConfigError as error:
@@ -139,6 +161,8 @@ def status(
             ExitCode.SERVER_UNAVAILABLE,
         )
 
+    data = response_body(response)
+    report_problem(response, data)
     if response.status_code in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
         fail("ARGUS server denied access to readiness.", ExitCode.AUTHORIZATION)
     if response.status_code not in (HTTPStatus.OK, HTTPStatus.SERVICE_UNAVAILABLE):
@@ -146,27 +170,37 @@ def status(
             f"ARGUS server unavailable. Readiness returned HTTP {response.status_code}.",
             ExitCode.SERVER_UNAVAILABLE,
         )
-    try:
-        data: object = response.json()
-    except ValueError:
-        data = None
-    if not isinstance(data, dict) or not isinstance(data.get("components"), dict):
+    if data is None or not isinstance(components := data.get("components"), dict):
         fail(
             f"ARGUS server unavailable. Invalid readiness response (HTTP {response.status_code}).",
             ExitCode.SERVER_UNAVAILABLE,
         )
 
     table = Table("Component", "Status", header_style="bold cyan")
-    for component, state in data["components"].items():
-        if isinstance(state, str):
-            name = "".join(
-                character for character in component if character.isprintable()
-            )
-            value = "".join(character for character in state if character.isprintable())
-            table.add_row(name, value)
-    render(data, table, output or options.output, no_color or options.no_color)
+    for component, state in components.items():
+        value = terminal_text(state) if isinstance(state, str) else "unreadable"
+        table.add_row(terminal_text(component), value)
+    try:
+        render(data, table, output or options.output, no_color or options.no_color)
+    except ValueError, RecursionError:
+        fail(
+            "ARGUS server unavailable. Invalid readiness response.",
+            ExitCode.SERVER_UNAVAILABLE,
+        )
     if response.status_code == HTTPStatus.SERVICE_UNAVAILABLE:
         fail(
             "ARGUS server is not ready. See component health in the result.",
             ExitCode.SERVER_UNAVAILABLE,
         )
+
+
+def run() -> None:
+    """Run the installed CLI and handle unexpected failures without a traceback."""
+    try:
+        app()
+    except (Exception, SystemExit) as error:
+        # Typer also uses 1 for framework aborts and broken pipes. No baseline command is a gate.
+        if isinstance(error, SystemExit) and error.code != ExitCode.GATE_FAILED:
+            raise
+        typer.echo("ARGUS encountered an unexpected CLI error.", err=True)
+        raise SystemExit(ExitCode.INTERNAL_ERROR) from None

@@ -18,7 +18,13 @@ class UnknownProfile(ConfigError):
 
 
 def _profile_server(profile: str) -> str:
-    path = Path.home() / ".config" / "argus" / "config.toml"
+    try:
+        path = Path.home() / ".config" / "argus" / "config.toml"
+    except RuntimeError as error:
+        raise ConfigError(
+            "Cannot determine the home directory for ARGUS profiles."
+        ) from error
+
     try:
         with path.open("rb") as config_file:
             config = tomllib.load(config_file)
@@ -43,23 +49,27 @@ def _profile_server(profile: str) -> str:
     return server
 
 
-def readiness_url(profile: str) -> str:
-    server = environ.get("ARGUS_SERVER") or _profile_server(profile)
+def readiness_url(profile: str | None) -> str:
+    if profile is not None:
+        server = _profile_server(profile)
+    else:
+        server = environ.get("ARGUS_SERVER") or _profile_server(
+            environ.get("ARGUS_PROFILE") or "default"
+        )
+    invalid_url = "Set a valid HTTP or HTTPS server URL without credentials, a query or a fragment."
     try:
         url = httpx.URL(server)
-    except httpx.InvalidURL as error:
-        raise ConfigError(
-            "Set the ARGUS server to a valid HTTP or HTTPS URL."
-        ) from error
+        host = url.host
+    except (httpx.InvalidURL, UnicodeError) as error:
+        raise ConfigError(invalid_url) from error
     if (
-        not url.is_absolute_url
+        not host
         or url.scheme not in ("http", "https")
+        or any(len(label) > 63 for label in url.raw_host.split(b"."))
         or url.userinfo
         or "?" in server
         or "#" in server
         or (url.port is not None and not 1 <= url.port <= 65535)
     ):
-        raise ConfigError(
-            "Set a valid HTTP or HTTPS server URL without credentials, a query or a fragment."
-        )
+        raise ConfigError(invalid_url)
     return f"{str(url).rstrip('/')}/health/ready"

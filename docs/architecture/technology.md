@@ -33,7 +33,7 @@ The tables record upstream licensing for the named releases. The final inventory
 | argon2-cffi | 25.1.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/argon2-cffi/25.1.0/) | Argon2id. |
 | cryptography | 51.0.1 |  | not distributed yet | Apache-2.0 OR BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/cryptography/51.0.1/) | AES-GCM. |
 | defusedxml | 0.7.1 |  | not distributed yet | PSF | 2026-12-21 | [Upstream](https://pypi.org/project/defusedxml/0.7.1/) | Safe XML parsing for Greenbone. |
-| httpx | 0.29.0 |  | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/httpx/0.29.0/) | HTTP with timeouts. |
+| httpx | 0.29.0 | 0.29.0 | not distributed yet | BSD-3-Clause | 2026-12-21 | [Upstream](https://pypi.org/project/httpx/0.29.0/) | HTTP with timeouts. |
 | httpx2 | 2.18.4 | 2.18.4 | not distributed yet | BSD-3-Clause AND MIT | 2026-12-29 | [Upstream](https://pypi.org/project/httpx2/2.18.4/) | Test-only transport for the FastAPI test client. |
 | Jinja2 | 3.1.6 |  | not distributed yet | [BSD-3-Clause](https://github.com/pallets/jinja/blob/3.1.6/LICENSE.txt) | 2026-12-21 | [Upstream](https://pypi.org/project/jinja2/3.1.6/) | HTML reports. |
 | WeasyPrint | 70.0 |  | not distributed yet | [BSD-3-Clause](https://github.com/Kozea/WeasyPrint/blob/v70.0/LICENSE) | 2026-12-21 | [Upstream](https://pypi.org/project/weasyprint/70.0/) | PDF reports. |
@@ -50,8 +50,8 @@ The tables record upstream licensing for the named releases. The final inventory
 
 | Technology | Target version | Tested version | Distributed version | Upstream license | Verified (UTC) | Source | Reason or constraint |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Typer | 0.29.4 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/typer/0.29.4/) | Typed commands and completions. |
-| Rich | 15.0.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/rich/15.0.0/) | Tables and progress. |
+| Typer | 0.29.4 | 0.29.4 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/typer/0.29.4/) | Typed commands and completions. |
+| Rich | 15.0.0 | 15.0.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/rich/15.0.0/) | Tables and progress. |
 | Textual | 8.2.8 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/textual/8.2.8/) | Terminal dashboard (`argus tui`). |
 | keyring | 25.7.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/keyring/25.7.0/) | Token storage in the system keyring. |
 | datamodel-code-generator | 0.112.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/datamodel-code-generator/0.112.0/) | Client models from OpenAPI. |
