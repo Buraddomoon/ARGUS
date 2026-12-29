@@ -154,6 +154,11 @@ def test_status_table_color(
             {"ARGUS_SERVER": "https://ci.example", "ARGUS_PROFILE": "lab"},
             "https://ci.example/health/ready",
         ),
+        (
+            ["status"],
+            {"ARGUS_SERVER": "http://argus.example."},
+            "http://argus.example./health/ready",
+        ),
     ],
 )
 def test_profile_selection(
@@ -197,12 +202,25 @@ def test_invalid_toml_is_invalid_input(
         "https://example.com?",
         f"http://{'a' * 70}.example",
         "http://xn--a",
+        "http://a..b",
+        "http://.argus.example",
+        "http://argus.example..",
     ],
 )
 def test_invalid_server_url_is_invalid_input(
     server: list[httpx.Request], server_url: str
 ) -> None:
     result = runner.invoke(app, ["status"], env={"ARGUS_SERVER": server_url})
+    assert result.exit_code == 6
+    assert "valid HTTP or HTTPS server URL" in result.stderr
+    assert server == []
+
+
+def test_profile_url_with_empty_host_label_is_invalid(
+    profiles: Path, server: list[httpx.Request]
+) -> None:
+    profiles.write_text('[profiles.lab]\nserver = "http://a..b"\n', encoding="utf-8")
+    result = runner.invoke(app, ["status", "--profile", "lab"])
     assert result.exit_code == 6
     assert "valid HTTP or HTTPS server URL" in result.stderr
     assert server == []
@@ -229,6 +247,19 @@ def test_unreachable_server_returns_exit_five(mock_requests: InstallHandler) -> 
     result = runner.invoke(app, ["status", "--output", "json"])
     assert result.exit_code == 5
     assert "ARGUS server unavailable" in result.stderr
+    assert result.stdout == ""
+
+
+def test_request_hostname_encoding_error_is_invalid_input(
+    mock_requests: InstallHandler,
+) -> None:
+    def invalid_hostname(_: httpx.Request) -> httpx.Response:
+        raise UnicodeError("hostname encoding failed")
+
+    mock_requests(invalid_hostname)
+    result = runner.invoke(app, ["status"])
+    assert result.exit_code == 6
+    assert "valid HTTP or HTTPS server URL" in result.stderr
     assert result.stdout == ""
 
 

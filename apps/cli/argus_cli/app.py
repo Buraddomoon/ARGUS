@@ -13,7 +13,12 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from argus_cli.config import ConfigError, UnknownProfile, readiness_url
+from argus_cli.config import (
+    INVALID_SERVER_URL,
+    ConfigError,
+    UnknownProfile,
+    readiness_url,
+)
 
 app = typer.Typer(help="ARGUS command-line interface.", add_completion=False)
 
@@ -155,6 +160,8 @@ def status(
             headers={"Accept": "application/json, application/problem+json"},
             timeout=5,
         )
+    except UnicodeError:
+        fail(INVALID_SERVER_URL, ExitCode.INVALID_INPUT)
     except httpx.RequestError:
         fail(
             "ARGUS server unavailable. Check the server URL and network connection.",

@@ -27,6 +27,8 @@ Profiles live in `~/.config/argus/config.toml`. For `status`, the server is sele
 3. `ARGUS_PROFILE`, a named profile in the configuration file.
 4. The `default` profile. With no configuration file, it uses `http://127.0.0.1:8080`.
 
+DNS names may end in a single dot, as in `http://argus.example.`. Each hostname label must be nonempty.
+
 ```toml
 [profiles.default]
 server = "https://argus.local"

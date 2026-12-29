@@ -7,6 +7,9 @@ from pathlib import Path
 import httpx
 
 DEFAULT_SERVER = "http://127.0.0.1:8080"
+INVALID_SERVER_URL = (
+    "Set a valid HTTP or HTTPS server URL without credentials, a query or a fragment."
+)
 
 
 class ConfigError(ValueError):
@@ -56,20 +59,20 @@ def readiness_url(profile: str | None) -> str:
         server = environ.get("ARGUS_SERVER") or _profile_server(
             environ.get("ARGUS_PROFILE") or "default"
         )
-    invalid_url = "Set a valid HTTP or HTTPS server URL without credentials, a query or a fragment."
     try:
         url = httpx.URL(server)
         host = url.host
+        labels = url.raw_host.removesuffix(b".").split(b".")
     except (httpx.InvalidURL, UnicodeError) as error:
-        raise ConfigError(invalid_url) from error
+        raise ConfigError(INVALID_SERVER_URL) from error
     if (
         not host
         or url.scheme not in ("http", "https")
-        or any(len(label) > 63 for label in url.raw_host.split(b"."))
+        or any(not 1 <= len(label) <= 63 for label in labels)
         or url.userinfo
         or "?" in server
         or "#" in server
         or (url.port is not None and not 1 <= url.port <= 65535)
     ):
-        raise ConfigError(invalid_url)
+        raise ConfigError(INVALID_SERVER_URL)
     return f"{str(url).rstrip('/')}/health/ready"

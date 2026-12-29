@@ -6,7 +6,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
-- The `argus version` and `argus status` commands with TOML server profiles, Rich tables and versioned JSON. Status honors explicit profiles over environment overrides, includes request IDs in API error diagnostics, and exits with code 5 when the server is unavailable.
+- The `argus version` and `argus status` commands with TOML server profiles, Rich tables and versioned JSON. Status honors explicit profiles over environment overrides and includes request IDs in API error diagnostics. It exits with code 5 when the server is unavailable and 6 when the server URL is invalid.
 - A web shell with grouped navigation, dark and light themes, Brazilian Portuguese by default, and a live status page with accessible explanations for unavailable components. Caddy serves the application with a same-origin Content Security Policy.
 
 - RQ worker and cron entrypoints in the local stack, with worker readiness, separate queue wait metrics, delayed retries, Redis reconnects for cron, and redacted JSON job logs.
