@@ -6,6 +6,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- A shared transactional outbox for domain events, with per-consumer retries, dead letters, and internal backlog metrics.
 - `make smoke` starts a disposable `core` stack, checks live readiness through the CLI and Chromium, and tears down the stack. Startup failures report service states and logs.
 - The `argus version` and `argus status` commands with TOML server profiles, Rich tables and versioned JSON. Status honors explicit profiles over environment overrides and includes request IDs in API error diagnostics. It exits with code 5 when the server is unavailable and 6 when the server URL is invalid.
 - A web shell with grouped navigation, dark and light themes, Brazilian Portuguese by default, and a live status page with accessible explanations for unavailable components. Caddy serves the application with a same-origin Content Security Policy.

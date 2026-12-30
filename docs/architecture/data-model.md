@@ -19,7 +19,8 @@
 | Exceptions | `RiskAcceptance`, `FalsePositiveDecision` |
 | SBOM | `Sbom`, `Component`, `SbomComponent` |
 | DAST | `DastTarget`, `DastAuthorization` |
-| Automation | `Schedule`, `AutomationRun`, `OutboxEvent` |
+| Outbox | `OutboxEvent`, `OutboxDelivery` |
+| Automation | `Schedule`, `AutomationRun` |
 | Notifications | `NotificationRule`, `Notification`, `DeliveryAttempt` |
 | Integrations | `Integration`, `EncryptedCredential`, `WebhookEndpoint` |
 | Reports | `Report` |
@@ -50,6 +51,7 @@ erDiagram
   FINDING ||--o{ VERIFICATION_RESULT : verifies
   FINDING ||--o{ RISK_ACCEPTANCE : "requests, at most one active"
   FINDING ||--o{ FINDING_HISTORY : history
+  OUTBOX_EVENT ||--o{ OUTBOX_DELIVERY : "records per consumer"
 ```
 
 **Integrity rules**

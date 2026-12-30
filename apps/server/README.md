@@ -78,3 +78,49 @@ uv run --locked pytest -m integration tests/integration/test_database.py
 migration_compose down --volumes
 unset ARGUS_TEST_DATABASE_URL POSTGRES_PASSWORD POSTGRES_USER POSTGRES_DB
 ```
+
+## Transactional outbox
+
+Apply the database migrations before starting dispatch. Use `EventEnvelope`,
+`OutboxPublisher` and `OutboxConsumer` from
+`argus_server.modules.outbox.service`. Pass an event with a `uuid7()` ID, a
+namespaced aggregate key such as `<module>:<id>`, and an aware business
+timestamp to `OutboxPublisher(session).publish(event)` in the same transaction
+as the change. Keep event type names stable and bounded, and keep secrets out
+of payloads.
+
+Register each consumer with a stable name, its subscribed types, and a handler
+in `argus_server.outbox_consumers`. The delivery records snapshot the registry
+when the event is published. Keep each registration until its pending deliveries
+finish. A handler receives a session and a `RecordedEvent`.
+Use its session for SQL effects and let the outbox commit them with the
+processed event ID. Use `business_order` to compare the event timestamp and
+database sequence with the current projection inside that transaction. Keep
+late events in history when the domain records history. External effects need
+their own idempotency keyed by event ID.
+
+Cron submits the dispatcher and the worker sends initial deliveries in recorded
+order. Compose restarts the worker after an unexpected exit so persisted
+deliveries can resume. Queues and retries can change when each consumer runs.
+The internal `/metrics` endpoint reports `argus_outbox_pending_events`,
+`argus_outbox_oldest_event_age_seconds`, `argus_outbox_retries_total`, and
+`argus_outbox_dead_letters_total`. Pending includes events awaiting initial
+dispatch or at least one consumer. Retry and dead-letter counts are per event
+type and reflect persisted consumer attempts and terminal failures.
+Configured event types are exposed with zero counters before their first retry
+or dead letter.
+
+### Verify outbox delivery with Compose PostgreSQL and Redis
+
+Use a new disposable Compose project and add
+`-f tests/integration/compose.outbox.yml` to the Compose command above. Start
+`postgres redis` and export `ARGUS_TEST_DATABASE_URL` as above. The Redis
+overlay publishes a random loopback port. With the same Compose command as
+`migration_compose`, run the outbox suite as follows.
+
+```bash
+export ARGUS_TEST_REDIS_URL="redis://$(migration_compose port redis 6379)/0"
+uv run --locked pytest -m integration tests/integration/test_outbox.py
+migration_compose down --volumes
+unset ARGUS_TEST_DATABASE_URL ARGUS_TEST_REDIS_URL POSTGRES_PASSWORD POSTGRES_USER POSTGRES_DB
+```

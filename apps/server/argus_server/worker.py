@@ -5,6 +5,7 @@ from types import TracebackType
 import structlog
 from redis import Redis
 from redis.client import Pipeline
+from redis.exceptions import ConnectionError, TimeoutError
 from rq import Queue, Worker
 from rq.job import Job
 from rq.job_lifecycle import call_exception_handlers
@@ -67,11 +68,19 @@ class ArgusWorker(Worker):
 
 def main() -> None:
     configure_rq_logging()
-    with Redis.from_url(str(Settings().redis_url), socket_connect_timeout=2) as redis:
-        worker = ArgusWorker(
-            WORKER_QUEUES,
-            connection=redis,
-            job_monitoring_interval=WORKER_HEARTBEAT_INTERVAL,
-            log_job_description=False,
+    try:
+        with Redis.from_url(
+            str(Settings().redis_url), socket_connect_timeout=2
+        ) as redis:
+            worker = ArgusWorker(
+                WORKER_QUEUES,
+                connection=redis,
+                job_monitoring_interval=WORKER_HEARTBEAT_INTERVAL,
+                log_job_description=False,
+            )
+            worker.work()
+    except (ConnectionError, TimeoutError) as exc:
+        structlog.get_logger().warning(
+            "worker_redis_unavailable", exception_type=type(exc).__name__
         )
-        worker.work()
+        raise SystemExit(1) from None
