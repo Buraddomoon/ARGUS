@@ -21,14 +21,15 @@ Suites that share PostgreSQL or Redis run one at a time.
 
 Fast CI runs on pull requests to `main` and pushes to `main`. It uses the pull request diff or the commits included in the push to select jobs. A newer run for the same event and ref cancels the older run.
 
-| Changed paths | Jobs selected |
-|---|---|
-| Documentation and Markdown | Documentation links |
-| Web application or pnpm and web tooling configuration | Web |
-| CLI application | CLI |
-| Server tests, infrastructure and Python tooling | Python server and shared packages |
-| Shared core, scanner library, OpenAPI and shared schemas | Python server and shared packages, CLI and Web |
-| Fast CI workflow | All jobs |
+The `changes` job evaluates each filter in [the workflow](../../.github/workflows/ci.yml). A path matches a filter when it matches any included pattern and no excluded pattern. When several filters match, their jobs all run. For example, changing `scripts/docs_check.py` selects Python and Documentation links, and changing the workflow selects all checks.
+
+| Filter | Included paths | Excluded paths | Jobs selected |
+|---|---|---|---|
+| `python` | `apps/server/**`, `packages/**`, `scripts/**`, `tests/**`, `alembic.ini`, `infra/**`, `.env.example` | `**/*.md` | Python server and shared packages |
+| `cli` | `apps/cli/**` | `**/*.md` | CLI |
+| `web` | `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `eslint.config.mjs` | `**/*.md` | Web |
+| `shared` | `apps/server/argus_server/**/*.py`, `scripts/export_openapi.py`, `scripts/ci_coverage.py`, `**/openapi.{json,yaml,yml}`, `contracts/**`, `schemas/**`, `packages/core/**`, `packages/scanners/**`, `fixtures/**`, `pyproject.toml`, `uv.lock`, `.python-version`, `Makefile`, `.github/workflows/ci.yml` | `docs/**`, `**/*.md` | Python server and shared packages, CLI and Web |
+| `docs` | `docs/**`, `**/*.md`, `scripts/docs_check.py`, `.github/workflows/ci.yml` | — | Documentation links |
 
 The Python jobs run strict mypy, Ruff and fast pytest. The server job also checks module boundaries. Line coverage is reported per Python package with branch measurement enabled. The server requires 80% and the shared core requires 90% once it has executable code. Empty packages report `no tests yet`. Web runs ESLint, Prettier, strict TypeScript and Vitest.
 
