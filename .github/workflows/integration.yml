@@ -1,0 +1,43 @@
+name: Integration
+
+# Estimated cost: 1–3 Linux runner minutes per placeholder run, including image pulls.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    name: PostgreSQL and Redis placeholder
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Query PostgreSQL and round-trip a value in Redis
+        shell: bash
+        run: |
+          POSTGRES_PASSWORD=$(openssl rand -hex 16)
+          export POSTGRES_PASSWORD
+          project="argus-ci-integration-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          compose=(docker compose --project-directory . --env-file .env.example
+            -f infra/compose.yml --profile core --project-name "$project")
+          trap '"${compose[@]}" down --volumes --remove-orphans' EXIT
+
+          "${compose[@]}" up -d --wait --wait-timeout 90 postgres redis
+          postgres_result=$("${compose[@]}" exec -T postgres sh -ec '
+            PGPASSWORD="$POSTGRES_PASSWORD" psql -XAt -v ON_ERROR_STOP=1 \
+              -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 42"
+          ')
+          [[ "$postgres_result" == 42 ]]
+          echo 'PostgreSQL returned 42.'
+
+          redis_write=$("${compose[@]}" exec -T redis redis-cli --raw SET argus-ci-placeholder ready)
+          [[ "$redis_write" == OK ]]
+          redis_read=$("${compose[@]}" exec -T redis redis-cli --raw GET argus-ci-placeholder)
+          [[ "$redis_read" == ready ]]
+          echo 'Redis returned the value written by the placeholder.'

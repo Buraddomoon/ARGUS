@@ -1,0 +1,33 @@
+name: Scanners
+
+# Estimated cost: 1–2 Linux runner minutes per placeholder run, including the base image pull.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 3 * * 2'
+
+permissions: {}
+
+jobs:
+  placeholder:
+    name: Scanner image build and verification placeholder
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Build, inspect and run a disposable image
+        shell: bash
+        run: |
+          iid_file="$RUNNER_TEMP/scanner-placeholder.iid"
+          docker build --iidfile "$iid_file" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" - <<'DOCKERFILE'
+          FROM python:3.14.11-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+          USER 65532:65532
+          CMD ["python", "-c", "print('scanner image placeholder')"]
+          DOCKERFILE
+
+          image_id=$(cat "$iid_file")
+          revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image_id")
+          [[ "$revision" == "$GITHUB_SHA" ]]
+          result=$(docker run --rm --network none "$image_id")
+          [[ "$result" == 'scanner image placeholder' ]]
+          echo "Verified $image_id for $revision: $result"

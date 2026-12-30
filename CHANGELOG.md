@@ -6,6 +6,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- Manual and weekly GitHub Actions workflows check Compose with PostgreSQL and Redis, a disposable image build, and Chromium through Playwright.
 - Fast GitHub Actions checks select Python, CLI, web and documentation jobs by changed path, cancel superseded runs, and enforce minimum line coverage for the server and shared core.
 - A generated TypeScript API client for the web status page and future screens, with cursor pagination, ETag-aware edits, CSRF headers, and field-level validation messages. Regenerate both clients with `make generate`.
 
