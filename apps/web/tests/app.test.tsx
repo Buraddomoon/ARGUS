@@ -23,7 +23,13 @@ function response(
       status: status === 200 ? "ok" : status,
       components: services,
     }),
-    { status },
+    {
+      status,
+      headers: {
+        "Content-Type":
+          status === 503 ? "application/problem+json" : "application/json",
+      },
+    },
   );
 }
 
@@ -118,8 +124,10 @@ test("shows loading then a readiness report and observation time", async () => {
   expect(screen.getByText("Pronta", { exact: true })).toBeTruthy();
   expect(document.querySelector("time")?.dateTime).toMatch(/^\d{4}-\d\d-\d\dT/);
   expect(fetch).toHaveBeenCalledWith(
-    "/health/ready",
-    expect.objectContaining({ cache: "no-store" }),
+    expect.objectContaining({
+      url: new URL("/health/ready", location.origin).href,
+      cache: "no-store",
+    }),
   );
 });
 

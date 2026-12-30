@@ -1,3 +1,6 @@
+import { api, ApiError, isRecord } from "@/api/client";
+import type { components } from "@/api/schema";
+
 export const essentialComponents = [
   "api",
   "postgres",
@@ -24,39 +27,48 @@ const healthStates = [
   "degraded",
   "disabled",
   "unavailable",
-] as const;
+] as const satisfies readonly (
+  | components["schemas"]["Readiness"]["components"][string]
+  | "degraded"
+  | "unavailable"
+)[];
 export type HealthState = (typeof healthStates)[number];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function readHealth(value: unknown): HealthState | null {
   return healthStates.find((state) => state === value) ?? null;
 }
 
 export async function fetchReadiness(signal: AbortSignal) {
-  const response = await fetch("/health/ready", {
-    headers: { Accept: "application/json, application/problem+json" },
-    cache: "no-store",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
-  });
-  if (response.status !== 200 && response.status !== 503) {
-    throw new Error(`Readiness request failed (${response.status})`);
+  let ready: boolean;
+  let body: unknown;
+  try {
+    const result = await api.GET("/health/ready", {
+      cache: "no-store",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
+    });
+    if (result.response.status !== 200) {
+      throw new Error("Unexpected status from the readiness endpoint");
+    }
+    ready = true;
+    body = result.data;
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.response.status !== 503) {
+      throw error;
+    }
+    ready = false;
+    body = error.body;
   }
 
-  const body: unknown = await response.json();
   if (
     !isRecord(body) ||
     !isRecord(body.components) ||
-    (response.status === 200 && body.status !== "ok") ||
-    (response.status === 503 && body.status !== 503)
+    body.status !== (ready ? "ok" : 503)
   ) {
     throw new Error("Readiness response does not match the health contract");
   }
 
   return {
-    ready: response.status === 200,
+    ready,
     components: new Map(
       Object.entries(body.components).map(([key, value]) => [
         key,

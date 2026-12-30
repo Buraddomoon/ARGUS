@@ -6,6 +6,8 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
+- A generated TypeScript API client for the web status page and future screens, with cursor pagination, ETag-aware edits, CSRF headers, and field-level validation messages. Regenerate the types with `make generate-web`.
+
 - Shared API dependencies for signed cursor pagination, typed filters, field-level Problem Details, stream-compatible idempotent creation and ETag preconditions.
 - A shared transactional outbox for domain events, with per-consumer retries, dead letters, and internal backlog metrics.
 - `make smoke` starts a disposable `core` stack, checks live readiness through the CLI and Chromium, and tears down the stack. Startup failures report service states and logs.

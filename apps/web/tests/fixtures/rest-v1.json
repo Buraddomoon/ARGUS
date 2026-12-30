@@ -1,0 +1,23 @@
+{
+  "validationLocation": {
+    "source": "body",
+    "path": ["items", 0, "limit"],
+    "code": "int_parsing"
+  },
+  "firstFindingsPage": {
+    "items": [
+      {
+        "id": "019b3f00-0000-7000-8000-000000000001",
+        "priority": "P1",
+        "first_seen": "2026-01-01T10:00:00Z"
+      },
+      {
+        "id": "019b3f00-0000-7000-8000-000000000002",
+        "priority": "P1",
+        "first_seen": "2026-01-01T10:00:00Z"
+      }
+    ],
+    "as_of": "2026-01-01T11:00:00Z",
+    "next_cursor": "example-page-2"
+  }
+}
