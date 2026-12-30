@@ -134,6 +134,7 @@ make install-hooks
 | `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest and Vitest tests, and the documentation link check. |
 | `make test` | Run the full local pytest suite. |
 | `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
+| `make generate-web` | Regenerate the web client's TypeScript types from FastAPI's OpenAPI schema. |
 | `make up` / `make down` | Start and stop Caddy, the API, the RQ worker and cron, PostgreSQL and Redis in the `core` profile. See the [local Compose setup](infra/README.md) for configuration and profile status. |
 | `make smoke` | Verify the disposable `core` stack through the CLI and Chromium. See the [local smoke test](infra/README.md#run-the-smoke-test). |
 

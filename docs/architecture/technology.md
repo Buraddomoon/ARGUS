@@ -88,12 +88,14 @@ The tables record upstream licensing for the named releases. The final inventory
 | Zod | 4.6.7 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/zod/4.6.7) | Form validation. |
 | i18next | 27.2.17 | 27.2.17 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/i18next/27.2.17) | Translation resources and language selection. |
 | react-i18next | 18.0.3 | 18.0.3 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/react-i18next/18.0.3) | Brazilian Portuguese and English. |
-| openapi-typescript | 7.13.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/openapi-typescript/7.13.0) | Typed client. |
+| openapi-typescript | 7.13.0 | 7.13.0 | not distributed yet | MIT | 2026-12-30 | [Upstream](https://registry.npmjs.org/openapi-typescript/7.13.0) | Generates TypeScript types from OpenAPI. |
+| TypeScript (OpenAPI generator) | 5.9.3 | 5.9.3 | not distributed yet | Apache-2.0 | 2026-12-30 | [Upstream](https://registry.npmjs.org/typescript/5.9.3) | Compiler API used by openapi-typescript during generation. |
+| openapi-fetch | 0.17.0 | 0.17.0 | not distributed yet | MIT | 2026-12-30 | [Upstream](https://registry.npmjs.org/openapi-fetch/0.17.0) | Typed fetch client for the generated OpenAPI paths. |
 | Vitest | 5.1.2 | 5.1.2 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/vitest/5.1.2) | Unit tests. |
 | jsdom | 31.3.0 | 31.3.0 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/jsdom/31.3.0) | DOM environment for component tests. |
 | Testing Library (React) | 16.3.3 | 16.3.3 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@testing-library/react/16.3.3) | Component tests. |
 | Testing Library user-event | 14.6.15 | 14.6.15 | not distributed yet | MIT | 2026-12-29 | [Upstream](https://registry.npmjs.org/@testing-library/user-event/14.6.15) | Keyboard and pointer input in component tests. |
-| MSW | 3.0.11 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/msw/3.0.11) | Network mocking in tests. |
+| MSW | 3.0.11 | 3.0.11 | not distributed yet | MIT | 2026-12-30 | [Upstream](https://registry.npmjs.org/msw/3.0.11) | Network mocking in tests. |
 | Playwright Test | 1.66.0 | 1.66.0 | not distributed yet | Apache-2.0 | 2026-12-29 | [Upstream](https://registry.npmjs.org/@playwright/test/1.66.0) | Chromium keyboard, contrast, and CSP checks. |
 | Lighthouse | 13.9.1 | 13.9.1 | not distributed yet | Apache-2.0 | 2026-12-29 | [Upstream](https://registry.npmjs.org/lighthouse/13.9.1) | Browser accessibility audit. |
 | ESLint | 10.17.0 | 10.17.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://registry.npmjs.org/eslint/10.17.0) | Linting. |
