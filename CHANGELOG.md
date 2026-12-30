@@ -6,7 +6,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Added
 
-- Shared API dependencies for signed cursor pagination, typed filters, Problem Details, durable idempotent creation and ETag preconditions.
+- Shared API dependencies for signed cursor pagination, typed filters, field-level Problem Details, stream-compatible idempotent creation and ETag preconditions.
 - A shared transactional outbox for domain events, with per-consumer retries, dead letters, and internal backlog metrics.
 - `make smoke` starts a disposable `core` stack, checks live readiness through the CLI and Chromium, and tears down the stack. Startup failures report service states and logs.
 - The `argus version` and `argus status` commands with TOML server profiles, Rich tables and versioned JSON. Status honors explicit profiles over environment overrides and includes request IDs in API error diagnostics. It exits with code 5 when the server is unavailable and 6 when the server URL is invalid.

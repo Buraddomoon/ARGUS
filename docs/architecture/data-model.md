@@ -19,6 +19,7 @@
 | Exceptions | `RiskAcceptance`, `FalsePositiveDecision` |
 | SBOM | `Sbom`, `Component`, `SbomComponent` |
 | DAST | `DastTarget`, `DastAuthorization` |
+| Shared REST API | `IdempotencyReceipt` |
 | Outbox | `OutboxEvent`, `OutboxDelivery` |
 | Automation | `Schedule`, `AutomationRun` |
 | Notifications | `NotificationRule`, `Notification`, `DeliveryAttempt` |
@@ -73,6 +74,7 @@ erDiagram
 | Observation original (`raw` JSONB) | size-limited original | normalized fields, fingerprint, source and execution reference |
 | Code snippet evidence | numbered snippet without secrets | file, line range and hash |
 | Logs | full | a summary on the execution |
+| Idempotency receipt (`idempotency_receipt`) | the original JSON response is available for replay for 24 hours. A scheduled cleanup removes expired bodies in batches. | the scope and request digests, original status, `Location`, resource UUID and replay deadline remain permanently, including after resource deletion |
 | Findings, decisions, assessments, verification results, history, audit | permanent | permanent |
 
 After expiry a finding, comparison or decision still explains itself: the permanent record names the evidence that existed, its hash and the expiry date. The same policy applies to the CLI, imports, reports and the demo.

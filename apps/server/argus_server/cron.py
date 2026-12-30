@@ -15,6 +15,10 @@ from rq.cron import CronScheduler
 from rq.exceptions import SchedulerNotFound, StopRequested
 from rq.scheduler import RQScheduler
 
+from argus_server.database.idempotency import (
+    SNAPSHOT_CLEANUP_JOB,
+    purge_expired_idempotency_snapshots,
+)
 from argus_server.modules.outbox.jobs import OUTBOX_DISPATCH_JOB, dispatch_outbox
 from argus_server.observability import configure_rq_logging
 from argus_server.queues import DEFAULT_QUEUE, WORKER_QUEUES
@@ -109,6 +113,16 @@ def main() -> None:
             result_ttl=0,
             failure_ttl=300,
             name=OUTBOX_DISPATCH_JOB,
+        )
+        scheduler.register(
+            purge_expired_idempotency_snapshots,
+            DEFAULT_QUEUE,
+            interval=60,
+            job_timeout=30,
+            ttl=60,
+            result_ttl=0,
+            failure_ttl=300,
+            name=SNAPSHOT_CLEANUP_JOB,
         )
         # RQ has separate schedulers for recurring jobs and delayed retries.
         # Drive both in one process so a Redis reconnect restores both.

@@ -1,6 +1,10 @@
 from base64 import urlsafe_b64decode
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from json import loads
+from os import environ
+from subprocess import run
+from sys import executable
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -8,15 +12,15 @@ import pytest
 from argus_server.app import create_app
 from argus_server.etags import EditPrecondition, if_match, strong_etag
 from argus_server.pagination import (
-    CursorCodec,
     ListParameters,
     ListQuery,
     Page,
     list_query_dependency,
 )
+from argus_server.settings import Settings
 from fastapi import Depends, Response
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 from sqlalchemy import Engine, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
@@ -63,12 +67,11 @@ def engine() -> Iterator[Engine]:
 @pytest.fixture
 def listing(engine: Engine) -> TestClient:
     Base.metadata.create_all(engine)
-    app = create_app()
+    app = create_app(Settings(cursor_signing_key=SecretStr("11" * 32)))
     resolve = list_query_dependency(
         ItemQuery,
         sort_fields={"bucket", "created"},
         default_sort="-bucket,created",
-        codec=CursorCodec(b"a test-only cursor signing key, 32 bytes or more"),
     )
 
     @app.get("/api/v1/probe/{group}")
@@ -222,6 +225,123 @@ def test_list_dependency_declares_the_filters_in_openapi(listing: TestClient) ->
     assert params["limit"]["maximum"] == 200
 
 
+def test_cursor_is_portable_across_processes_with_different_set_order() -> None:
+    script = """
+from json import dumps
+from sys import argv
+from typing import Annotated
+from uuid import uuid4
+
+from argus_server.app import create_app
+from argus_server.pagination import ListParameters, ListQuery, list_query_dependency
+from fastapi import Depends
+from fastapi.testclient import TestClient
+
+
+class Filters(ListParameters):
+    labels: set[str]
+
+
+resolve = list_query_dependency(Filters, sort_fields=set(), default_sort="id")
+app = create_app()
+
+
+@app.get("/probe")
+def probe(query: Annotated[ListQuery[Filters], Depends(resolve)]):
+    page = query.finish([uuid4(), uuid4()], public_id=lambda item: item,
+                        sort_value=lambda item, field: item)
+    return {"cursor": page.next_cursor, "order": list(query.parameters.labels)}
+
+
+params = [("labels", value) for value in "abcdwxyz"] + [("limit", "1")]
+if len(argv) > 1:
+    params.reverse()
+    params.append(("cursor", argv[1]))
+response = TestClient(app).get("/probe", params=params)
+assert response.status_code == 200, response.text
+print(dumps(response.json()))
+"""
+
+    def process(seed: str, *arguments: str) -> str:
+        return run(
+            [executable, "-c", script, *arguments],
+            env={
+                **environ,
+                "PYTHONHASHSEED": seed,
+                "ARGUS_CURSOR_SIGNING_KEY": "11" * 32,
+            },
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=20,
+        ).stdout.splitlines()[-1]
+
+    first = loads(process("1"))
+    second = loads(process("2", first["cursor"]))
+    assert first["order"] != second["order"]
+
+
+def test_cursor_setting_has_no_default_and_rejects_invalid_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("ARGUS_CURSOR_SIGNING_KEY", raising=False)
+    monkeypatch.delenv("ARGUS_SECRETS_DIR", raising=False)
+    resolve = list_query_dependency(
+        ListParameters, sort_fields=set(), default_sort="id"
+    )
+    app = create_app()
+
+    @app.get("/probe")
+    def list_probe(
+        query: Annotated[ListQuery[ListParameters], Depends(resolve)],
+    ) -> bool:
+        return True
+
+    client = TestClient(app)
+    assert client.get("/api/v1/meta").status_code == 200
+    assert client.get("/probe").status_code == 503
+    monkeypatch.setenv("ARGUS_CURSOR_SIGNING_KEY", "malformed-test-key")
+    with pytest.raises(ValidationError, match="64 hexadecimal characters") as error:
+        create_app()
+    assert "malformed-test-key" not in str(error.value)
+
+
+class ValidationItem(BaseModel):
+    limit: int = Field(alias="pageLimit")
+
+
+class ValidationPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[ValidationItem]
+    attributes: dict[str, int]
+
+
+def test_validation_paths_only_include_declared_fields_and_array_indices() -> None:
+    app = create_app()
+
+    @app.post("/api/v1/validation-probe")
+    def validate(payload: ValidationPayload, offset: int) -> bool:
+        return True
+
+    response = TestClient(app).post(
+        "/api/v1/validation-probe?offset=private-query-value",
+        json={
+            "items": [{"pageLimit": "private-limit"}],
+            "attributes": {"private-map-key": "private-map-value"},
+            "private-extra-key": "private-extra-value",
+        },
+    )
+    assert response.status_code == 422
+    assert response.json()["errors"] == [
+        {"source": "query", "path": ["offset"], "code": "int_parsing"},
+        {"source": "body", "path": ["items", 0, "pageLimit"], "code": "int_parsing"},
+        {"source": "body", "path": ["attributes"], "code": "int_parsing"},
+        {"source": "body", "path": [], "code": "extra_forbidden"},
+    ]
+    assert "private-" not in response.text
+
+
 def test_edit_precondition_checks_current_strong_tag_and_preserves_state() -> None:
     app = create_app()
     value = b"first"
@@ -242,7 +362,9 @@ def test_edit_precondition_checks_current_strong_tag_and_preserves_state() -> No
             assert value == b"first"
         missing = client.put("/api/v1/edit-probe")
         assert missing.status_code == 422
-        assert missing.json()["errors"] == [{"source": "header", "code": "missing"}]
+        assert missing.json()["errors"] == [
+            {"source": "header", "path": ["If-Match"], "code": "missing"}
+        ]
 
         updated = client.put(
             "/api/v1/edit-probe",

@@ -10,6 +10,8 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
+from argus_server.validation_locations import validation_location
+
 PROBLEM_MEDIA_TYPE = "application/problem+json"
 HTTP_TITLES = {status.value: status.phrase for status in HTTPStatus}
 BASE_TYPES = {
@@ -128,12 +130,12 @@ async def invalid_request_problem(request: Request, exc: Exception) -> ProblemRe
                 ConventionProblem.PAGINATION if pagination else ConventionProblem.QUERY
             )
             return await convention_problem(request, ConventionError(problem))
-    # Submitted values and arbitrary keys in validation locations may be sensitive.
-    safe_errors = [
-        {
-            "source": error["loc"][0] if error["loc"] else "request",
-            "code": error["type"],
-        }
-        for error in errors
-    ]
+    safe_errors = []
+    for error in errors:
+        code = error["type"]
+        location = tuple(error["loc"])
+        if code == "json_invalid":
+            location = location[:1]
+        source, path = validation_location(request, location)
+        safe_errors.append({"source": source, "path": path, "code": code})
     return problem_response(request, 422, extensions={"errors": safe_errors})

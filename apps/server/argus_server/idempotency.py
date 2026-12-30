@@ -76,26 +76,30 @@ class IdempotentRequest:
     redis: Redis
     route: bytes
     key: str
-    body_digest: bytes
 
     def execute(
         self,
         principal: UUID,
         *,
+        body_digest: bytes,
         create: Callable[[Session], CreatedResource],
         current: Callable[[Session, UUID], JsonValue],
     ) -> Response:
         """Run after authorization, with the authenticated principal's stable ID.
 
-        Use the supplied session for both callbacks and leave commit to this
-        method. The creation can enqueue durable effects in the same transaction.
+        Pass a SHA-256 digest of the request's creation inputs. Use the supplied
+        session for writes in create, including outbox events. Use current only
+        to read the resource for replay after expiry.
         """
+        if len(body_digest) != sha256().digest_size:
+            raise ValueError("Idempotency requires a SHA-256 request digest.")
         scope = sha256(principal.bytes + self.route + self.key.encode("ascii")).digest()
         cache_key = f"argus:idempotency:v1:{scope.hex()}"
         cached = self.read_cache(cache_key)
         if cached is not None:
-            return cached.replay(self.body_digest)
+            return cached.replay(body_digest)
 
+        expired = None
         with self.sessions.begin() as session:
             lock_receipt(session, scope)
             receipt = session.get(IdempotencyReceipt, scope)
@@ -108,32 +112,41 @@ class IdempotentRequest:
                 )
                 receipt = IdempotencyReceipt(
                     scope_digest=scope,
-                    body_digest=self.body_digest,
+                    body_digest=body_digest,
                     resource_id=created.id,
                     status_code=created.status_code,
                     location=created.location,
                     original_body=bytes(created_response.body).decode("utf-8"),
-                    replay_until=datetime.now(UTC) + REPLAY_WINDOW,
+                    replay_until=receipt_clock(session) + REPLAY_WINDOW,
                 )
                 session.add(receipt)
-            verify_body(receipt.body_digest == self.body_digest)
-            if receipt.replay_until <= datetime.now(UTC):
+            verify_body(receipt.body_digest == body_digest)
+            if receipt.original_body is None or receipt.replay_until <= receipt_clock(
+                session
+            ):
                 receipt.original_body = None
-                return JSONResponse(
-                    current(session, receipt.resource_id),
+                expired = (receipt.resource_id, receipt.status_code, receipt.location)
+            else:
+                cached = CachedResponse(
+                    body_digest=receipt.body_digest.hex(),
                     status_code=receipt.status_code,
-                    headers={"Location": receipt.location},
+                    location=receipt.location,
+                    body=receipt.original_body,
+                    replay_until=receipt.replay_until,
                 )
-            assert receipt.original_body is not None
-            cached = CachedResponse(
-                body_digest=receipt.body_digest.hex(),
-                status_code=receipt.status_code,
-                location=receipt.location,
-                body=receipt.original_body,
-                replay_until=receipt.replay_until,
-            )
 
-        response = cached.replay(self.body_digest)
+        if expired is not None:
+            # The purge is committed even if the resource lookup raises a 404.
+            resource_id, status_code, location = expired
+            with self.sessions() as session:
+                return JSONResponse(
+                    current(session, resource_id),
+                    status_code=status_code,
+                    headers={"Location": location},
+                )
+
+        assert cached is not None
+        response = cached.replay(body_digest)
         try:
             self.redis.set(
                 cache_key, cached.model_dump_json(), pxat=cached.replay_until
@@ -155,10 +168,22 @@ class IdempotentRequest:
         return None
 
 
+def receipt_clock(session: Session) -> datetime:
+    now = session.scalar(select(func.clock_timestamp()))
+    assert isinstance(now, datetime)
+    return now
+
+
+async def raw_body_digest(request: Request) -> bytes:
+    """Fingerprint the exact bytes of a bounded JSON request body."""
+    return sha256(await request.body()).digest()
+
+
 async def idempotency_key(
     request: Request,
     key: Annotated[str, Header(alias="Idempotency-Key", pattern=r"^[!-~]{1,255}$")],
 ) -> IdempotentRequest:
+    """Resolve the header and request scope without consuming the body."""
     if len(request.headers.getlist("Idempotency-Key")) != 1:
         raise RequestValidationError(
             [{"loc": ("header", "Idempotency-Key"), "type": "multiple_values"}]
@@ -176,5 +201,4 @@ async def idempotency_key(
         request.app.state.redis,
         route,
         key,
-        sha256(await request.body()).digest(),
     )

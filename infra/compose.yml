@@ -55,6 +55,7 @@ services:
     environment:
       <<: *server-environment
       ARGUS_WEB_ORIGIN: ${ARGUS_WEB_ORIGIN:-}
+      ARGUS_CURSOR_SIGNING_KEY: ${ARGUS_CURSOR_SIGNING_KEY:-}
     depends_on: *server-dependencies
     healthcheck:
       test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"]

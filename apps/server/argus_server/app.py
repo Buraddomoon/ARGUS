@@ -21,6 +21,7 @@ from argus_server.observability import (
     RequestMiddleware,
     configure_logging,
 )
+from argus_server.pagination import CursorCodec
 from argus_server.problems import (
     PROBLEM_MEDIA_TYPE,
     ConventionError,
@@ -80,6 +81,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url=None,
         redoc_url=None,
         lifespan=lifespan,
+    )
+    cursor_key = config.cursor_signing_key
+    app.state.cursor_codec = (
+        CursorCodec(bytes.fromhex(cursor_key.get_secret_value()))
+        if cursor_key is not None
+        else None
     )
     app.add_middleware(
         RequestMiddleware,

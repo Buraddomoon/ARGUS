@@ -11,7 +11,7 @@ from json import dumps
 from typing import Annotated, Any, Literal, cast
 from uuid import UUID
 
-from fastapi import Depends, Query, Request
+from fastapi import Depends, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from pydantic import (
     AwareDatetime,
@@ -185,12 +185,25 @@ def mark_list_query(request: Request) -> None:
     request.state.list_query = True
 
 
+def encode_filters(value: object) -> Any:
+    """Normalize sets at any depth while preserving the order of sequences."""
+
+    def encode_set(items: set[object] | frozenset[object]) -> list[Any]:
+        return sorted(
+            (encode_filters(item) for item in items),
+            key=lambda item: dumps(item, sort_keys=True),
+        )
+
+    return jsonable_encoder(
+        value, custom_encoder={set: encode_set, frozenset: encode_set}
+    )
+
+
 def list_query_dependency[Params: ListParameters](
     parameters: type[Params],
     *,
     sort_fields: Collection[str],
     default_sort: str,
-    codec: CursorCodec,
 ) -> Callable[..., ListQuery[Params]]:
     fields = frozenset(sort_fields)
     default = parse_sort(default_sort, fields)
@@ -207,11 +220,14 @@ def list_query_dependency[Params: ListParameters](
         if len(request.query_params.getlist("sort")) > 1:
             raise ConventionError(ConventionProblem.QUERY)
         sort = default if query.sort is None else parse_sort(query.sort, fields)
+        codec: CursorCodec | None = request.app.state.cursor_codec
+        if codec is None:
+            raise HTTPException(503)
         scope = (
             request.scope["route"].path,
             jsonable_encoder(request.path_params),
             [(term.field, term.descending) for term in sort],
-            query.model_dump(mode="json", exclude={"limit", "cursor", "sort"}),
+            encode_filters(query.model_dump(exclude={"limit", "cursor", "sort"})),
         )
         selection = sha256(dumps(scope, sort_keys=True).encode("utf-8")).hexdigest()
         cursor = None if query.cursor is None else codec.decode(query.cursor)
