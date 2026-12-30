@@ -11,13 +11,22 @@ x-server: &server
     dockerfile: infra/server.Dockerfile
   pull_policy: build
 
-x-server-environment: &server-environment
+x-database-environment: &database-environment
   ARGUS_DATABASE_URL: ${ARGUS_DATABASE_URL:-}
   ARGUS_POSTGRES_HOST: postgres
   ARGUS_POSTGRES_DB: ${POSTGRES_DB:-argus}
   ARGUS_POSTGRES_USER: ${POSTGRES_USER:-argus}
   ARGUS_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+
+x-server-environment: &server-environment
+  <<: *database-environment
   ARGUS_REDIS_URL: ${ARGUS_REDIS_URL:-redis://redis:6379/0}
+
+x-server-dependencies: &server-dependencies
+  migrate:
+    condition: service_completed_successfully
+  redis:
+    condition: service_healthy
 
 services:
   web:
@@ -46,11 +55,7 @@ services:
     environment:
       <<: *server-environment
       ARGUS_WEB_ORIGIN: ${ARGUS_WEB_ORIGIN:-}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *server-dependencies
     healthcheck:
       test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"]
       interval: 5s
@@ -64,9 +69,7 @@ services:
     profiles: [core]
     networks: [backend]
     environment: *server-environment
-    depends_on:
-      redis:
-        condition: service_healthy
+    depends_on: *server-dependencies
     volumes:
       - workspaces:/workspaces
 
@@ -77,8 +80,16 @@ services:
     networks: [backend]
     environment:
       ARGUS_REDIS_URL: ${ARGUS_REDIS_URL:-redis://redis:6379/0}
+    depends_on: *server-dependencies
+
+  migrate:
+    <<: *server
+    command: [python, -m, argus_server.database.migrate]
+    profiles: [core]
+    networks: [backend]
+    environment: *database-environment
     depends_on:
-      redis:
+      postgres:
         condition: service_healthy
 
   postgres:

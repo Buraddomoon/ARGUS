@@ -7,7 +7,7 @@ compose := docker compose --project-directory . -f $(compose_file) --profile cor
 up: compose-ready
 	@printf '%s\n' 'x-required-postgres-password: "$${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or export it in your shell.}"' | \
 		$(compose) -f - config --quiet
-	$(compose) up -d
+	@$(compose) up -d --wait || { result=$$?; $(compose) logs --tail 50 migrate >&2; exit $$result; }
 
 down: compose-ready
 	$(compose) down

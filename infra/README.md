@@ -12,14 +12,21 @@ make down
 
 `make up` requires a non-empty `POSTGRES_PASSWORD` from the shell or the root `.env`. Caddy, the API, PostgreSQL and Redis should reach `healthy`, and the RQ worker and cron should be running. The stack publishes no host ports. PostgreSQL reads its initialization variables when its data volume is empty. `make down` works without the password and preserves named volumes.
 
+The `migrate` service waits for healthy PostgreSQL and runs Alembic's `upgrade head` using the server image and its database settings. It exits successfully once the current database is at head. The API, worker and cron start after that exit. Later starts apply only pending revisions on the existing volume. If the migration fails, `make up` reports the `migrate` service and prints its recent logs with credentials redacted. Use the following command to inspect the revision after startup.
+
+```bash
+docker compose --project-directory . -f infra/compose.yml --profile core \
+    exec -T api python -m argus_server.database.migrate --check-heads
+```
+
 | Profile | Status |
 | --- | --- |
-| `core` | Runs `web` (Caddy), `api`, `worker`, `cron`, PostgreSQL and Redis. |
+| `core` | Runs `web` (Caddy), `api`, `worker`, `cron`, PostgreSQL and Redis, with `migrate` as a one-shot startup service. |
 | `scan` | Reserves `runner` on `sandbox` for scanner execution. |
 | `dast` | Reserves a profile for the isolated DAST lab. |
 | `dev` | Reserves a profile for local notification helpers. |
 
-`edge` contains `web`. `backend` connects `web`, `api`, `worker`, `cron`, `postgres` and `redis`. The internal `sandbox` contains only `redis` and the `runner` placeholder. No service mounts the container engine socket.
+`edge` contains `web`. `backend` connects `web`, `api`, `worker`, `cron`, `migrate`, `postgres` and `redis`. The internal `sandbox` contains only `redis` and the `runner` placeholder. No service mounts the container engine socket.
 
 `postgres-data` and `redis-data` persist service state. `workspaces` is reserved for the worker and runner to share scan workspaces. `scanner-db` reserves the name for scanner database data that later scanner containers will mount read-only.
 
@@ -27,7 +34,7 @@ make down
 
 Run `make smoke` from the repository root with Docker Engine and Compose, Bash, Make, and GNU `timeout` (`gtimeout` also works). The first run downloads the pinned images and workspace dependencies. The script supplies its own Compose configuration and runs the CLI and browser in a container.
 
-After image preparation, the `core` stack has 180 seconds to become ready. The CLI and headless Chromium check the live API through Caddy on the Compose network. Failures print service names, recent logs, and the API readiness report when available. Each run tears down its own containers, networks and volumes, so `make smoke && make smoke` starts with fresh volumes both times.
+After image preparation, the `core` stack has 180 seconds to become ready, including the `migrate` step. The test checks the running stack's database revision against Alembic head before the CLI and headless Chromium check the live API through Caddy. Failures print service names, recent logs, and the API readiness report when available. Each run tears down its own containers, networks and volumes, so `make smoke && make smoke` starts with fresh volumes both times.
 
 ## Open the web application
 

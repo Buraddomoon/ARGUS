@@ -19,10 +19,16 @@ cron emit JSON logs with redaction through the shared server logging setup.
 
 ## Database and migrations
 
-Use PostgreSQL 18 and set `ARGUS_DATABASE_URL` in the process environment to a
-`postgresql+psycopg://` connection URL. Percent-encode special characters in the
-URL's credentials. Alembic reads the process environment and does not load
-`.env`. Run these commands from the repository root after `uv sync --locked`.
+The local Compose stack runs `migrate` from the server image after PostgreSQL is
+healthy. The API, worker and cron start once Alembic has upgraded the database
+to head. See the [local Compose setup](../../infra/README.md) for revision
+checks and failure logs.
+
+Outside Compose, use PostgreSQL 18 and set `ARGUS_DATABASE_URL` in the process
+environment to a `postgresql+psycopg://` connection URL. Percent-encode special
+characters in the URL's credentials. Alembic reads the process environment and
+does not load `.env`. Run these commands from the repository root after
+`uv sync --locked`.
 
 ```bash
 uv run --locked alembic upgrade head
@@ -81,7 +87,7 @@ unset ARGUS_TEST_DATABASE_URL POSTGRES_PASSWORD POSTGRES_USER POSTGRES_DB
 
 ## Transactional outbox
 
-Apply the database migrations before starting dispatch. Use `EventEnvelope`,
+Outside Compose, apply the database migrations before starting dispatch. Use `EventEnvelope`,
 `OutboxPublisher` and `OutboxConsumer` from
 `argus_server.modules.outbox.service`. Pass an event with a `uuid7()` ID, a
 namespaced aggregate key such as `<module>:<id>`, and an aware business

@@ -1,8 +1,10 @@
 **
+!alembic.ini
 !pyproject.toml
 !uv.lock
 !apps/*/pyproject.toml
 !apps/server/argus_server/**
+!apps/server/migrations/**
 !apps/cli/argus_cli/**
 !packages/*/pyproject.toml
 !packages/core/argus_core/**
