@@ -55,7 +55,7 @@ The tables record upstream licensing for the named releases. The final inventory
 | Rich | 15.0.0 | 15.0.0 | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/rich/15.0.0/) | Tables and progress. |
 | Textual | 8.2.8 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/textual/8.2.8/) | Terminal dashboard (`argus tui`). |
 | keyring | 25.7.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/keyring/25.7.0/) | Token storage in the system keyring. |
-| datamodel-code-generator | 0.112.0 |  | not distributed yet | MIT | 2026-12-21 | [Upstream](https://pypi.org/project/datamodel-code-generator/0.112.0/) | Client models from OpenAPI. |
+| datamodel-code-generator | 0.113.0 | 0.113.0 | not distributed yet | MIT | 2026-12-30 | [Upstream](https://pypi.org/project/datamodel-code-generator/0.113.0/) | Client models from OpenAPI. |
 
 ## Frontend
 

@@ -13,6 +13,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from argus_cli.api_models import ProblemDetails, Readiness, ReadinessProblem
 from argus_cli.config import (
     INVALID_SERVER_URL,
     ConfigError,
@@ -101,22 +102,17 @@ def terminal_text(value: str) -> str:
     return "".join(character for character in value if character.isprintable())
 
 
-def response_body(response: httpx.Response) -> dict[str, object] | None:
-    try:
-        data: object = response.json()
-    except ValueError, RecursionError:
-        return None
-    return data if isinstance(data, dict) else None
-
-
-def report_problem(response: httpx.Response, data: dict[str, object] | None) -> None:
+def report_problem(response: httpx.Response, body: object) -> None:
     media_type = response.headers.get("content-type", "").partition(";")[0].strip()
-    if media_type.lower() != "application/problem+json" or data is None:
+    if media_type.lower() != "application/problem+json":
         return
-    for field in ("title", "detail", "request_id"):
-        value = data.get(field)
-        if isinstance(value, str):
-            typer.echo(f"{field}={terminal_text(value)}", err=True)
+    try:
+        problem = ProblemDetails.model_validate(body, strict=True)
+    except ValueError, RecursionError:
+        return
+    typer.echo(f"title={terminal_text(problem.title)}", err=True)
+    typer.echo(f"detail={terminal_text(problem.detail)}", err=True)
+    typer.echo(f"request_id={terminal_text(problem.request_id)}", err=True)
 
 
 @app.command()
@@ -168,8 +164,11 @@ def status(
             ExitCode.SERVER_UNAVAILABLE,
         )
 
-    data = response_body(response)
-    report_problem(response, data)
+    try:
+        body: object = response.json()
+    except ValueError, RecursionError:
+        body = None
+    report_problem(response, body)
     if response.status_code in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
         fail("ARGUS server denied access to readiness.", ExitCode.AUTHORIZATION)
     if response.status_code not in (HTTPStatus.OK, HTTPStatus.SERVICE_UNAVAILABLE):
@@ -177,17 +176,20 @@ def status(
             f"ARGUS server unavailable. Readiness returned HTTP {response.status_code}.",
             ExitCode.SERVER_UNAVAILABLE,
         )
-    if data is None or not isinstance(components := data.get("components"), dict):
+    model = Readiness if response.status_code == HTTPStatus.OK else ReadinessProblem
+    try:
+        readiness = model.model_validate(body, strict=True)
+    except ValueError, RecursionError:
         fail(
             f"ARGUS server unavailable. Invalid readiness response (HTTP {response.status_code}).",
             ExitCode.SERVER_UNAVAILABLE,
         )
 
     table = Table("Component", "Status", header_style="bold cyan")
-    for component, state in components.items():
-        value = terminal_text(state) if isinstance(state, str) else "unreadable"
-        table.add_row(terminal_text(component), value)
+    for component, state in readiness.components.items():
+        table.add_row(terminal_text(component), terminal_text(state))
     try:
+        data = readiness.model_dump(mode="json", by_alias=True, exclude_unset=True)
         render(data, table, output or options.output, no_color or options.no_color)
     except ValueError, RecursionError:
         fail(

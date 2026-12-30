@@ -28,10 +28,13 @@ The `changes` job evaluates each filter in [the workflow](../../.github/workflow
 | `python` | `apps/server/**`, `packages/**`, `scripts/**`, `tests/**`, `alembic.ini`, `infra/**`, `.env.example` | `**/*.md` | Python server and shared packages |
 | `cli` | `apps/cli/**` | `**/*.md` | CLI |
 | `web` | `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `eslint.config.mjs` | `**/*.md` | Web |
-| `shared` | `apps/server/argus_server/**/*.py`, `scripts/export_openapi.py`, `scripts/ci_coverage.py`, `**/openapi.{json,yaml,yml}`, `contracts/**`, `schemas/**`, `packages/core/**`, `packages/scanners/**`, `fixtures/**`, `pyproject.toml`, `uv.lock`, `.python-version`, `Makefile`, `.github/workflows/ci.yml` | `docs/**`, `**/*.md` | Python server and shared packages, CLI and Web |
+| `shared` | `apps/server/argus_server/**/*.py`, `scripts/export_openapi.py`, `scripts/ci_coverage.py`, `**/openapi.{json,yaml,yml}`, `contracts/**`, `schemas/**`, `packages/core/**`, `packages/scanners/**`, `fixtures/**`, `pyproject.toml`, `uv.lock`, `.python-version`, `Makefile`, `.github/workflows/ci.yml` | `docs/**`, `**/*.md` | Python server and shared packages, CLI, Web and OpenAPI client drift |
+| `openapi` | `apps/server/pyproject.toml`, `apps/cli/argus_cli/api_models.py`, `apps/cli/pyproject.toml`, `apps/web/src/api/schema.d.ts`, `apps/web/package.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `scripts/__init__.py`, `scripts/generate_clients.py`, `tests/test_client_generation.py` | — | OpenAPI client drift |
 | `docs` | `docs/**`, `**/*.md`, `scripts/docs_check.py`, `.github/workflows/ci.yml` | — | Documentation links |
 
 The Python jobs run strict mypy, Ruff and fast pytest. The server job also checks module boundaries. Line coverage is reported per Python package with branch measurement enabled. The server requires 80% and the shared core requires 90% once it has executable code. Empty packages report `no tests yet`. Web runs ESLint, Prettier, strict TypeScript and Vitest.
+
+OpenAPI client drift compares the committed CLI models and web types with a fresh generation from the same FastAPI export. Run `make generate` and commit the updated artifacts after changing the contract.
 
 For release evidence, manually dispatch all fast checks from `main` and pass the full candidate SHA. Each check uses that exact checkout. Record the candidate SHA and the GitHub Actions run URL together.
 

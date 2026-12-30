@@ -10,7 +10,7 @@ With the production build served by Caddy and core services healthy, run `pnpm -
 
 ## API client
 
-Run `make generate-web` from the repository root to regenerate `src/api/schema.d.ts` from FastAPI's OpenAPI document. Commit the generated output with contract changes.
+Run `make generate` from the repository root to regenerate `src/api/schema.d.ts` and the CLI models from FastAPI's OpenAPI document. Commit the updated artifacts with contract changes.
 
 Use `src/api/client.ts` for same-origin requests. Supply a session token reader to `createApiClient` when wiring authentication. The client reads it at request time and adds `X-CSRF-Token` to write requests. `ApiError` exposes the HTTP response and parsed Problem Details. Use `formValidationMessages` with a localized validation-code lookup and the field's schema path, such as `["items", 0, "limit"]`.
 
