@@ -19,6 +19,26 @@ Suites that share PostgreSQL or Redis run one at a time.
 
 [ADR-025](../architecture/decisions/README.md#adr-025) records the CI decision. [`RF-GH-03`](../product/requirements.md) specifies the workflow requirements.
 
+Fast CI runs on pull requests to `main` and pushes to `main`. It uses the pull request diff or the commits included in the push to select jobs. A newer run for the same event and ref cancels the older run.
+
+The `changes` job evaluates each filter in [the workflow](../../.github/workflows/ci.yml). A path matches a filter when it matches any included pattern and no excluded pattern. When several filters match, their jobs all run. For example, changing `scripts/docs_check.py` selects Python and Documentation links, and changing the workflow selects all checks.
+
+| Filter | Included paths | Excluded paths | Jobs selected |
+|---|---|---|---|
+| `python` | `apps/server/**`, `packages/**`, `scripts/**`, `tests/**`, `alembic.ini`, `infra/**`, `.env.example` | `**/*.md` | Python server and shared packages |
+| `cli` | `apps/cli/**` | `**/*.md` | CLI |
+| `web` | `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `eslint.config.mjs` | `**/*.md` | Web |
+| `shared` | `apps/server/argus_server/**/*.py`, `scripts/export_openapi.py`, `scripts/ci_coverage.py`, `**/openapi.{json,yaml,yml}`, `contracts/**`, `schemas/**`, `packages/core/**`, `packages/scanners/**`, `fixtures/**`, `pyproject.toml`, `uv.lock`, `.python-version`, `Makefile`, `.github/workflows/ci.yml` | `docs/**`, `**/*.md` | Python server and shared packages, CLI and Web |
+| `docs` | `docs/**`, `**/*.md`, `scripts/docs_check.py`, `.github/workflows/ci.yml` | — | Documentation links |
+
+The Python jobs run strict mypy, Ruff and fast pytest. The server job also checks module boundaries. Line coverage is reported per Python package with branch measurement enabled. The server requires 80% and the shared core requires 90% once it has executable code. Empty packages report `no tests yet`. Web runs ESLint, Prettier, strict TypeScript and Vitest.
+
+For release evidence, manually dispatch all fast checks from `main` and pass the full candidate SHA. Each check uses that exact checkout. Record the candidate SHA and the GitHub Actions run URL together.
+
+```bash
+gh workflow run ci.yml --ref main -f sha="$CANDIDATE_SHA"
+```
+
 ## End-to-end evidence
 
 The journeys and their step IDs are in the [product scope guide](../product/scope.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.

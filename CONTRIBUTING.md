@@ -148,7 +148,7 @@ For an intentionally synthetic lab finding, get a reviewed exception in [`.gitle
 
 Before asking for review, run `git diff --check` and check the GitHub preview of changed Markdown files for tables, links and diagrams. The [documentation link check](README.md#documentation-link-check) also runs by itself.
 
-Suites that share PostgreSQL or Redis run one at a time, never in parallel. CI will run the fast checks on every pull request to `main`; integration, scanner and end-to-end suites run manually or on a schedule.
+Suites that share PostgreSQL or Redis run one at a time, never in parallel. [Fast CI](docs/development/testing.md#economical-ci) runs on pull requests to `main` and pushes to `main`, selecting checks by changed path. Integration, scanner and end-to-end suites run manually or on a schedule.
 
 ## Commits
 

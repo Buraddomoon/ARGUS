@@ -1,0 +1,191 @@
+name: Fast CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit SHA to validate (defaults to the dispatch ref)
+        type: string
+        required: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ inputs.sha || 'default' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      python: ${{ steps.paths.outputs.python }}
+      cli: ${{ steps.paths.outputs.cli }}
+      web: ${{ steps.paths.outputs.web }}
+      shared: ${{ steps.paths.outputs.shared }}
+      docs: ${{ steps.paths.outputs.docs }}
+    steps:
+      - name: Validate dispatch SHA
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TARGET_SHA: ${{ inputs.sha }}
+        run: |
+          if [[ -n "$TARGET_SHA" && ! "$TARGET_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::Enter a full 40-character commit SHA."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name != 'workflow_dispatch'
+        id: paths
+        with:
+          base: main
+          predicate-quantifier: some-with-excludes
+          filters: |
+            python:
+              - 'apps/server/**'
+              - 'packages/**'
+              - 'scripts/**'
+              - 'tests/**'
+              - 'alembic.ini'
+              - 'infra/**'
+              - '.env.example'
+              - '!**/*.md'
+            cli:
+              - 'apps/cli/**'
+              - '!**/*.md'
+            web:
+              - 'apps/web/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'eslint.config.mjs'
+              - '!**/*.md'
+            # FastAPI emits the OpenAPI schema from server code.
+            shared:
+              - 'apps/server/argus_server/**/*.py'
+              - 'scripts/export_openapi.py'
+              - 'scripts/ci_coverage.py'
+              - '**/openapi.{json,yaml,yml}'
+              - 'contracts/**'
+              - 'schemas/**'
+              - 'packages/core/**'
+              - 'packages/scanners/**'
+              - 'fixtures/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.python-version'
+              - 'Makefile'
+              - '.github/workflows/ci.yml'
+              - '!docs/**'
+              - '!**/*.md'
+            docs:
+              - 'docs/**'
+              - '**/*.md'
+              - 'scripts/docs_check.py'
+              - '.github/workflows/ci.yml'
+
+  python:
+    name: Python server and shared packages
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.python == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Check server module boundaries
+        run: PYTHONPATH=. uv run --locked lint-imports
+      - name: Check lint, formatting and types
+        run: |
+          uv run --locked ruff check apps/server packages scripts tests
+          uv run --locked ruff format --check apps/server packages scripts tests
+          uv run --locked mypy --strict apps/server packages scripts tests
+      - name: Run fast tests and enforce package coverage
+        run: |
+          uv run --locked coverage run --branch --source=argus_server,argus_core,argus_scanners -m pytest apps/server packages tests -m 'not integration and not scanner and not e2e'
+          uv run --locked coverage json -o "$RUNNER_TEMP/coverage.json"
+          uv run --locked python scripts/ci_coverage.py "$RUNNER_TEMP/coverage.json" \
+            apps/server/argus_server=80 packages/core/argus_core=90 packages/scanners/argus_scanners
+
+  cli:
+    name: CLI
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.cli == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Check lint, formatting and types
+        run: |
+          uv run --locked ruff check apps/cli
+          uv run --locked ruff format --check apps/cli
+          uv run --locked mypy --strict apps/cli
+      - name: Run fast tests and report coverage
+        run: |
+          uv run --locked coverage run --branch --source=argus_cli -m pytest apps/cli -m 'not integration and not scanner and not e2e'
+          uv run --locked coverage json -o "$RUNNER_TEMP/coverage.json"
+          uv run --locked python scripts/ci_coverage.py "$RUNNER_TEMP/coverage.json" apps/cli/argus_cli
+
+  web:
+    name: Web
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.web == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Check lint, formatting and types
+        run: |
+          pnpm exec eslint --no-error-on-unmatched-pattern eslint.config.mjs 'apps/web/**/*.{js,mjs,cjs}'
+          pnpm exec prettier --check package.json pnpm-workspace.yaml eslint.config.mjs apps/web
+          pnpm exec tsc --strict -p apps/web/tsconfig.json
+      - run: pnpm --filter @argus/web test
+
+  docs:
+    name: Documentation links
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
+      - run: uv run scripts/docs_check.py

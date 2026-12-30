@@ -302,17 +302,22 @@ def test_problem_details_are_safe_and_visible_on_stderr(
     ]
 
 
-def test_deeply_nested_readiness_is_unusable(mock_requests: InstallHandler) -> None:
-    depth = 100_000
-    content = (
-        '{"components": {"api": "ok"}, "extra": '
-        + "[" * depth
-        + "0"
-        + "]" * depth
-        + "}"
-    )
-    mock_requests(lambda _: httpx.Response(200, content=content))
+@pytest.mark.parametrize("fails_during", ["decode", "render"])
+def test_readiness_handles_json_recursion_errors(
+    mock_requests: InstallHandler, monkeypatch: pytest.MonkeyPatch, fails_during: str
+) -> None:
+    def raise_recursion_error(*args: object, **kwargs: object) -> None:
+        raise RecursionError
+
+    # The JSON nesting limit depends on the interpreter and available stack.
+    if fails_during == "decode":
+        monkeypatch.setattr(httpx.Response, "json", raise_recursion_error)
+    else:
+        monkeypatch.setattr(cli, "render", raise_recursion_error)
+    mock_requests(lambda _: httpx.Response(200, json=READY))
+
     result = runner.invoke(app, ["status", "--output", "json"])
+
     assert result.exit_code == 5
     assert result.stdout == ""
     assert "Invalid readiness response" in result.stderr
