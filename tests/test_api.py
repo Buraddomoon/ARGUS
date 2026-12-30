@@ -3,15 +3,21 @@ from importlib.metadata import version
 from pathlib import Path
 from subprocess import run
 from sys import executable
+from unittest.mock import create_autospec
 from uuid import UUID
 
 import pytest
 from argus_server.app import create_app
 from argus_server.observability import redact_event
+from argus_server.queues import WORKER_HEARTBEAT_KEY
 from argus_server.settings import Settings
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from redis import Redis
+from redis.exceptions import ConnectionError
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
 
 
 def test_unhandled_error_is_safe_and_correlated(
@@ -300,3 +306,37 @@ def test_metadata_schema_and_metrics() -> None:
         in metrics.text
     )
     assert "argus_http_request_duration_seconds_bucket" in metrics.text
+
+
+@pytest.mark.parametrize(
+    ("postgres_up", "redis_up", "worker_up"),
+    [(True, True, True), (True, True, False), (False, False, False)],
+)
+def test_readiness_reports_dependency_status(
+    postgres_up: bool, redis_up: bool, worker_up: bool
+) -> None:
+    app = create_app()
+    with TestClient(app) as client:
+        database = create_autospec(Engine, instance=True)
+        redis = create_autospec(Redis, instance=True)
+        if not postgres_up:
+            database.connect.side_effect = SQLAlchemyError("database is unavailable")
+        if redis_up:
+            redis.exists.return_value = int(worker_up)
+        else:
+            redis.exists.side_effect = ConnectionError("Redis is unavailable")
+        app.state.database = database
+        app.state.redis = redis
+
+        response = client.get("/health/ready")
+
+    assert response.status_code == (
+        200 if postgres_up and redis_up and worker_up else 503
+    )
+    components = response.json()["components"]
+    assert components["api"] == "ok"
+    assert components["postgres"] == ("ok" if postgres_up else "down")
+    assert components["redis"] == ("ok" if redis_up else "down")
+    assert components["worker"] == ("ok" if worker_up else "down")
+    assert components["runner"] == "disabled"
+    redis.exists.assert_called_once_with(WORKER_HEARTBEAT_KEY)

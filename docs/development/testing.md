@@ -19,6 +19,25 @@ Suites that share PostgreSQL or Redis run one at a time.
 
 [ADR-025](../architecture/decisions/README.md#adr-025) records the CI decision. [`RF-GH-03`](../product/requirements.md) specifies the workflow requirements.
 
+Fast CI runs on pull requests to `main` and pushes to `main`. It uses the pull request diff or the commits included in the push to select jobs. A newer run for the same event and ref cancels the older run.
+
+| Changed paths | Jobs selected |
+|---|---|
+| Documentation and Markdown | Documentation links |
+| Web application or pnpm and web tooling configuration | Web |
+| CLI application | CLI |
+| Server tests, infrastructure and Python tooling | Python server and shared packages |
+| Shared core, scanner library, OpenAPI and shared schemas | Python server and shared packages, CLI and Web |
+| Fast CI workflow | All jobs |
+
+The Python jobs run strict mypy, Ruff and fast pytest. The server job also checks module boundaries. Line coverage is reported per Python package with branch measurement enabled. The server requires 80% and the shared core requires 90% once it has executable code. Empty packages report `no tests yet`. Web runs ESLint, Prettier, strict TypeScript and Vitest.
+
+For release evidence, manually dispatch all fast checks from `main` and pass the full candidate SHA. Each check uses that exact checkout. Record the candidate SHA and the GitHub Actions run URL together.
+
+```bash
+gh workflow run ci.yml --ref main -f sha="$CANDIDATE_SHA"
+```
+
 ## End-to-end evidence
 
 The journeys and their step IDs are in the [product scope guide](../product/scope.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.
