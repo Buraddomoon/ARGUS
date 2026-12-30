@@ -7,7 +7,7 @@ Changes are tracked using [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 ### Added
 
 - Fast GitHub Actions checks select Python, CLI, web and documentation jobs by changed path, cancel superseded runs, and enforce minimum line coverage for the server and shared core.
-- A generated TypeScript API client for the web status page and future screens, with cursor pagination, ETag-aware edits, CSRF headers, and field-level validation messages. Regenerate the types with `make generate-web`.
+- A generated TypeScript API client for the web status page and future screens, with cursor pagination, ETag-aware edits, CSRF headers, and field-level validation messages. Regenerate both clients with `make generate`.
 
 - Shared API dependencies for signed cursor pagination, typed filters, field-level Problem Details, stream-compatible idempotent creation and ETag preconditions.
 - A shared transactional outbox for domain events, with per-consumer retries, dead letters, and internal backlog metrics.

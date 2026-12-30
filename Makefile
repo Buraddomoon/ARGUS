@@ -2,7 +2,7 @@
 
 python_sources := apps packages scripts tests
 
-.PHONY: check test fmt install-hooks generate generate-web
+.PHONY: check test fmt install-hooks generate
 
 check:
 	PYTHONPATH=. uv run --locked lint-imports
@@ -28,8 +28,5 @@ install-hooks:
 
 generate:
 	uv run --locked python -m scripts.generate_clients
-
-generate-web:
-	uv run --locked python -m scripts.generate_clients --web-only
 
 include infra/local.mk

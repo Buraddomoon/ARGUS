@@ -12,11 +12,10 @@ from scripts.export_openapi import export_openapi
 ROOT = Path(__file__).resolve().parents[1]
 CLI_MODELS = Path("apps/cli/argus_cli/api_models.py")
 WEB_TYPES = Path("apps/web/src/api/schema.d.ts")
+ARTIFACTS = {WEB_TYPES: "Web TypeScript types", CLI_MODELS: "CLI Python models"}
 
 
-def generate(
-    *, check: bool = False, web_only: bool = False, output_root: Path = ROOT
-) -> int:
+def generate(*, check: bool = False, output_root: Path = ROOT) -> int:
     with TemporaryDirectory() as directory:
         temp = Path(directory)
         schema = temp / "openapi.json"
@@ -48,43 +47,40 @@ def generate(
                 check=True,
             )
 
-        artifacts = {WEB_TYPES: "Web TypeScript types"}
-        if not web_only:
-            subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "datamodel_code_generator",
-                    "--input",
-                    str(schema),
-                    "--input-file-type",
-                    "openapi",
-                    "--openapi-scopes",
-                    "api",
-                    "--use-title-as-name",
-                    "--output-model-type",
-                    "pydantic_v2.BaseModel",
-                    "--target-python-version",
-                    "3.14",
-                    "--extra-fields",
-                    "allow",
-                    "--collapse-root-models",
-                    "--enum-field-as-literal",
-                    "all",
-                    "--disable-timestamp",
-                    "--formatters",
-                    "ruff-check",
-                    "ruff-format",
-                    "--output",
-                    str(temp / CLI_MODELS.name),
-                ],
-                cwd=ROOT,
-                check=True,
-            )
-            artifacts[CLI_MODELS] = "CLI Python models"
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "datamodel_code_generator",
+                "--input",
+                str(schema),
+                "--input-file-type",
+                "openapi",
+                "--openapi-scopes",
+                "api",
+                "--use-title-as-name",
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--target-python-version",
+                "3.14",
+                "--extra-fields",
+                "allow",
+                "--collapse-root-models",
+                "--enum-field-as-literal",
+                "all",
+                "--disable-timestamp",
+                "--formatters",
+                "ruff-check",
+                "ruff-format",
+                "--output",
+                str(temp / CLI_MODELS.name),
+            ],
+            cwd=ROOT,
+            check=True,
+        )
 
         stale = False
-        for relative_path, label in artifacts.items():
+        for relative_path, label in ARTIFACTS.items():
             generated = temp / relative_path.name
             target_path = output_root / relative_path
             if not check:
@@ -108,12 +104,8 @@ def generate(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
+    parser.add_argument(
         "--check", action="store_true", help="Compare without writing to the checkout."
     )
-    mode.add_argument(
-        "--web-only", action="store_true", help="Regenerate the web types only."
-    )
     args = parser.parse_args()
-    raise SystemExit(generate(check=args.check, web_only=args.web_only))
+    raise SystemExit(generate(check=args.check))
