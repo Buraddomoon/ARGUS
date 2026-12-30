@@ -140,10 +140,32 @@ def test_outbox_upgrade_downgrade(
         with connection.begin():
             assert not inspect(connection).has_table("outbox_event")
         command.upgrade(migration_config, OUTBOX_REVISION)
-        command.check(migration_config)
         with connection.begin():
             assert inspect(connection).has_table("outbox_event")
             assert inspect(connection).has_table("outbox_delivery")
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO outbox_event (type, aggregate, version, occurred_at, payload)
+                    VALUES ('test.changed', 'test:existing', 1, now(), '{}')
+                    """
+                )
+            )
+        command.upgrade(migration_config, "head")
+        command.check(migration_config)
+        index_name = "ix_outbox_delivery_retry_metrics"
+        with connection.begin():
+            assert index_name in {
+                index["name"]
+                for index in inspect(connection).get_indexes("outbox_delivery")
+            }
+        command.downgrade(migration_config, OUTBOX_REVISION)
+        with connection.begin():
+            assert index_name not in {
+                index["name"]
+                for index in inspect(connection).get_indexes("outbox_delivery")
+            }
+            assert connection.scalar(text("SELECT count(*) FROM outbox_event")) == 1
         command.downgrade(migration_config, PREVIOUS_REVISION)
         with connection.begin():
             assert not inspect(connection).has_table("outbox_event")
@@ -164,6 +186,7 @@ def test_publish_commits_and_rolls_back_with_business_change(
         "probe",
         OutboxConsumer(event_types=frozenset({EVENT_TYPE}), handler=record_probe),
     )
+    monkeypatch.setitem(CONSUMERS, "other_probe", CONSUMERS["probe"])
     rolled_back = envelope("rolled back")
     committed = envelope("committed")
     with sessions() as session:
@@ -183,7 +206,9 @@ def test_publish_commits_and_rolls_back_with_business_change(
             "committed"
         ]
         assert session.scalars(select(OutboxEvent.id)).all() == [committed.id]
-        assert session.scalars(select(OutboxDelivery.event_id)).all() == [committed.id]
+        assert (
+            session.scalars(select(OutboxDelivery.event_id)).all() == [committed.id] * 2
+        )
         session.execute(
             update(OutboxEvent).values(
                 created_at=func.clock_timestamp() - timedelta(seconds=5)
@@ -199,6 +224,15 @@ def test_publish_commits_and_rolls_back_with_business_change(
     samples = metrics()
     assert samples[("argus_outbox_pending_events", "")] == 0
     assert samples[("argus_outbox_oldest_event_age_seconds", "")] == 0
+    assert samples[("argus_outbox_retries_total", EVENT_TYPE)] == 0
+    assert samples[("argus_outbox_dead_letters_total", EVENT_TYPE)] == 0
+
+    with sessions.begin() as session:
+        publisher = OutboxPublisher(session)
+        publisher.publish(replace(envelope("no subscribers"), type="test.unsubscribed"))
+    assert metrics()[("argus_outbox_pending_events", "")] == 1
+    dispatch_pending(sessions, redis_server)
+    assert metrics()[("argus_outbox_pending_events", "")] == 0
 
 
 def test_crash_after_enqueue_redelivers_and_consumer_applies_once(

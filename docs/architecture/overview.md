@@ -118,6 +118,7 @@ Each module has `domain` (or uses `argus_core`), `service` (use cases), `reposit
 | verification | coverage, verification, comparison |
 | sla | policies, clocks, calendar, due-date changes |
 | exceptions | risk acceptance, false positives |
+| outbox | transactional domain events, per-consumer delivery, retries, and dead letters |
 | automation | schedules, runs, routine catalog |
 | notifications | rules, notifications, deliveries |
 | reports / analytics | reports, snapshots, indicators |

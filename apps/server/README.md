@@ -107,6 +107,8 @@ The internal `/metrics` endpoint reports `argus_outbox_pending_events`,
 `argus_outbox_dead_letters_total`. Pending includes events awaiting initial
 dispatch or at least one consumer. Retry and dead-letter counts are per event
 type and reflect persisted consumer attempts and terminal failures.
+Configured event types are exposed with zero counters before their first retry
+or dead letter.
 
 ### Verify outbox delivery with Compose PostgreSQL and Redis
 

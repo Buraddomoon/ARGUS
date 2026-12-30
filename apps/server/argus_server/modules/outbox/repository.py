@@ -53,6 +53,11 @@ class OutboxDelivery(Base):
             "next_attempt_at",
             postgresql_where=text("processed_at IS NULL AND dead_lettered_at IS NULL"),
         ),
+        Index(
+            "ix_outbox_delivery_retry_metrics",
+            "event_id",
+            postgresql_where=text("attempts > 1 OR dead_lettered_at IS NOT NULL"),
+        ),
     )
 
     event_id: Mapped[UUID] = mapped_column(
