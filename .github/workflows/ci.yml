@@ -30,6 +30,7 @@ jobs:
       cli: ${{ steps.paths.outputs.cli }}
       web: ${{ steps.paths.outputs.web }}
       shared: ${{ steps.paths.outputs.shared }}
+      openapi: ${{ steps.paths.outputs.openapi }}
       docs: ${{ steps.paths.outputs.docs }}
     steps:
       - name: Validate dispatch SHA
@@ -90,6 +91,18 @@ jobs:
               - '.github/workflows/ci.yml'
               - '!docs/**'
               - '!**/*.md'
+            openapi:
+              - 'apps/server/pyproject.toml'
+              - 'apps/cli/argus_cli/api_models.py'
+              - 'apps/cli/pyproject.toml'
+              - 'apps/web/src/api/schema.d.ts'
+              - 'apps/web/package.json'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'scripts/__init__.py'
+              - 'scripts/generate_clients.py'
+              - 'tests/test_client_generation.py'
             docs:
               - 'docs/**'
               - '**/*.md'
@@ -174,6 +187,33 @@ jobs:
           pnpm exec prettier --check package.json pnpm-workspace.yaml eslint.config.mjs apps/web
           pnpm exec tsc --strict -p apps/web/tsconfig.json
       - run: pnpm --filter @argus/web test
+
+  openapi:
+    name: OpenAPI client drift
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.shared == 'true' || needs.changes.outputs.openapi == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Check generated client artifacts
+        run: uv run --locked python -m scripts.generate_clients --check
+      - name: Verify drift detection with a changed schema
+        run: uv run --locked python -m pytest tests/test_client_generation.py
 
   docs:
     name: Documentation links

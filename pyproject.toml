@@ -7,6 +7,7 @@ dependencies = ["argus-server", "argus-cli", "argus-core", "argus-scanners"]
 [dependency-groups]
 dev = [
     "coverage==7.18.1",
+    "datamodel-code-generator==0.113.0",
     "httpx2==2.18.4",
     "import-linter==2.18",
     "mypy==2.4.1",
@@ -39,6 +40,7 @@ strict = true
 files = ["apps/server", "apps/cli", "packages/core", "packages/scanners"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["apps", "packages", "tests"]
 markers = [
     "integration: tests that exercise real services",

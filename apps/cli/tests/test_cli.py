@@ -265,15 +265,24 @@ def test_request_hostname_encoding_error_is_invalid_input(
 
 def test_unready_server_keeps_problem_details(mock_requests: InstallHandler) -> None:
     body = {
+        "type": "about:blank",
         "status": 503,
         "title": "Service Unavailable",
         "detail": "An essential component is down.",
+        "instance": "urn:uuid:test-request",
+        "request_id": "test-request",
         "components": {"api": "ok", "worker": "down"},
+        "retry_after_seconds": 5,
     }
-    mock_requests(lambda _: httpx.Response(503, json=body))
+    mock_requests(
+        lambda _: httpx.Response(
+            503, headers={"Content-Type": "application/problem+json"}, json=body
+        )
+    )
     result = runner.invoke(app, ["status", "--output", "json"])
     assert result.exit_code == 5
     assert "server is not ready" in result.stderr
+    assert "request_id=test-request" in result.stderr
     assert json.loads(result.stdout)["data"] == body
 
 
@@ -286,8 +295,11 @@ def test_problem_details_are_safe_and_visible_on_stderr(
             status,
             headers={"Content-Type": "application/problem+json; charset=utf-8"},
             json={
+                "type": "about:blank",
                 "title": "Readiness\x1b failed",
+                "status": status,
                 "detail": "Try\r\n again.",
+                "instance": "urn:uuid:test-request",
                 "request_id": "request-\x00abc",
             },
         )
@@ -323,19 +335,20 @@ def test_readiness_handles_json_recursion_errors(
     assert "Invalid readiness response" in result.stderr
 
 
-def test_table_labels_non_text_state_without_changing_json(
+@pytest.mark.parametrize("state", [1, "unknown"])
+def test_status_rejects_component_state_outside_the_contract(
     mock_requests: InstallHandler,
+    state: object,
 ) -> None:
-    data = {"components": {"api": 1}}
-    mock_requests(lambda _: httpx.Response(200, json=data))
-    table = runner.invoke(app, ["status", "--output", "table"])
-    assert table.exit_code == 0
-    assert any(
-        "api" in line and "unreadable" in line for line in table.stdout.splitlines()
+    mock_requests(
+        lambda _: httpx.Response(
+            200, json={"status": "ok", "components": {"api": state}}
+        )
     )
-    structured = runner.invoke(app, ["status", "--output", "json"])
-    assert structured.exit_code == 0
-    assert json.loads(structured.stdout)["data"] == data
+    result = runner.invoke(app, ["status", "--output", "json"])
+    assert result.exit_code == 5
+    assert result.stdout == ""
+    assert "Invalid readiness response (HTTP 200)" in result.stderr
 
 
 @pytest.mark.parametrize(

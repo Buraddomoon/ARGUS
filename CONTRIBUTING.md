@@ -134,7 +134,7 @@ make install-hooks
 | `make check` | Check server import boundaries, run Ruff, strict mypy, ESLint for JavaScript, strict TypeScript, formatting checks, fast pytest and Vitest tests, and the documentation link check. |
 | `make test` | Run the full local pytest suite. |
 | `make fmt` | Format Python files with Ruff and workspace configuration with Prettier. |
-| `make generate-web` | Regenerate the web client's TypeScript types from FastAPI's OpenAPI schema. |
+| `make generate` | Regenerate the CLI Python models and web TypeScript types from one FastAPI OpenAPI export. |
 | `make up` / `make down` | Start and stop Caddy, the API, the RQ worker and cron, PostgreSQL and Redis in the `core` profile. See the [local Compose setup](infra/README.md) for configuration and profile status. |
 | `make smoke` | Verify the disposable `core` stack through the CLI and Chromium. See the [local smoke test](infra/README.md#run-the-smoke-test). |
 
@@ -180,7 +180,7 @@ Refs #<n>
 - Open it as a **draft** while work is in progress and mark it ready only when the acceptance criteria of the issue are met.
 - Keep it small and inside the issue's scope. If the issue turns out to be too big, stop and propose a split on the issue.
 - If the change alters a contract, a boundary or a persisted format, say so in *Summary and technical decisions* and point to the architecture decision that records it (a new decision supersedes an old one).
-- A change to the OpenAPI regenerates both clients, web and CLI, in the same pull request.
+- When changing the OpenAPI contract, run `make generate` and commit the updated client artifacts in the same pull request. Fast CI reports which client is out of date.
 
 ## Pull request template
 
