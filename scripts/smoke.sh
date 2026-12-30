@@ -20,7 +20,8 @@ bounded=("$timeout_command" --kill-after=5s)
 
 project="argus-smoke-$$-$RANDOM-$RANDOM"
 export COMPOSE_PROJECT_NAME="$project" COMPOSE_PROFILES=
-export POSTGRES_DB=argus POSTGRES_USER=argus POSTGRES_PASSWORD="$project"
+export POSTGRES_DB=argus POSTGRES_USER=argus
+export POSTGRES_PASSWORD="$RANDOM-$RANDOM-$RANDOM-$RANDOM-$RANDOM-$RANDOM"
 export ARGUS_DATABASE_URL= ARGUS_REDIS_URL= ARGUS_WEB_ORIGIN=
 
 compose=(docker compose --ansi never --project-directory . --env-file .env.example
@@ -123,6 +124,12 @@ else
     exit 1
 fi
 
+echo 'migrate: checking the current database revision against Alembic head'
+if ! run_compose 15s exec -T api python -m argus_server.database.migrate --check-heads; then
+    echo 'migrate: database revision check failed.' >&2
+    exit 1
+fi
+
 echo 'CLI: argus status through Caddy'
 run_compose 60s run --rm --no-deps -T smoke argus status --output json
 echo 'Web: live status through Caddy in Chromium'
@@ -132,6 +139,10 @@ run_compose 120s run --rm --no-deps -T smoke \
 services=$("${bounded[@]}" 10s "${compose[@]}" config --services)
 states=$("${bounded[@]}" 10s "${compose[@]}" ps --all --format '{{.Service}} {{.State}}{{if .Health}}/{{.Health}}{{end}}')
 while IFS= read -r service; do
+    # Compose --wait already checked that this one-shot service exited successfully.
+    if [[ $service == migrate ]]; then
+        continue
+    fi
     if ! grep -Fxq -e "$service running" -e "$service running/healthy" <<< "$states"; then
         echo "Core service $service is missing, stopped or unhealthy." >&2
         exit 1

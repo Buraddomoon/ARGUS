@@ -192,7 +192,7 @@ See the [web design guide](docs/product/web.md) for navigation, per-screen conte
 git clone https://github.com/Buraddomoon/ARGUS.git
 cd ARGUS
 cp .env.example .env               # fill local values; never commit .env
-make up                             # docker compose --project-directory . -f infra/compose.yml --profile core up -d
+make up                             # docker compose --project-directory . -f infra/compose.yml --profile core up -d --wait
 make bootstrap-admin                # first admin; the temporary password is shown once
 ```
 
