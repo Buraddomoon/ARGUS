@@ -1,6 +1,7 @@
 """Environment and file-backed configuration for the API."""
 
 from os import getenv
+from re import fullmatch
 from typing import Annotated
 
 from pydantic import AnyHttpUrl, Field, RedisDsn, SecretStr, field_validator
@@ -28,6 +29,7 @@ class Settings(BaseSettings):
         "redis://localhost:6379/0"
     )
     web_origin: AnyHttpUrl | None = None
+    cursor_signing_key: SecretStr | None = None
 
     @classmethod
     def settings_customise_sources(
@@ -70,6 +72,17 @@ class Settings(BaseSettings):
             or value.password is not None
         ):
             raise ValueError("Use a web origin containing only scheme, host and port.")
+        return value
+
+    @field_validator("cursor_signing_key")
+    @classmethod
+    def validate_cursor_signing_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and not fullmatch(
+            r"[0-9a-fA-F]{64}", value.get_secret_value()
+        ):
+            raise ValueError(
+                "Use a cursor signing key encoded as 64 hexadecimal characters."
+            )
         return value
 
     def postgres_url(self) -> URL:

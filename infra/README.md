@@ -57,6 +57,8 @@ Scrape Prometheus at `http://api:8000/metrics` from `backend`. Caddy returns `40
 
 Compose uses the PostgreSQL initialization settings to connect to `postgres`. The API, worker and cron share `ARGUS_REDIS_URL`, which defaults to `redis://redis:6379/0`. Set `ARGUS_DATABASE_URL` or `ARGUS_REDIS_URL` to override those connections. `ARGUS_WEB_ORIGIN` optionally grants CORS access to one exact origin for a separately served web client.
 
+For paginated routes, generate a key with `openssl rand -hex 32` and set `ARGUS_CURSOR_SIGNING_KEY` in the shell or the untracked `.env`. Use the same key for all API replicas. Requests to paginated routes return `503` until the key is configured.
+
 The default Caddy listener uses HTTP inside the Compose networks. To add a TLS listener, mount a Caddy site file under `/etc/caddy/sites/` with a `.caddy` extension and use `import argus_api` inside its site block. The shared configuration sets HSTS when Caddy terminates TLS and removes it from plain HTTP responses. It bases this decision on the connection to Caddy. The standalone API sets HSTS when it serves HTTPS directly.
 
 For a server run outside Compose, export the API settings before launching `uv run --locked uvicorn argus_server.app:create_app --factory --no-access-log`. Set `ARGUS_SECRETS_DIR` to a directory with files named after their variables, such as `ARGUS_DATABASE_URL` or `ARGUS_POSTGRES_PASSWORD`, to load API secrets from files. Environment variables take precedence over those files. Compose reads the root `.env` for interpolation.
