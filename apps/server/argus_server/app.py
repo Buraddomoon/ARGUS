@@ -13,7 +13,7 @@ from redis.backoff import NoBackoff
 from redis.retry import Retry
 from starlette.exceptions import HTTPException
 
-from argus_server.database.session import create_database_engine
+from argus_server.database.session import create_database_engine, create_session_factory
 from argus_server.health import router as health_router
 from argus_server.modules.outbox.metrics import OutboxMetrics
 from argus_server.observability import (
@@ -23,7 +23,9 @@ from argus_server.observability import (
 )
 from argus_server.problems import (
     PROBLEM_MEDIA_TYPE,
+    ConventionError,
     ProblemDetails,
+    convention_problem,
     http_problem,
     invalid_request_problem,
 )
@@ -57,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 retry=Retry(NoBackoff(), 0),
             ) as redis:
                 app.state.database = database
+                app.state.sessions = create_session_factory(database)
                 app.state.redis = redis
                 queue_lag = QueueLag(redis)
                 outbox = OutboxMetrics(database)
@@ -85,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_exception_handler(HTTPException, http_problem)
     app.add_exception_handler(RequestValidationError, invalid_request_problem)
+    app.add_exception_handler(ConventionError, convention_problem)
     app.include_router(health_router)
 
     @app.get(
