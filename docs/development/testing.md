@@ -42,6 +42,16 @@ For release evidence, manually dispatch all fast checks from `main` and pass the
 gh workflow run ci.yml --ref main -f sha="$CANDIDATE_SHA"
 ```
 
+The heavy workflows run on their weekly schedules on `main` or by manual dispatch. The estimates include runner setup and downloads.
+
+| Workflow | Weekly schedule (UTC) | Estimated Linux runner minutes | Checks today | Manual dispatch |
+|---|---|---:|---|---|
+| [Integration](../../.github/workflows/integration.yml) | Monday 03:17 | 5–12 | `make smoke` checks the disposable core stack through the CLI and Chromium. Then `pytest -m integration` runs with disposable PostgreSQL, Redis, and the Compose API checks enabled. | `gh workflow run integration.yml --ref main` |
+| [Scanners](../../.github/workflows/scanners.yml) | Tuesday 03:37 | 1–2 | Builds a placeholder image, checks its source revision label, and verifies its output with networking disabled. | `gh workflow run scanners.yml --ref main` |
+| [End-to-end](../../.github/workflows/e2e.yml) | Wednesday 03:47 | 2–5 | Playwright launches Chromium and verifies a state change on a placeholder page. | `gh workflow run e2e.yml --ref main` |
+
+Record each run's commit SHA, URL, and job duration for validation evidence.
+
 ## End-to-end evidence
 
 The journeys and their step IDs are in the [product scope guide](../product/scope.md#end-to-end-flows). Capture the initiating action in each interface named under **Starts in** and the result in each interface named under **Visible in**. Where the row allows either web or CLI, cover both supported entry points across the runs. Record the commit under test and common entity or run IDs so the web and CLI observations can be matched. Mark demo data as demonstration data and record the date of the public intelligence snapshot.

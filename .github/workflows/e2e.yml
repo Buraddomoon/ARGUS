@@ -1,0 +1,54 @@
+name: End-to-end
+
+# Estimated cost: 2–5 Linux runner minutes per placeholder run, including Chromium setup.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 3 * * 3'
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    name: Playwright Chromium placeholder
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium and system dependencies
+        run: pnpm --filter @argus/web exec playwright install --with-deps --only-shell chromium
+      - name: Exercise a browser interaction
+        shell: bash
+        run: |
+          pnpm --filter @argus/web exec node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { test } from 'node:test';
+          import { chromium } from '@playwright/test';
+
+          test('Chromium renders an interactive placeholder', async () => {
+            const browser = await chromium.launch();
+            try {
+              const page = await browser.newPage();
+              await page.setContent(`
+                <button onclick="document.querySelector('output').hidden = false">Check</button>
+                <output hidden>Chromium ready</output>
+              `);
+              await page.getByRole('button', { name: 'Check' }).click();
+              const status = page.getByRole('status');
+              await status.waitFor({ state: 'visible' });
+              assert.equal(await status.textContent(), 'Chromium ready');
+            } finally {
+              await browser.close();
+            }
+          });
+          JS
